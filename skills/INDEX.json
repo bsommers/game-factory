@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "count": 28,
+  "count": 29,
   "skills": [
     {
       "name": "add-fx",
@@ -1429,6 +1429,69 @@
         "smoke",
         "test",
         "verify"
+      ]
+    },
+    {
+      "name": "realistic-terrain-and-interfaces",
+      "description": "Make 3D terrain and material boundaries (water/sand, lava/rock, road/dirt, props/ground) read as natural instead of flat shapes abutting, using the bevy-fps-project terrain module.",
+      "triggers": [
+        "terrain",
+        "heightfield",
+        "shoreline",
+        "lava edge",
+        "river",
+        "road",
+        "interface",
+        "blending",
+        "flat shapes",
+        "contact shadow",
+        "splat",
+        "fbm",
+        "water normal",
+        "edge distance"
+      ],
+      "needs": [
+        "Rust + Bevy 0.20 game from templates/bevy-fps-project"
+      ],
+      "outputs": [
+        "src/terrain.rs",
+        "level terrain meshes",
+        "screenshots"
+      ],
+      "model": "sonnet",
+      "cost": "low",
+      "capabilities": [],
+      "kits": [],
+      "file": "realistic-terrain-and-interfaces.md",
+      "commands": [],
+      "steps": [
+        "Build the height function once (noise + `PeripheryRelief` + `carve_bank` from an `EdgeField`); gameplay collision and prop placement call the same function.",
+        "Emit meshes with `build_layers`: base layer plus alpha overlays (drifts, mud, gravel) with `min_alpha` and a small `y_lift`; add `hole`/`skirt` when a fine mesh (bank strip, arena) replaces part of the coarse one.",
+        "Add bank strips with `bank_rows`+`rows_mesh`, fluid with `disc_mesh` or a ribbon, coloured by `water_gradient` or `ember_colour`/`heat_falloff`; tint ground with `wet_band_factor` or `scorch_tint`.",
+        "Dress contacts: `contact_skirt_mesh` under half-buried rocks, `drift_mesh` on the lee side, `reed_clump` at shorelines, `contact_shadow` on nearby vertex colours.",
+        "Atmosphere: fog density rising with distance plus a far haze ring (see gotchas), tinted horizon.",
+        "Prove it: screenshots from player height and a grazing angle at each interface (`tools/shot_bevy.sh`), read them before declaring done."
+      ],
+      "keywords": [
+        "blend",
+        "contact",
+        "distance",
+        "edge",
+        "fbm",
+        "flat",
+        "heightfield",
+        "interface",
+        "lava",
+        "normal",
+        "realistic",
+        "river",
+        "road",
+        "shadow",
+        "shape",
+        "shoreline",
+        "splat",
+        "terrain",
+        "water"
       ]
     },
     {

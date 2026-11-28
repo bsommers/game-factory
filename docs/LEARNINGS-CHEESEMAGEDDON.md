@@ -52,4 +52,11 @@ First native Rust/Bevy 3D game built with the factory: photoreal post-apocalypti
 ## Terrain and material interfaces (flat shapes abutting look)
 - Symptom: lava, water, roads and props looked like flat shapes dropped onto terrain. Fix is structural, not texture: carve the ground along a polyline, give every boundary a transition band on both sides (rim, depth ramp, foam/heat glow), ground props with skirts and contact shadow, and break contours with low-frequency noise.
 - Planar UVs band on slopes: blend to a (height, contour) projection by normal.y.
-- Packaged as `templates/bevy-fps-project/src/terrain.rs` (pure Rust, 8 unit tests via `terrain_check/`) and skill `realistic-terrain-and-interfaces`. Derived from the Cheesemageddon desert terrain and volcano lava-interface passes; reconcile against `src/levels/terrain.rs` / `terrain_lava.rs` when those land.
+- Packaged as `templates/bevy-fps-project/src/terrain.rs` (pure Rust, 20 unit tests via `terrain_check/`) and skill `realistic-terrain-and-interfaces`. Reconciled against the merged Cheesemageddon `src/levels/terrain.rs` (desert) and `terrain_lava.rs` (volcano): the module is now a game-agnostic superset (edge-distance raster, bank profile with rim displacement, heat/scorch/ember colours, water gradient, layered heightfield with hole/skirt/alpha overlays, contact skirt, drift, reeds, tileable water normals, strata, periphery relief).
+- Honest lessons from the real levels:
+  - Shadow cascades plus volumetric fog produced grey, outlined patches on hills; they looked like terrain bugs but were lighting. Diagnose by toggling fog/cascades before touching meshes.
+  - Keep the walkable zone flat (relief < ~0.1 m so colliders and prop placement stay valid) and put the relief in a periphery ring that fades out before landmarks.
+  - Alpha-layered splat overlays (base mesh + drift/mud/gravel meshes with alpha and a tiny y-lift) beat a single hard vertex-colour splat, which stair-steps at cell size.
+  - A far haze ring hid the world edge better than raising fog density.
+  - Arc-length (y / sin theta) UVs on steep triangles fix cliff stretching; flat triangles keep shared vertices so the mesh stays small.
+  - The coarse heightfield must sink slightly (`under_offset`) under fine bank strips, and builders should auto-orient winding to +Y instead of reasoning about it per call.
