@@ -19,7 +19,7 @@ test('default web scaffold: no kits, lib always, AGENTS.md + README point at gui
   assert.ok(existsSync(join(dir, 'src/lib')));
   assert.ok(existsSync(join(dir, 'src/sim/game.js')) && existsSync(join(dir, 'src/sim/autopilot.js')));
   assert.ok(existsSync(join(dir, 'docs/BOTPLAY.md')));
-  assert.match(pkg(dir).scripts.test, /node --test test\/\*\*\/\*\.test\.mjs/); // recursive glob (PLAN-DOGFOOD #4; Node 24)
+  assert.match(pkg(dir).scripts.test, /node scripts\/test\.mjs/); // RN-05: no shell globs
   assert.ok(pkg(dir).scripts.plan && pkg(dir).scripts.tracker);
   assert.ok(existsSync(join(dir, 'docs/swarm/SWARM.md')) && existsSync(join(dir, 'docs/PLAYBOOK.md')) && existsSync(join(dir, 'tools/swarm-tracker')));
   const agents = readFileSync(join(dir, 'AGENTS.md'), 'utf8');
@@ -36,8 +36,27 @@ test('--with kits=audio copies only audio-kit (plus its test/examples)', async (
   assert.deepEqual(readdirSync(join(dir, 'test/kits')), ['audio-kit.test.mjs']);
   assert.match(readFileSync(join(dir, 'src/kits/index.js'), 'utf8'), /audio/);
   assert.doesNotMatch(readFileSync(join(dir, 'src/kits/index.js'), 'utf8'), /art-kit|fx-kit/);
-  assert.match(pkg(dir).scripts.test, /node --test test\/\*\*\/\*\.test\.mjs/); // kit tests under test/kits/ via recursive glob
+  assert.match(pkg(dir).scripts.test, /node scripts\/test\.mjs/);
   const t = spawnSync('npm', ['test'], { cwd: dir, encoding: 'utf8' }); assert.equal(t.status, 0, t.stdout.slice(-800));
+  // scripts/test.mjs must see root-level and nested tests (shell ** would skip root)
+  const listed = spawnSync('node', ['scripts/test.mjs'], { cwd: dir, encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: '' } });
+  assert.equal(listed.status, 0, listed.stderr?.slice(-400));
+});
+
+test('scaffold titles with & # / do not break HTML or AGENTS (RN-02)', async () => {
+  const probe = join(tmpdir(), `gf-rn02-${Date.now()}`);
+  // Old sed used `#` as delimiter: a title containing `#gw PATH` could create PATH as a file.
+  const title = `A & B #1 / cool#gw ${probe}`;
+  const { r, dir } = await mk('amp', { title });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const html = readFileSync(join(dir, 'index.html'), 'utf8');
+  assert.ok(html.includes(`<title>${title}</title>`), html.slice(0, 280));
+  assert.doesNotMatch(html, /__NAME__/);
+  const agents = readFileSync(join(dir, 'AGENTS.md'), 'utf8');
+  assert.ok(agents.includes('A & B #1 / cool'));
+  assert.doesNotMatch(agents, /__NAME__|__FACTORY__/);
+  assert.match(pkg(dir).name, /^a-b-1-cool-gw-/);
+  assert.equal(existsSync(probe), false, 'sed must not create a file from #gw PATH in the title');
 });
 
 test('kits that import art-kit pull it in; unknown kits are rejected', async () => {

@@ -42,4 +42,4 @@ for (const seed of args.seeds) {
 }
 const bar = Math.ceil(args.seeds.length * 0.8);
 console.log(`cleared ${wins}/${args.seeds.length} (need ≥${bar} for 80%)`);
-process.exit(wins >= bar || (args.seeds.length <= 3 && wins >= 1) ? 0 : 1);
+process.exitCode = wins >= bar || (args.seeds.length <= 3 && wins >= 1) ? 0 : 1;

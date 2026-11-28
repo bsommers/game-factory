@@ -56,4 +56,4 @@ for (const id of ids) {
   if (cells.length > 1 && cells.some((c, i) => i && c.s > cells[i - 1].s && c.rate < cells[i - 1].rate - 0.2)) { console.log(`WARN ${id}: clear rate drops as skill rises -> the bot is stalling or flailing; fix the bot before trusting any balance number`); bad++; }
 }
 console.log(bad ? `${bad} warning(s)` : 'balance OK: skills separate and the best skill meets the bar');
-process.exit(args.strict && bad ? 1 : 0);
+process.exitCode = args.strict && bad ? 1 : 0;

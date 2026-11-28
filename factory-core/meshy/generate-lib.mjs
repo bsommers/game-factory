@@ -16,9 +16,24 @@ export const MESHY = {
 };
 // ---- end unverified constants ----
 
-export const KEY_ENV_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
+// RN-03: only MESHY_* env vars may supply the API key (blocks PATH/HOME/etc exfiltration via keyEnv).
+export const KEY_ENV_RE = /^MESHY_[A-Z0-9_]*$/;
 export const MAX_DOWNLOAD = 200 * 1024 * 1024;
 const lite = (m) => MESHY.liteModels.includes(m);
+const fail = (code, message, details) => Object.assign(new Error(message), { code, details });
+
+/** Allow default Meshy host or loopback mocks used in tests. Reject anything else (RN-03). */
+export function assertBaseUrl(baseUrl) {
+  const base = baseUrl || MESHY.defaultBaseUrl;
+  let u;
+  try { u = new URL(base); } catch { throw fail('BAD_INPUT', `baseUrl is not a valid URL: ${base}`); }
+  const host = u.hostname.toLowerCase();
+  const okHost = host === 'api.meshy.ai' || host === '127.0.0.1' || host === 'localhost' || host === '::1';
+  if (!okHost) throw fail('BAD_INPUT', `baseUrl host must be api.meshy.ai or loopback (got ${u.hostname})`);
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') throw fail('BAD_INPUT', 'baseUrl protocol must be http(s)');
+  if (u.protocol === 'http:' && host === 'api.meshy.ai') throw fail('BAD_INPUT', 'api.meshy.ai requires https');
+  return base;
+}
 
 export function buildRequest(i) {
   const t = i.task, aiModel = i.aiModel || 'meshy-6';
@@ -54,7 +69,6 @@ export function buildRequest(i) {
 
 const redact = (s, key) => (key ? String(s).split(key).join('[REDACTED]') : String(s));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const fail = (code, message, details) => Object.assign(new Error(message), { code, details });
 
 async function api(base, key, method, path, body) {
   let res;
@@ -68,7 +82,7 @@ async function api(base, key, method, path, body) {
 
 export const keyFrom = (keyEnv) => {
   const name = keyEnv || 'MESHY_API_KEY';
-  if (!KEY_ENV_RE.test(name)) throw fail('BAD_INPUT', 'keyEnv must be an environment variable name');
+  if (!KEY_ENV_RE.test(name)) throw fail('BAD_INPUT', 'keyEnv must match /^MESHY_[A-Z0-9_]*$/ (default MESHY_API_KEY)');
   const v = process.env[name];
   if (!v) throw fail('BAD_INPUT', `environment variable ${name} is not set (the API key is read only from the environment)`);
   return v;
@@ -89,7 +103,7 @@ async function download(url, dest, base, key) {
 }
 
 export async function run(i, { outDir, key, req }) {
-  const base = i.baseUrl || MESHY.defaultBaseUrl;
+  const base = assertBaseUrl(i.baseUrl);
   const created = await api(base, key, 'POST', req.path, req.body);
   const jobId = created.result || created.id;
   if (!jobId) throw fail('TASK_FAILED', 'Meshy API returned no task id');
@@ -117,7 +131,7 @@ export async function run(i, { outDir, key, req }) {
 }
 
 export async function status(i, key) {
-  const base = i.baseUrl || MESHY.defaultBaseUrl;
+  const base = assertBaseUrl(i.baseUrl);
   return outPublic(await api(base, key, 'GET', `${MESHY.paths[i.task]}/${i.taskId}`));
 }
 export { existsSync, readFileSync };

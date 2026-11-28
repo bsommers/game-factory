@@ -17,8 +17,8 @@ export function registerMeshyGenerate(r) {
       inputTaskId: { type: 'string' }, modelUrl: { type: 'string' }, heightMeters: { type: 'number', exclusiveMinimum: 0 }, skeletonTemplate: { type: 'string' }, includeFingers: { type: 'boolean' },
       rigTaskId: { type: 'string' }, actionId: { type: 'integer' }, actionIds: { type: 'array', items: { type: 'integer' }, minItems: 1, maxItems: 10 }, fps: { type: 'integer', enum: [24, 25, 30, 60] },
       plan: { type: 'string', enum: ['free', 'pro', 'studio', 'enterprise'], description: 'your Meshy plan, recorded in provenance only' },
-      dryRun: { type: 'boolean', description: 'default true' }, maxCredits: { type: 'number', minimum: 0, description: 'required for a real run' }, keyEnv: { type: 'string', description: 'NAME of the env var holding the key (default MESHY_API_KEY)' },
-      baseUrl: { type: 'string', description: 'API base url (tests use a 127.0.0.1 mock)' }, wait: { type: 'boolean', description: 'poll and download (default true)' }, pollMs: { type: 'integer', minimum: 1 }, timeoutSec: { type: 'number', exclusiveMinimum: 0 },
+      dryRun: { type: 'boolean', description: 'default true' }, maxCredits: { type: 'number', minimum: 0, description: 'required for a real run' }, keyEnv: { type: 'string', description: 'env var name matching /^MESHY_[A-Z0-9_]*$/ (default MESHY_API_KEY)' },
+      baseUrl: { type: 'string', description: 'api.meshy.ai or loopback mock only' }, wait: { type: 'boolean', description: 'poll and download (default true)' }, pollMs: { type: 'integer', minimum: 1 }, timeoutSec: { type: 'number', exclusiveMinimum: 0 },
       out: { type: 'string', description: 'download dir inside the project (default assets/meshy)' }, project: { type: 'string' } }, ['task']), outputSchema: out,
     handler: async (i) => {
       try {
@@ -33,7 +33,8 @@ export function registerMeshyGenerate(r) {
           inp.imageDataUri = `data:${mime};base64,${readFileSync(p).toString('base64')}`;
         }
         const req = G.buildRequest(inp), dryRun = i.dryRun !== false;
-        const shown = { ...req, url: (i.baseUrl || G.MESHY.defaultBaseUrl).replace(/\/+$/, '') + req.path, body: inp.imageDataUri ? { ...req.body, image_url: `data:…(${inp.imageDataUri.length} chars)` } : req.body };
+        const base = G.assertBaseUrl(i.baseUrl); // RN-03: reject non-Meshy / non-loopback hosts even on dryRun
+        const shown = { ...req, url: base.replace(/\/+$/, '') + req.path, body: inp.imageDataUri ? { ...req.body, image_url: `data:…(${inp.imageDataUri.length} chars)` } : req.body };
         const estimate = { estimatedCredits: req.estimatedCredits, note: 'unverified price table; check docs.meshy.ai' };
         if (dryRun) return ok({ dryRun: true, request: shown, ...estimate }, ['re-run with dryRun:false and maxCredits >= ' + req.estimatedCredits + ' (key from the env var) to spend credits']);
         if (i.maxCredits === undefined) return fail('BAD_INPUT', 'maxCredits is required for a real run', estimate);

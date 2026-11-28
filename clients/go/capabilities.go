@@ -851,7 +851,7 @@ type MeshyGenerateInput struct {
 	ActionId         *int64   `json:"actionId,omitempty"`
 	ActionIds        []int64  `json:"actionIds,omitempty"`
 	AiModel          *string  `json:"aiModel,omitempty"`
-	BaseUrl          *string  `json:"baseUrl,omitempty"` // API base url (tests use a 127.0.0.1 mock)
+	BaseUrl          *string  `json:"baseUrl,omitempty"` // api.meshy.ai or loopback mock only
 	DryRun           *bool    `json:"dryRun,omitempty"`  // default true
 	Fps              *string  `json:"fps,omitempty"`     // one of: 24, 25, 30, 60
 	HeightMeters     *float64 `json:"heightMeters,omitempty"`
@@ -859,7 +859,7 @@ type MeshyGenerateInput struct {
 	ImageUrl         *string  `json:"imageUrl,omitempty"`
 	IncludeFingers   *bool    `json:"includeFingers,omitempty"`
 	InputTaskId      *string  `json:"inputTaskId,omitempty"`
-	KeyEnv           *string  `json:"keyEnv,omitempty"`     // NAME of the env var holding the key (default MESHY_API_KEY)
+	KeyEnv           *string  `json:"keyEnv,omitempty"`     // env var name matching /^MESHY_[A-Z0-9_]*$/ (default MESHY_API_KEY)
 	MaxCredits       *float64 `json:"maxCredits,omitempty"` // required for a real run
 	Mode             *string  `json:"mode,omitempty"`       // text-to-3d only (default preview)
 	ModelUrl         *string  `json:"modelUrl,omitempty"`

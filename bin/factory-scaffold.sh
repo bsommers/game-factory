@@ -53,13 +53,20 @@ prune_kit_tests() { # $1 = target dir; drop template kit tests for kits that wer
   for k in art character audio fx docs; do kit_has "$k" || rm -f "$1/test/kits/$(kit_dir "$k").test.mjs"; done
   rmdir "$1/test/kits" 2>/dev/null || true
 }
-finish_pkg() { # $1 = target dir; solo flag in package.json (test script is recursive `node --test test/**/*.test.mjs`; unused kit tests are pruned above)
-  node -e '
-    const fs=require("fs"),p=process.argv[1]+"/package.json",j=JSON.parse(fs.readFileSync(p,"utf8"));
-    const [,,kits,solo]=process.argv;
-    if(solo==="1"){delete j.scripts.plan;delete j.scripts.tracker;j.game={...j.game,solo:true};}
-    fs.writeFileSync(p,JSON.stringify(j,null,2)+"\n");' "$1" "${KITS# }" "$SOLO"
+finish_pkg() { # $1 = target dir; set package name/slug + solo flag (test script is scripts/test.mjs; unused kit tests pruned above)
+  node --input-type=module -e '
+    import { readFileSync, writeFileSync } from "node:fs";
+    import { pathToFileURL } from "node:url";
+    const fact = process.argv[1], dir = process.argv[2], title = process.argv[3], solo = process.argv[4] === "1";
+    const { slugify } = await import(pathToFileURL(fact + "/factory-core/languages/scaffold.mjs").href);
+    const p = dir + "/package.json";
+    const j = JSON.parse(readFileSync(p, "utf8"));
+    j.name = slugify(title);
+    if (solo) { delete j.scripts.plan; delete j.scripts.tracker; j.game = { ...j.game, solo: true }; }
+    writeFileSync(p, JSON.stringify(j, null, 2) + "\n");
+  ' "$FACT" "$1" "$NAME" "$SOLO"
 }
+FILL="$FACT/scripts/fill-placeholders.mjs"
 
 case "$cmd" in
   new)
@@ -80,44 +87,58 @@ case "$cmd" in
     if [ "$WEB" = 1 ]; then
       mkdir -p "$D/src" "$D/test" "$D/docs" "$D/tools"; [ "$SOLO" = 1 ] || mkdir -p "$D/docs/swarm"
       sync_tools "$D"; [ "$SOLO" = 1 ] && rm -rf "$D/tools/swarm-tracker"; (cd "$D/tools" && rm -f *.sh fetch_assets.mjs); cp "$FACT"/tools/web/*.sh "$D/tools/"; cp "$FACT"/tools/web/*.mjs "$D/tools/"
-      for f in index.html style.css src/main.js; do sed "s#__NAME__#$NAME#g" "$FACT/templates/web-project/$f" > "$D/$f"; done
-      mkdir -p "$D/scripts"; cp "$FACT/templates/web-project/scripts/verify.sh" "$D/scripts/verify.sh"; chmod +x "$D/scripts/verify.sh"
-      cp "$FACT/templates/web-project/package.json" "$D/package.json"; sed -i "s#\"name\": \"game\"#\"name\": \"$(printf '%s' "$NAME" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9][^a-z0-9]*/-/g; s/^-//; s/-$//')\"#" "$D/package.json"; sync_web_pkg "$D"; cp -r "$FACT"/templates/web-project/test/* "$D/test/"
+      mkdir -p "$D/scripts"
+      cp "$FACT/templates/web-project/scripts/verify.sh" "$D/scripts/verify.sh"; chmod +x "$D/scripts/verify.sh"
+      cp "$FACT/templates/web-project/scripts/test.mjs" "$D/scripts/test.mjs"
+      for f in index.html style.css src/main.js; do cp "$FACT/templates/web-project/$f" "$D/$f"; done
+      node "$FILL" --name "$NAME" --factory "$FACT" --write "$D/index.html" "$D/style.css" "$D/src/main.js"
+      cp "$FACT/templates/web-project/package.json" "$D/package.json"; sync_web_pkg "$D"; cp -r "$FACT"/templates/web-project/test/* "$D/test/"
       # lib tests that read factory-root spec/ or test/helpers only make sense inside the factory; do not ship them
       grep -rlE "(\.\./){4}(spec|test)/" "$D/test" 2>/dev/null | xargs -r rm -f
       prune_kit_tests "$D"; copy_kits "$D"; cp -r "$FACT/templates/web-project/src/lib" "$D/src/lib"; finish_pkg "$D"
-      SLUG=$(printf '%s' "$NAME" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9][^a-z0-9]*/-/g; s/^-//; s/-$//'); SLUG="${SLUG:-game}"
       for sub in core levels ui sim; do cp -r "$FACT/templates/web-project/src/$sub" "$D/src/$sub"; done
-      sed -i "s#__SLUG__#$SLUG#g; s#__NAME__#$NAME#g" "$D"/src/core/*.js "$D"/src/ui/*.js
+      node "$FILL" --name "$NAME" --factory "$FACT" --write "$D"/src/core/*.js "$D"/src/ui/*.js
       cp "$FACT/docs/KITS.md" "$D/docs/KITS.md"
       [ -f "$FACT/templates/web-project/docs/BOTPLAY.md" ] && cp "$FACT/templates/web-project/docs/BOTPLAY.md" "$D/docs/BOTPLAY.md"
       cp "$FACT/swarm/templates/LEARNINGS.md" "$D/docs/LEARNINGS.md"
       if [ "$SOLO" = 1 ]; then
-        printf '# Solo mode\n\nThis game was scaffolded with `--solo`: one author, no agent swarm. There is no swarm tracker, `docs/swarm/SWARM.md` or PLAYBOOK, and `package.json` has `"game": {"solo": true}`.\n`factory guide check` reports swarm gaps (tracker, ARCHITECTURE.md, manifest) as info instead of warnings.\n\nTo go multi-agent later: remove `game.solo` from package.json, run `factory sync .`, copy `swarm/templates/SWARM.md` to `docs/swarm/SWARM.md`, and read `PLAYBOOK.md`.\n' > "$D/docs/SOLO.md"
+        printf '%s\n' '# Solo mode' '' 'This game was scaffolded with `--solo`: one author, no agent swarm. There is no swarm tracker, `docs/swarm/SWARM.md` or PLAYBOOK, and `package.json` has `"game": {"solo": true}`.' '`factory guide check` reports swarm gaps (tracker, ARCHITECTURE.md, manifest) as info instead of warnings.' '' 'To go multi-agent later: remove `game.solo` from package.json, run `factory sync .`, copy `swarm/templates/SWARM.md` to `docs/swarm/SWARM.md`, and read `PLAYBOOK.md`.' > "$D/docs/SOLO.md"
         printf '.tracker/\nout/\ndist/\nassets-cache/\n*.log\nnode_modules/\n' > "$D/.gitignore"
       else
         cp "$FACT/swarm/templates/SWARM.md" "$D/docs/swarm/SWARM.md"; cp "$FACT/swarm/templates/CHECKPOINT.md" "$D/docs/CHECKPOINT.md"; cp "$FACT/swarm/PLAYBOOK.md" "$D/docs/PLAYBOOK.md"
         printf '.tracker/\nout/\ndist/\nassets-cache/\n*.log\nnode_modules/\ndocs/CHECKPOINT.md\ndocs/swarm/prompts/\ndocs/swarm/progress/\n' > "$D/.gitignore"
       fi
-      # AGENTS.md for the new game (swarm-only lines are dropped for --solo)
-      sed "s#__NAME__#$NAME#g; s#__FACTORY__#$FACT#g" "$FACT/templates/AGENTS.game.md" | { if [ "$SOLO" = 1 ]; then sed '/<!-- swarm -->/d'; else sed 's/ *<!-- swarm -->//'; fi; } > "$D/AGENTS.md"
+      # AGENTS.md: literal fill (no sed of the title); swarm marker lines dropped for --solo
+      if [ "$SOLO" = 1 ]; then node "$FILL" --name "$NAME" --factory "$FACT" --agents --solo --out "$D/AGENTS.md" "$FACT/templates/AGENTS.game.md"
+      else node "$FILL" --name "$NAME" --factory "$FACT" --agents --out "$D/AGENTS.md" "$FACT/templates/AGENTS.game.md"
+      fi
       KITLINE="none (opt-in: re-scaffold with \`--with kits=art,audio,fx,character,docs\` or copy from \`$FACT/templates/web-project/src/kits/\`)"; [ -n "${KITS# }" ] && KITLINE="$(echo $KITS | tr ' ' ',')"
-      { printf '# %s\n\nScaffolded by `game-factory new --web%s`. `npm start` serves the game (port 4781), `npm test` runs the suites.\n' "$NAME" "$([ "$SOLO" = 1 ] && echo ' --solo')"
-        [ "$SOLO" = 1 ] || printf '`npm run plan` then `npm run tracker` opens the swarm tracker (port 4780).\n'
-        printf '\n- Kits: %s. Catalogue and API: `docs/KITS.md`. Reuse a kit before writing a new system.\n- Not sure what exists? `%s/bin/factory guide route "<goal>" --json` ranks skills, capabilities, kits and assets. `AGENTS.md` has the full loop.\n' "$KITLINE" "$FACT"; } > "$D/README.md"
+      node --input-type=module -e '
+        import { writeFileSync } from "node:fs";
+        const [,,dir,name,fact,solo,kits]=process.argv;
+        const lines = [`# ${name}`, ``, `Scaffolded by \`game-factory new --web${solo==="1"?" --solo":""}\`. \`npm start\` serves the game (port 4781), \`npm test\` runs the suites.`];
+        if (solo !== "1") lines.push("\`npm run plan\` then \`npm run tracker\` opens the swarm tracker (port 4780).");
+        lines.push("", `- Kits: ${kits}. Catalogue and API: \`docs/KITS.md\`. Reuse a kit before writing a new system.`, `- Not sure what exists? \`${fact}/bin/factory guide route "<goal>" --json\` ranks skills, capabilities, kits and assets. \`AGENTS.md\` has the full loop.`, "");
+        writeFileSync(dir + "/README.md", lines.join("\n"));
+      ' _ "$D" "$NAME" "$FACT" "$SOLO" "$KITLINE"
       (cd "$D" && git init -q -b main); echo "created web game $D"; exit 0
     fi
     mkdir -p "$D/game/autoload" "$D/game/tests" "$D/docs/swarm" "$D/assets-src"
     sync_tools "$D"
     cp "$FACT"/templates/godot-project/autoload/*.gd "$D/game/autoload/"
     cp "$FACT"/templates/godot-project/tests/* "$D/game/tests/"
-    sed "s#__NAME__#$NAME#" "$FACT/templates/godot-project/project.godot.tmpl" > "$D/game/project.godot"
+    cp "$FACT/templates/godot-project/project.godot.tmpl" "$D/game/project.godot"
+    node "$FILL" --name "$NAME" --write "$D/game/project.godot"
     cp "$FACT/swarm/templates/SWARM.md" "$D/docs/swarm/SWARM.md"
     cp "$FACT/swarm/templates/CHECKPOINT.md" "$D/docs/CHECKPOINT.md"
     cp "$FACT/swarm/templates/LEARNINGS.md" "$D/docs/LEARNINGS.md"
     cp "$FACT/swarm/PLAYBOOK.md" "$D/docs/PLAYBOOK.md"
     printf '.tools/\n.tracker/\n.godot/\nbuild/\ndist/\nout/\nassets-cache/\n*.log\nnode_modules/\ndocs/CHECKPOINT.md\ndocs/swarm/prompts/\ndocs/swarm/progress/\n' > "$D/.gitignore"
-    printf '# %s\n\nScaffolded by game-factory. Next: tools/install_godot.sh, write ARCHITECTURE.md (the contract), edit docs/swarm/SWARM.md, then\n`TRACKER_ROOT=$PWD node tools/swarm-tracker/bin/swarm-plan.mjs` and `TRACKER_ROOT=$PWD TRACKER_PORT=4790 node tools/swarm-tracker/dashboard/server.mjs`.\n' "$NAME" > "$D/README.md"
+    node --input-type=module -e '
+      import { writeFileSync } from "node:fs";
+      const name = process.argv[1];
+      writeFileSync(process.argv[2], `# ${name}\n\nScaffolded by game-factory. Next: tools/install_godot.sh, write ARCHITECTURE.md (the contract), edit docs/swarm/SWARM.md, then\n\`TRACKER_ROOT=\$PWD node tools/swarm-tracker/bin/swarm-plan.mjs\` and \`TRACKER_ROOT=\$PWD TRACKER_PORT=4790 node tools/swarm-tracker/dashboard/server.mjs\`.\n`);
+    ' "$NAME" "$D/README.md"
     (cd "$D" && git init -q -b main)
     echo "created $D  (run: cd $D && tools/install_godot.sh)";;
   sync)

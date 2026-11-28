@@ -38,4 +38,4 @@ for (const f of files) {
   }
   for (const m of src.matchAll(/import\(\s*['"](\.[^'"]+)['"]\s*\)/g)) if (!resolve(f, m[1])) { console.log(`WARN ${rel(f)}: dynamic import '${m[1]}' not found (ok if optional)`); warns++; }
 }
-console.log(`${files.length} files, ${errors} error(s), ${warns} warning(s)`); process.exit(errors ? 1 : 0);
+console.log(`${files.length} files, ${errors} error(s), ${warns} warning(s)`); process.exitCode = errors ? 1 : 0;

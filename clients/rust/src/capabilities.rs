@@ -1956,7 +1956,7 @@ pub struct MeshyGenerateInput {
     pub action_id: Option<i64>,
     pub action_ids: Option<Vec<i64>>,
     pub ai_model: Option<String>,
-    /// API base url (tests use a 127.0.0.1 mock)
+    /// api.meshy.ai or loopback mock only
     pub base_url: Option<String>,
     /// default true
     pub dry_run: Option<bool>,
@@ -1968,7 +1968,7 @@ pub struct MeshyGenerateInput {
     pub image_url: Option<String>,
     pub include_fingers: Option<bool>,
     pub input_task_id: Option<String>,
-    /// NAME of the env var holding the key (default MESHY_API_KEY)
+    /// env var name matching /^MESHY_[A-Z0-9_]*$/ (default MESHY_API_KEY)
     pub key_env: Option<String>,
     /// required for a real run
     pub max_credits: Option<f64>,

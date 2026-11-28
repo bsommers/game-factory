@@ -61,6 +61,14 @@ test('real run against mock: submits, polls, downloads, writes provenance, never
   const s = await call('meshy.status', { task: 'text-to-3d', taskId: 'task1', baseUrl: m.base, keyEnv: 'MESHY_TEST_KEY' });
   assert.ok(s.ok); assert.ok(!JSON.stringify(s).includes(KEY)); m.close();
 });
+test('keyEnv must be MESHY_*; baseUrl only meshy.ai or loopback (RN-03)', async () => {
+  process.env.PATH = '/usr/bin'; process.env.MESHY_API_KEY = KEY;
+  const badKey = await call('meshy.generate', { task: 'text-to-3d', prompt: 'x', dryRun: false, maxCredits: 50, keyEnv: 'PATH', out: 'o', project: tmp() });
+  assert.equal(badKey.error.code, 'BAD_INPUT'); assert.match(badKey.error.message, /MESHY_/);
+  const badHost = await call('meshy.generate', { task: 'text-to-3d', prompt: 'x', baseUrl: 'https://evil.example/openapi' });
+  assert.equal(badHost.error.code, 'BAD_INPUT'); assert.match(badHost.error.message, /loopback|api\.meshy\.ai/);
+});
+
 test('failed task and timeout give TASK_FAILED; key not accepted as input', async () => {
   const m = await mock({ fail: true }); process.env.MESHY_TEST_KEY = KEY;
   const base = { task: 'rig', inputTaskId: 't', dryRun: false, maxCredits: 5, baseUrl: m.base, keyEnv: 'MESHY_TEST_KEY', pollMs: 5, out: 'o', project: tmp() };

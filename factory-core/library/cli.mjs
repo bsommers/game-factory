@@ -5,7 +5,7 @@
 import { capabilities } from './capabilities.mjs';
 const [group, sub, ...rest] = process.argv.slice(2);
 const cap = capabilities.find((c) => c.name === `${group}.${sub}`);
-if (!cap) { console.error(`usage: cli.mjs <library|registry> <${capabilities.map((c) => c.name.split('.')[1]).join('|')}> [args]\n${capabilities.map((c) => `  ${c.name.padEnd(18)} ${c.summary.slice(0, 90)}`).join('\n')}`); process.exit(2); }
+if (!cap) { console.error(`usage: cli.mjs <library|registry> <${capabilities.map((c) => c.name.split('.')[1]).join('|')}> [args]\n${capabilities.map((c) => `  ${c.name.padEnd(18)} ${c.summary.slice(0, 90)}`).join('\n')}`); process.exitCode = 2; process.exit(); }
 const input = {}, pos = [], props = cap.inputSchema.properties, json = rest.includes('--json');
 const alias = { yes: 'yes', y: 'yes', 'dry-run': 'dryRun', 'check-index': 'checkIndex' };
 for (let k = 0; k < rest.length; k++) {
@@ -27,4 +27,4 @@ if (cap.name === 'library.add' && pos[0] && !input.library) input.library = pos[
 const res = await cap.handler(input);
 if (json) console.log(JSON.stringify(res, null, 2));
 else { console.log(res.ok ? 'OK' : `FAILED ${res.error.code}: ${res.error.message}`); if (res.data) console.log(JSON.stringify(res.data, null, 2).slice(0, 4000)); for (const n of res.next || []) console.log(`next: ${n}`); }
-process.exit(res.ok ? 0 : 1);
+process.exitCode = res.ok ? 0 : 1; // RN-01: let stdout drain through pipes
