@@ -120,7 +120,7 @@ async function fetchSky(sky) {
       console.error(`skip ${slug}: ${e.message}`);
       continue;
     }
-    const f = files?.hdri?.[RES]?.hdr ?? files?.hdri?.['1k']?.hdr ?? files?.hdri?.['2k']?.hdr;
+    const f = files?.hdri?.[sky.res ?? RES]?.hdr ?? files?.hdri?.['1k']?.hdr ?? files?.hdri?.['2k']?.hdr;
     if (!f) {
       console.error(`skip ${slug}: no hdr`);
       continue;
@@ -132,12 +132,26 @@ async function fetchSky(sky) {
   return null;
 }
 
+const FORCE = process.argv.includes('--force');
+const ONLY = (() => { const i = process.argv.indexOf('--only'); return i > 0 ? process.argv[i + 1] : null; })(); // --only <biome|sky|biome/name>
+// Idempotent: reuse a previous manifest entry when all its files are still on disk (a re-run only fetches what is new).
+const cached = (prev, biome, name) => {
+  const e = prev.find(x => x.name === name && x.biome === biome);
+  return !FORCE && e && e.files.every(f => fs.existsSync(path.join(ROOT, f.file))) ? e : null;
+};
+const wanted = (biome, name) => !ONLY || ONLY === biome || ONLY === `${biome}/${name}`;
+// Per-sky `res` (e.g. '2k') overrides --res: skyboxes want 2k, tiling textures 1k.
+
 async function main() {
+  const prev = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf8')).entries ?? [] : [];
   const entries = [];
   const failed = [];
 
   for (const [biome, sets] of Object.entries(TEXTURE_SETS)) {
     for (const set of sets) {
+      const c = cached(prev, biome, set.name);
+      if (c) { entries.push(c); continue; }
+      if (!wanted(biome, set.name)) continue;
       try {
         const r = await fetchTextureSet(biome, set);
         if (r) { entries.push(r); console.log(`ok   ${biome}/${set.name} <- ${r.slug}`); }
@@ -150,6 +164,9 @@ async function main() {
   }
 
   for (const sky of SKIES) {
+    const c = cached(prev, 'sky', sky.name);
+    if (c) { entries.push(c); continue; }
+    if (!wanted('sky', sky.name)) continue;
     try {
       const r = await fetchSky(sky);
       if (r) { entries.push(r); console.log(`ok   sky/${sky.name} <- ${r.slug}`); }
