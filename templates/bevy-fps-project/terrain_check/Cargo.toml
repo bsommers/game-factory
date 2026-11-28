@@ -1,0 +1,12 @@
+# Standalone test crate: verifies ../src/terrain.rs without compiling Bevy.
+[package]
+name = "terrain_check"
+version = "0.1.0"
+edition = "2024"
+[workspace]
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = ["no_engine"]
+no_engine = []

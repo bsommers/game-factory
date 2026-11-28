@@ -48,3 +48,8 @@ First native Rust/Bevy 3D game built with the factory: photoreal post-apocalypti
 - Dark source albedo (dry riverbed rock) renders near-black under a high sun; tints above 1.0 via `Color::linear_rgb(2.3,2.1,1.95)` are fine for brightening a PBR set.
 - Planar (x,z) UVs on heightfield terrain smear on steep slopes and show as contour banding on distant hills; use triplanar or fade normal maps on slopes.
 - Tool: `tools/fetch_textures.mjs` is now idempotent (reuses manifest entries whose files exist), supports `--force`, `--only <biome|sky|biome/name>` and per-sky `res`. Query `https://api.polyhaven.com/assets?t=textures|hdris` for categories/tags to choose candidates, always list fallback slugs.
+
+## Terrain and material interfaces (flat shapes abutting look)
+- Symptom: lava, water, roads and props looked like flat shapes dropped onto terrain. Fix is structural, not texture: carve the ground along a polyline, give every boundary a transition band on both sides (rim, depth ramp, foam/heat glow), ground props with skirts and contact shadow, and break contours with low-frequency noise.
+- Planar UVs band on slopes: blend to a (height, contour) projection by normal.y.
+- Packaged as `templates/bevy-fps-project/src/terrain.rs` (pure Rust, 8 unit tests via `terrain_check/`) and skill `realistic-terrain-and-interfaces`. Derived from the Cheesemageddon desert terrain and volcano lava-interface passes; reconcile against `src/levels/terrain.rs` / `terrain_lava.rs` when those land.
