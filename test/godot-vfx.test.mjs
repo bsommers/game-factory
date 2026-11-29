@@ -4,11 +4,12 @@ import { mkdtempSync, writeFileSync, readFileSync, existsSync, cpSync, statSync 
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { buildRegistry } from '../factory-core/index.mjs';
+import { godotSkip } from './helpers/godot-gate.mjs';
 
 const SCRATCH = process.env.FACTORY_TEST_TMP || (existsSync('/datanapps/claude-tmp') ? '/datanapps/claude-tmp' : tmpdir());
 const reg = buildRegistry(), call = (n, i) => reg.call(n, i);
 const det = await call('godot.detect', {});
-const skip = det.data.installed ? false : 'Godot not installed (see docs/GODOT.md)';
+const skip = godotSkip(det.data.installed, 'godot-vfx.test.mjs');
 const skipShot = skip || (det.data.screenshots ? false : 'no display/xvfb');
 const project = () => { const d = mkdtempSync(join(existsSync(SCRATCH) ? SCRATCH : tmpdir(), 'fvfx-g-')); cpSync(new URL('../templates/godot-action3d/', import.meta.url), d, { recursive: true }); writeFileSync(join(d, 'project.godot'), readFileSync(join(d, 'project.godot'), 'utf8').replace('__NAME__', 'T')); return d; };
 const SCENES = ['whirlpool', 'flood_water', 'toxic_sludge', 'fire', 'steam_vent', 'hit_spark'];

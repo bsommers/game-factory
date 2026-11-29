@@ -8,6 +8,7 @@ import { join, resolve, basename, dirname } from 'node:path';
 import { ok, fail } from '../registry.mjs';
 import { LANG_IDS, GENERIC, templateDir } from '../languages/index.mjs';
 import { scaffoldFromTemplate } from '../languages/scaffold.mjs';
+import { scratchDir } from '../scratch.mjs';
 
 const FACT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const KITS = join(FACT, 'templates/web-project/src');
@@ -83,7 +84,7 @@ export const capabilities = [
       const kind = has('Cargo.toml') ? 'rust' : has('go.mod') ? 'go' : has('pyproject.toml') ? 'python' : null;
       if (kind === 'rust') {
         if (process.env.CARGO_TARGET_DIR) env.CARGO_TARGET_DIR = process.env.CARGO_TARGET_DIR;
-        else env.CARGO_TARGET_DIR = join(isDir('/datanapps') ? '/datanapps' : tmpdir(), 'cargo-target', basename(p));
+        else env.CARGO_TARGET_DIR = join(scratchDir(), 'cargo-target', basename(p));
       }
       const steps = kind && ({ test: { rust: [['cargo', ['test']]], go: [['go', ['vet', './...']], ['go', ['test', './...']]], python: [['python3', ['-m', 'pytest', '-q']]] },
         build: { rust: [['cargo', ['build', '--release', ...extra]]], go: [['go', ['build', './...', ...extra]]], python: [['python3', ['-m', 'compileall', '-q', '.']]] },

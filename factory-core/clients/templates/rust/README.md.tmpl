@@ -17,4 +17,4 @@ for ev in c.events("/path/to/project", None)? { println!("{:?}", ev?); }
 
 Input structs derive `Default` (required fields default to empty). `call(name, &json)` reaches any capability. Start the server with `bin/factory serve` (127.0.0.1 only).
 
-Test: `CARGO_TARGET_DIR=/datanapps/cargo-target/clients cargo test` (the live smoke test runs when `FACTORY_URL` is set).
+Test: `cargo test` (the live smoke test runs when `FACTORY_URL` is set).

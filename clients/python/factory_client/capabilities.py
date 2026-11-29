@@ -83,7 +83,7 @@ class Capabilities:
         return self.call("docs.learnings", {"game": game})
 
     def godot_detect(self, *, godot: str | None = None):
-        """godot.detect: Find a Godot 4 binary (GODOT_BIN, PATH, /datanapps/tools/godot/*, ~/.local/share/godot) and report version, path, and whether xvfb-run / a display exist for screenshots."""
+        """godot.detect: Find a Godot 4 binary (GODOT_BIN, PATH, $GODOT_TOOLS/*, ~/.local/share/godot) and report version, path, and whether xvfb-run / a display exist for screenshots."""
         return self.call("godot.detect", {"godot": godot})
 
     def godot_export(self, *, debug: bool | None = None, godot: str | None = None, out: str | None = None, preset: str | None = None, project: str | None = None, timeoutMs: int | None = None):
