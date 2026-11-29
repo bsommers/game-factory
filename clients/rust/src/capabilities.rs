@@ -3401,7 +3401,7 @@ impl WebVerifyInput {
 }
 
 impl Client {
-    /// web.verify: Run the project's post-build gate: scripts/verify.sh when present, else lint:imports + npm test. Returns the tail of the output; ok only on exit 0.
+    /// web.verify: Run the project's post-build gate: scripts/verify.mjs (or verify.sh), else lint:imports + npm test. Returns the tail of the output; ok only on exit 0.
     pub fn web_verify(&self, input: &WebVerifyInput) -> Result<Envelope, Error> {
         self.call("web.verify", &input.to_json())
     }
