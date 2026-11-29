@@ -78,7 +78,7 @@ if (autostart) {
   menu = createStartMenu({
     title: '__NAME__',
     tagline: 'scaffolded by game-factory',
-    levels: [], titles: {},
+    levels: ['start'], titles: { start: 'First level' },
     getSettings: () => settings,
     onSettings: (s) => { settings = s; saveSettings(s); },
     onPlay: () => { startGame(); menu.close(true); },
