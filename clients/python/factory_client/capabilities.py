@@ -326,6 +326,14 @@ class Capabilities:
         """project.run: Run a project task without a shell: test (npm test or tools/run_tests.sh), plan (swarm-plan), check-imports, shot (tools/shot.mjs|.sh, extra args), build (tools/build.sh, extra args)."""
         return self.call("project.run", {"task": task, "args": args, "project": project})
 
+    def project_solo(self, *, project: str):
+        """project.solo: Convert a web game to solo mode: marks game.solo, removes the generated tracker copy and plan/tracker scripts, and keeps every file the author wrote (SWARM.md, PLAYBOOK, ARCHITECTURE)."""
+        return self.call("project.solo", {"project": project})
+
+    def project_swarmify(self, *, project: str):
+        """project.swarmify: Convert a web game to swarm mode: adds the tracker, plan/tracker npm scripts, SWARM.md, PLAYBOOK, CHECKPOINT and gitignore entries, and clears game.solo. Never overwrites existing files."""
+        return self.call("project.swarmify", {"project": project})
+
     def project_sync(self, *, dir: str):
         """project.sync: Refresh tools/ and swarm/ in an existing game repo from this factory."""
         return self.call("project.sync", {"dir": dir})

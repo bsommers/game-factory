@@ -2679,6 +2679,50 @@ impl Client {
     }
 }
 
+/// Input of `project.solo`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct ProjectSoloInput {
+    /// web game directory
+    pub project: String,
+}
+
+impl ProjectSoloInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("project".to_string(), serde_json::to_value(&self.project).unwrap_or(Value::Null));
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// project.solo: Convert a web game to solo mode: marks game.solo, removes the generated tracker copy and plan/tracker scripts, and keeps every file the author wrote (SWARM.md, PLAYBOOK, ARCHITECTURE).
+    pub fn project_solo(&self, input: &ProjectSoloInput) -> Result<Envelope, Error> {
+        self.call("project.solo", &input.to_json())
+    }
+}
+
+/// Input of `project.swarmify`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct ProjectSwarmifyInput {
+    /// web game directory
+    pub project: String,
+}
+
+impl ProjectSwarmifyInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("project".to_string(), serde_json::to_value(&self.project).unwrap_or(Value::Null));
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// project.swarmify: Convert a web game to swarm mode: adds the tracker, plan/tracker npm scripts, SWARM.md, PLAYBOOK, CHECKPOINT and gitignore entries, and clears game.solo. Never overwrites existing files.
+    pub fn project_swarmify(&self, input: &ProjectSwarmifyInput) -> Result<Envelope, Error> {
+        self.call("project.swarmify", &input.to_json())
+    }
+}
+
 /// Input of `project.sync`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct ProjectSyncInput {

@@ -1576,7 +1576,9 @@
       "model": "haiku",
       "cost": "low",
       "capabilities": [
-        "guide.check"
+        "guide.check",
+        "project.swarmify",
+        "project.solo"
       ],
       "kits": [],
       "file": "setup-tracker.md",

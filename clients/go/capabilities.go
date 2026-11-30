@@ -1158,6 +1158,26 @@ func (c *Client) ProjectRun(ctx context.Context, in ProjectRunInput) (*Envelope,
 	return c.Call(ctx, "project.run", in)
 }
 
+// ProjectSoloInput is the input of project.solo.
+type ProjectSoloInput struct {
+	Project string `json:"project"` // web game directory
+}
+
+// ProjectSolo calls project.solo: Convert a web game to solo mode: marks game.solo, removes the generated tracker copy and plan/tracker scripts, and keeps every file the author wrote (SWARM.md, PLAYBOOK, ARCHITECTURE).
+func (c *Client) ProjectSolo(ctx context.Context, in ProjectSoloInput) (*Envelope, error) {
+	return c.Call(ctx, "project.solo", in)
+}
+
+// ProjectSwarmifyInput is the input of project.swarmify.
+type ProjectSwarmifyInput struct {
+	Project string `json:"project"` // web game directory
+}
+
+// ProjectSwarmify calls project.swarmify: Convert a web game to swarm mode: adds the tracker, plan/tracker npm scripts, SWARM.md, PLAYBOOK, CHECKPOINT and gitignore entries, and clears game.solo. Never overwrites existing files.
+func (c *Client) ProjectSwarmify(ctx context.Context, in ProjectSwarmifyInput) (*Envelope, error) {
+	return c.Call(ctx, "project.swarmify", in)
+}
+
 // ProjectSyncInput is the input of project.sync.
 type ProjectSyncInput struct {
 	Dir string `json:"dir"` // game repo directory

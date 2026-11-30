@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve, basename, dirname } from 'node:path';
 import { ok, fail } from '../registry.mjs';
 import { LANG_IDS, GENERIC, templateDir } from '../languages/index.mjs';
+import { swarmify, solo } from '../webtools/mode.mjs';
 import { scaffoldFromTemplate } from '../languages/scaffold.mjs';
 
 const FACT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -113,6 +114,12 @@ export const capabilities = [
       const data = { task: i.task, exitCode: r.code, stdout: tail(r.stdout), stderr: tail(r.stderr, 2000) };
       return r.code ? { ok: false, data, error: { code: 'TASK_FAILED', message: `${i.task} exited ${r.code}` }, next: [] } : ok(data);
     } },
+  { name: 'project.swarmify', summary: 'Convert a web game to swarm mode: adds the tracker, plan/tracker npm scripts, SWARM.md, PLAYBOOK, CHECKPOINT and gitignore entries, and clears game.solo. Never overwrites existing files.',
+    inputSchema: obj({ project: str('web game directory') }, ['project']), outputSchema: out,
+    handler: (i) => { const p = projectOf(i); if (!existsSync(join(p, 'package.json')) || !isDir(join(p, 'src'))) return fail('NOT_FOUND', `${p} is not a web game scaffold`); const r = swarmify(p); return ok({ project: p, ...r }, ['docs.learnings {}', `guide.check {project:"${p}"}`, 'guide.plan {goal, out: "docs/swarm/SWARM.md"}']); } },
+  { name: 'project.solo', summary: 'Convert a web game to solo mode: marks game.solo, removes the generated tracker copy and plan/tracker scripts, and keeps every file the author wrote (SWARM.md, PLAYBOOK, ARCHITECTURE).',
+    inputSchema: obj({ project: str('web game directory') }, ['project']), outputSchema: out,
+    handler: (i) => { const p = projectOf(i); if (!existsSync(join(p, 'package.json')) || !isDir(join(p, 'src'))) return fail('NOT_FOUND', `${p} is not a web game scaffold`); const r = solo(p); return ok({ project: p, ...r }, [`guide.check {project:"${p}"}`, `project.swarmify {project:"${p}"}`]); } },
   { name: 'kits.list', summary: 'List the content kits and gameplay engines that `factory new --web` copies into a project.',
     inputSchema: obj({}), outputSchema: out, handler: () => ok({ kits: kitList() }, ['kits.show {name}']) },
   { name: 'kits.show', summary: 'Show one kit or engine: its files and its section of docs/KITS.md.',
