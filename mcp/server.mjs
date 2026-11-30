@@ -4,6 +4,8 @@ import { readFileSync, existsSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { buildRegistry, FACTORY_ROOT } from '../factory-core/index.mjs';
+import { createPolicy, parseRoots, parseRisks } from '../factory-core/policy.mjs';
+import { riskOf } from '../factory-core/risk.mjs';
 
 const PROTOCOL = '2025-06-18';
 const toolName = (n) => n.replace(/\./g, '_');
@@ -18,7 +20,7 @@ export function createHandler(registry = buildRegistry()) {
     switch (method) {
       case 'initialize': return reply({ protocolVersion: PROTOCOL, capabilities: { tools: {}, resources: {} }, serverInfo: { name: 'game-factory', version: '1.0.0' }, instructions: 'Every factory action is a tool. Start with guide_route {goal}. Results are {ok,data,error,next} JSON.' });
       case 'ping': return reply({});
-      case 'tools/list': return reply({ tools: registry.list().map((c) => ({ name: toolName(c.name), description: c.summary, inputSchema: c.inputSchema })) });
+      case 'tools/list': return reply({ tools: registry.list().map((c) => ({ name: toolName(c.name), description: c.summary, inputSchema: c.inputSchema, annotations: { readOnlyHint: riskOf(c.name) === 'read', destructiveHint: riskOf(c.name) !== 'read', openWorldHint: riskOf(c.name) === 'net' } })) });
       case 'tools/call': {
         const cap = byTool.get(params.name); if (!cap) return rpcErr(id, -32602, `unknown tool ${params.name}`);
         const r = await registry.call(cap, params.arguments || {});
@@ -40,8 +42,10 @@ export function createHandler(registry = buildRegistry()) {
   };
 }
 
-export function runStdio(input = process.stdin, output = process.stdout) {
-  const handle = createHandler(); let buf = '';
+export function runStdio(input = process.stdin, output = process.stdout, { roots = process.env.FACTORY_ROOTS, allowRisks = process.env.FACTORY_ALLOW_RISKS } = {}) {
+  const registry = buildRegistry(), r = parseRoots(roots), a = parseRisks(allowRisks);
+  if (r.length || a.length) registry.setPolicy(createPolicy({ roots: r, allowRisks: a }));
+  const handle = createHandler(registry); let buf = '';
   input.setEncoding('utf8');
   input.on('data', async (chunk) => {
     buf += chunk; let nl;
