@@ -1693,7 +1693,8 @@
       "capabilities": [
         "styles.recommend",
         "styles.apply",
-        "styles.show"
+        "styles.show",
+        "kits.add"
       ],
       "kits": [
         "art-kit",
@@ -1705,7 +1706,9 @@
       "file": "start-new-game.md",
       "commands": [
         "bin/factory new ~/src/fun/mygame \"My Game\" --web",
-        "factory guide check ~/src/fun/mygame"
+        "factory guide check ~/src/fun/mygame",
+        "kits.add {project, kits, libs}",
+        "project.new --with libs=3d"
       ],
       "steps": [
         "Pick a style first (camera, render tech, palette policy, cost): `factory styles recommend \"<idea>\"` (capability `styles.recommend {idea, constraints}`).",

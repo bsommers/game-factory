@@ -2,7 +2,7 @@
 # game-factory CLI.  usage:
 #   bin/factory new <dir> "<Game Title>"   scaffold a new Godot game repo with tooling, swarm tracker and templates
 #   bin/factory new <dir> "<Game Title>" --web   scaffold a zero-dependency browser (Canvas/ES-module) game with serve/shot tools + tracker
-#       [--with kits=art,audio,fx,character,docs,raytrace | kits=all]   opt-in content kits (default: none; src/lib is always copied)
+#       [--with kits=art,audio,fx,character,docs,raytrace | kits=all] [--with libs=collision3d,bvh,... | libs=3d]   opt-in kits and engine libs (default: none; the 2D lib core is always copied)
 #       [--solo]   no swarm tracker/SWARM.md/PLAYBOOK; marks package.json game.solo so `guide check` treats swarm gaps as info
 #   bin/factory sync <dir>                 refresh tools/ and swarm/ in an existing game repo from this factory
 set -eu
@@ -37,22 +37,6 @@ parse_kits() { # $1 = comma list; sets KITS (space separated, dependencies resol
   # character-kit and fx-kit import art-kit
   if kit_has character || kit_has fx; then kit_add art; fi
 }
-copy_kits() { # $1 = target dir; copies only the requested kits, matching tests/examples and a barrel
-  [ -n "${KITS# }" ] || return 0
-  T="$FACT/templates/web-project/src/kits"; mkdir -p "$1/src/kits/examples"
-  for k in $KITS; do cp -r "$T/$(kit_dir "$k")" "$1/src/kits/"; done
-  printf '// Kit barrel (only the kits this game opted into). Import by name: import { packSheet } from "./kits/index.js"\n' > "$1/src/kits/index.js"
-  for k in $KITS; do [ "$k" = raytrace ] || echo "export * as $k from './$(kit_dir "$k")/index.js';" >> "$1/src/kits/index.js"; done
-  kit_has art && kit_has fx && cp "$T/examples/art-and-fx.mjs" "$1/src/kits/examples/"
-  kit_has character && cp "$T/examples/colby-rig.mjs" "$1/src/kits/examples/"
-  kit_has audio && cp "$T/examples/pawfall-songs.mjs" "$1/src/kits/examples/"
-  kit_has docs && cp "$T/examples/docs-config.example.json" "$1/src/kits/examples/"
-  rmdir "$1/src/kits/examples" 2>/dev/null || true
-}
-prune_kit_tests() { # $1 = target dir; drop template kit tests for kits that were not copied
-  for k in art character audio fx docs; do kit_has "$k" || rm -f "$1/test/kits/$(kit_dir "$k").test.mjs"; done
-  rmdir "$1/test/kits" 2>/dev/null || true
-}
 finish_pkg() { # $1 = target dir; set package name/slug + solo flag (test script is scripts/test.mjs; unused kit tests pruned above)
   node --input-type=module -e '
     import { readFileSync, writeFileSync } from "node:fs";
@@ -72,19 +56,21 @@ case "$cmd" in
   new)
     D="${2:?usage: factory new <dir> \"<Title>\" [--web] [--with kits=a,b] [--solo]}"; NAME="${3:-My Game}"
     [ -e "$D" ] && { echo "$D exists" >&2; exit 1; }
-    WEB=0; SOLO=0; KITS=""; [ $# -ge 3 ] && shift 3 || shift 2
+    WEB=0; SOLO=0; KITS=""; LIBS=""; [ $# -ge 3 ] && shift 3 || shift 2
     while [ $# -gt 0 ]; do
       case "$1" in
         --web) WEB=1;;
         --solo) SOLO=1;;
-        --with) shift; [ $# -gt 0 ] || { echo "--with needs kits=a,b" >&2; exit 2; }; case "$1" in kits=*) parse_kits "${1#kits=}";; *) echo "unknown --with value \"$1\" (use kits=a,b)" >&2; exit 2;; esac;;
+        --with) shift; [ $# -gt 0 ] || { echo "--with needs kits=a,b" >&2; exit 2; }; case "$1" in kits=*) parse_kits "${1#kits=}";; libs=*) LIBS="${1#libs=}";; *) echo "unknown --with value \"$1\" (use kits=a,b or libs=x,y)" >&2; exit 2;; esac;;
         --with=kits=*) parse_kits "${1#--with=kits=}";;
+        --with=libs=*) LIBS="${1#--with=libs=}";;
         *) echo "unknown option $1" >&2; exit 2;;
       esac
       shift
     done
-    if [ "$WEB" = 0 ] && { [ "$SOLO" = 1 ] || [ -n "${KITS# }" ]; }; then echo "--solo and --with kits=... apply to --web games only" >&2; exit 2; fi
+    if [ "$WEB" = 0 ] && { [ "$SOLO" = 1 ] || [ -n "${KITS# }" ] || [ -n "$LIBS" ]; }; then echo "--solo and --with kits=/libs=... apply to --web games only" >&2; exit 2; fi
     if [ "$WEB" = 1 ]; then
+      node "$FACT/scripts/web-modules.mjs" check --kits "${KITS# }" --libs "$LIBS" || exit 2
       mkdir -p "$D/src" "$D/test" "$D/docs" "$D/tools"; [ "$SOLO" = 1 ] || mkdir -p "$D/docs/swarm"
       sync_tools "$D"; [ "$SOLO" = 1 ] && rm -rf "$D/tools/swarm-tracker"; (cd "$D/tools" && rm -f *.sh fetch_assets.mjs); cp "$FACT"/tools/web/*.sh "$D/tools/"; cp "$FACT"/tools/web/*.mjs "$D/tools/"
       mkdir -p "$D/scripts"
@@ -95,7 +81,7 @@ case "$cmd" in
       cp "$FACT/templates/web-project/package.json" "$D/package.json"; sync_web_pkg "$D"; cp -r "$FACT"/templates/web-project/test/* "$D/test/"
       # lib tests that read factory-root spec/ or test/helpers only make sense inside the factory; do not ship them
       grep -rlE "(\.\./){4}(spec|test)/" "$D/test" 2>/dev/null | xargs -r rm -f
-      prune_kit_tests "$D"; copy_kits "$D"; cp -r "$FACT/templates/web-project/src/lib" "$D/src/lib"; finish_pkg "$D"
+      node "$FACT/scripts/web-modules.mjs" sync "$D" --kits "${KITS# }" --libs "$LIBS" >/dev/null; finish_pkg "$D"
       for sub in core levels ui sim; do cp -r "$FACT/templates/web-project/src/$sub" "$D/src/$sub"; done
       node "$FILL" --name "$NAME" --factory "$FACT" --write "$D"/src/core/*.js "$D"/src/ui/*.js
       cp "$FACT/docs/KITS.md" "$D/docs/KITS.md"
@@ -112,7 +98,7 @@ case "$cmd" in
       if [ "$SOLO" = 1 ]; then node "$FILL" --name "$NAME" --factory "$FACT" --agents --solo --out "$D/AGENTS.md" "$FACT/templates/AGENTS.game.md"
       else node "$FILL" --name "$NAME" --factory "$FACT" --agents --out "$D/AGENTS.md" "$FACT/templates/AGENTS.game.md"
       fi
-      KITLINE="none (opt-in: re-scaffold with \`--with kits=art,audio,fx,character,docs\` or copy from \`$FACT/templates/web-project/src/kits/\`)"; [ -n "${KITS# }" ] && KITLINE="$(echo $KITS | tr ' ' ',')"
+      KITLINE="none (opt-in: run \`factory call kits.add\` or re-scaffold with \`--with kits=art,audio,fx,character,docs\`)"; [ -n "${KITS# }" ] && KITLINE="$(echo $KITS | tr ' ' ',')"
       node --input-type=module -e '
         import { writeFileSync } from "node:fs";
         const [,,dir,name,fact,solo,kits]=process.argv;

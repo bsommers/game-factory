@@ -10,7 +10,7 @@ Every call returns `{ok, data, error, next}`; read `next` for follow-ups. Exit c
 - Read `docs/LEARNINGS.md` and `docs/KITS.md` before building.
 
 ## Reuse before you write
-Check what exists before writing a new system: `docs/KITS.md` (art, character, audio, fx, docs, raytrace kits and `src/lib`), then `__FACTORY__/bin/factory guide route "<goal>" --json` (ranked kits, assets, skills). Kits are opt-in per game: if the one you need is not in `src/kits/`, copy it from `__FACTORY__/templates/web-project/src/kits/<name>-kit` (character-kit and fx-kit need art-kit) with its `test/kits/` suite rather than reimplementing it. Fresh scaffolds: `factory new <dir> "<Title>" --web --with kits=art,audio`.
+Check what exists before writing a new system: `docs/KITS.md` (art, character, audio, fx, docs, raytrace kits and `src/lib`), then `__FACTORY__/bin/factory guide route "<goal>" --json` (ranked kits, assets, skills). Kits are opt-in per game: if the one you need is not in `src/kits/`, add it with `__FACTORY__/bin/factory call kits.add '{"project":".","kits":["audio"]}'` (dependencies such as art-kit and its tests come along) rather than hand-copying or reimplementing it. Only the 2D `src/lib` core ships by default; `kits.add` with `"libs":["collision3d","bvh"]` (or `"3d"`) adds the 3D engines. Fresh scaffolds: `factory new <dir> "<Title>" --web --with kits=art,audio --with libs=3d`.
 
 ## Loop
 1. Pick a style: `styles recommend` then `styles apply`.

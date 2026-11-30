@@ -6,7 +6,7 @@ needs: [Node 22+, git]
 outputs: [game repo with src/kits, src/lib, tools, docs/swarm/SWARM.md]
 model: haiku
 cost: low
-capabilities: [styles.recommend, styles.apply, styles.show]
+capabilities: [styles.recommend, styles.apply, styles.show, kits.add]
 kits: [art-kit, character-kit, audio-kit, fx-kit, docs-kit]
 ---
 # Start a new game
@@ -24,6 +24,8 @@ You have a game idea and no repo yet, or an empty repo that should get the facto
 ## Commands
 - `bin/factory new ~/src/fun/mygame "My Game" --web`
 - `factory guide check ~/src/fun/mygame` shows what is still missing.
+
+`kits.add {project, kits, libs}` adds a kit or engine lib to an existing web game later; `project.new --with libs=3d` starts with the 3D engines.
 
 ## Gotchas
 - Never put build output in /tmp; use `out/` or /datanapps.
