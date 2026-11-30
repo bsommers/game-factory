@@ -6,7 +6,7 @@ needs: [ARCHITECTURE.md, docs/swarm/SWARM.md, tracker]
 outputs: [docs/swarm/prompts/<id>.md, .tracker/plan.json, docs/swarm/reports/<id>.md]
 model: sonnet
 cost: medium
-capabilities: [guide.plan, guide.check]
+capabilities: [guide.plan, guide.check, swarm.plan, swarm.next, swarm.status, swarm.track]
 ---
 # Plan and run a swarm
 
@@ -24,6 +24,8 @@ Work splits into 4+ modules that can be built in parallel against a fixed contra
 ## Commands
 - `npm run plan`, `npm run tracker` (dashboard on :4782)
 - `node tools/swarm-tracker/bin/track.mjs <id> start|progress|done|blocked|failed "<msg>"`
+
+Registry equivalents: `swarm.plan` writes prompts and `.tracker/plan.json`, `swarm.next` says what to launch under the caps, `swarm.status` shows progress, `swarm.track {agent, state}` records start/progress/done/failed.
 
 ## Gotchas
 - Do not resume a big transcript with SendMessage; start a fresh agent from the checkpoint.

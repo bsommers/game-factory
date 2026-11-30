@@ -6,7 +6,7 @@ needs: [Node 22+, git]
 outputs: [game repo with src/kits, src/lib, tools, docs/swarm/SWARM.md]
 model: haiku
 cost: low
-capabilities: [styles.recommend, styles.apply, styles.show]
+capabilities: [styles.recommend, styles.apply, styles.show, project.new, project.sync, kits.list, kits.show, languages.list, languages.show, guide.route, guide.skills, guide.show, guide.install, docs.learnings]
 kits: [art-kit, character-kit, audio-kit, fx-kit, docs-kit]
 ---
 # Start a new game
@@ -24,6 +24,8 @@ You have a game idea and no repo yet, or an empty repo that should get the facto
 ## Commands
 - `bin/factory new ~/src/fun/mygame "My Game" --web`
 - `factory guide check ~/src/fun/mygame` shows what is still missing.
+
+Also: `guide.route {goal}` ranks skills and next commands, `guide.skills` / `guide.show {name}` read them, `guide.install` copies them into a project. `kits.list` / `kits.show` and `languages.list` / `languages.show` list what a scaffold can include. `project.new` creates the game, `project.sync` refreshes it from the templates. `docs.learnings` returns the swarm lessons to read first.
 
 ## Gotchas
 - Never put build output in /tmp; use `out/` or /datanapps.

@@ -12,6 +12,8 @@ description: Build the web game and ship it with its docs site to GitHub Pages (
 4. Settings, Pages, branch main, folder /docs (or deploy `docs/site`). Add a build step; nothing builds it automatically.
 5. Open the URL and play one level.
 
+Desktop and standalone builds: `package.shells` lists the packagers, `package.standalone` builds a self-contained archive.
+
 ## Gotchas
 - Pages serves only the configured folder; copy build output into it.
 - No CDN use: vendor every script.
@@ -20,4 +22,4 @@ description: Build the web game and ship it with its docs site to GitHub Pages (
 ## Verification
 Pages URL returns 200 and the canvas animates.
 
-Suggested model: sonnet (cost low). Factory capabilities: guide.check.
+Suggested model: sonnet (cost low). Factory capabilities: guide.check, package.shells, package.standalone.
