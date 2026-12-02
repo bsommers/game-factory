@@ -34,3 +34,11 @@ Source: https://github.com/bsommers/adventures-of-dumb-bunny (`docs/swarm/report
   `glb-roundtrip-check.mjs` (GLTFLoader in Node via `three-node-loader.mjs`) and render previews with `glb-preview.mjs` (headless Chrome).
 - `library.add` with plain GLB files writes no preview, but models require one: `tools/library-attach-previews.mjs` copies PNGs in and
   re-fingerprints with the library's own `fingerprint()`. The public-publish license gate then still needs a human `license-set`.
+
+## Reusing an existing rigged character (Perring Parkway Pete)
+- Search the sibling repos before modelling: `find ~/src/fun -iname '*<name>*'` found the boss as a rigged Meshy GLB (3 clips) in three repos
+  plus a character bible (`pawedracer/tools/character-pipeline/bibles/pete.json`) and reference sheets.
+- Meshy exports embed 4k PNG textures (45 MB). `tools/3d/glb-shrink-textures.mjs in.glb out.glb --max 1024` re-encodes them
+  (JPEG when opaque) and repacks the BIN chunk: 4 MB, skin and animations byte-identical.
+- `glb-roundtrip-check.mjs` cannot decode textures in Node (`self is not defined`); verify textured models with `glb-preview.mjs`.
+- `glb-preview.mjs` writes next to the GLB unless `--outdir` is given; a directory as a positional arg fails with EISDIR.
