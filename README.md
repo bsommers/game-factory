@@ -23,6 +23,7 @@ Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https:/
 | `docs/LEARNINGS-PAWFALL.md` | Mistakes and fixes from the PawFall web-game swarm |
 | `docs/LEARNINGS-CHEESEMAGEDDON.md` | Bevy 0.20 API changes, Solari RT, headless GPU shots, cost routing from the Rust FPS swarm |
 | `templates/bevy-fps-project/` | Rust + Bevy 0.20 FPS starter (core contract, one Plugin per module, Solari RT + raster preset, `--shot`) |
+| `docs/LEARNINGS-DUMB-BUNNY.md` | three.js open-world web game: import map + dynamic render imports, part-pivot GLB animation, IBL, camera occlusion, GLB export for libraries |
 | `docs/NEXT-GAME.md` | Plan for an outdoor/open-world follow-up |
 
 ## Web-game extras (`factory new <dir> "<Title>" --web`)
@@ -34,6 +35,9 @@ Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https:/
 | `tools/validate-level.mjs <level.json>`, `tools/botplay.mjs --level id --seeds 1,2,3` | generic level validator (JSON + `id`, plus the game's own `src/levels/level.js` `validateLevel` if present); bot-play harness over the game's `src/sim` (exit 2 when the game has none) |
 | `scripts/verify.sh` (`npm run verify`) | post-build gate: lint:imports, tests, validate every `src/levels/*.json`, botplay each level |
 | `web.*` capabilities | `web.validate-level`, `web.botplay`, `web.sheet`, `web.verify`, `web.serve` drive the tools above through CLI (`factory call`), HTTP, MCP and the generated clients; they run the *project's own* `tools/*.mjs`, so a game can customise them |
+| `tools/3d/` (from `tools/web/3d`) | `glb-inspect.mjs` (parts/bbox/materials/rig), `three-node-loader.mjs` (run three.js import-map code in Node), `group-to-glb.mjs` (three Group -> GLB in Node), `glb-roundtrip-check.mjs` (GLTFLoader parse check), `glb-preview.mjs` + `.html` (headless preview PNGs), `snippets/camera-occlusion.js`; example exporter `examples/dumb-bunny/export-creatures.mjs` |
+| `tools/lan.sh` | serve the game + swarm tracker on the machine's LAN address (`lan.sh [gamePort] [trackerPort]`, `lan.sh stop`) |
+| `tools/library-attach-previews.mjs` | attach preview PNGs to plain-file assets in a library (re-fingerprints with the library's own format.mjs) |
 | `tools/build-web.mjs`, `tools/package-desktop.mjs`, `tools/desktop/` | `npm run build` (single-file + zip), `npm run package[:all]` (Neutralino desktop archives for linux/win/mac with launchers and installers), smoke tests; see `docs/BUILD-WEB.md` |
 | `tools/contact_sheet.sh`, `tools/smoke_web.sh` | labelled contact sheet of screenshots (ImageMagick); smoke test of the shipped single-file build |
 | `tools/swarm-tracker/bin/swarm-next.mjs` | scheduler: shows running/done, enforces concurrency + model-tier caps (`--cap 5 --fable 1 --opus 2`), prints the next spawn prompts |

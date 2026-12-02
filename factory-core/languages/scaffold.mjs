@@ -106,6 +106,8 @@ function copyWebTools(dir, { fact = FACT } = {}) {
   for (const f of readdirSync(web)) {
     if (/\.(sh|mjs)$/.test(f)) cpSync(join(web, f), join(tools, f));
   }
+  // 3D helpers (GLB inspect/export/preview, three.js-in-Node loader): tools/web/3d -> <game>/tools/3d
+  if (existsSync(join(web, '3d'))) cpSync(join(web, '3d'), join(tools, '3d'), { recursive: true });
 }
 
 function pruneFactoryOnlyTests(testDir) {

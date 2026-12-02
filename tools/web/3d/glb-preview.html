@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#e8efe4;overflow:hidden}</style>
+<script type="importmap">{ "imports": { "three": "../../vendor/three/build/three.module.js", "three/addons/": "../../vendor/three/examples/jsm/" } }</script></head>
+<body><script type="module">
+// GLB turntable preview: ?src=<url relative to this page>&yaw=deg&bg=hex. Sets window.__ready=true when the frame is drawn.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const q = new URLSearchParams(location.search);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping;
+r.shadowMap.enabled = true; document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#' + (q.get('bg') || 'e8efe4'));
+scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(3, 6, 4); sun.castShadow = true; scene.add(sun);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(50, 48), new THREE.ShadowMaterial({ opacity: 0.25 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+new GLTFLoader().load(q.get('src'), (g) => {
+  const m = g.scene; m.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  m.rotation.y = (Number(q.get('yaw') ?? 35) * Math.PI) / 180; scene.add(m);
+  const b = new THREE.Box3().setFromObject(m), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+  m.position.y -= b.min.y; c.y -= b.min.y; ground.position.y = 0;
+  const d = Math.max(s.x, s.y, s.z) * 1.9, cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, d / 100, d * 10);
+  cam.position.set(c.x + d * 0.35, c.y + d * 0.35, c.z + d); cam.lookAt(c);
+  r.render(scene, cam); window.__ready = true;
+}, undefined, (e) => { window.__error = String(e); window.__ready = true; });
+</script></body></html>
