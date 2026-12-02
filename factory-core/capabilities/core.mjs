@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve, basename, dirname } from 'node:path';
 import { ok, fail } from '../registry.mjs';
 import { LANG_IDS, GENERIC, templateDir } from '../languages/index.mjs';
-import { scaffoldFromTemplate } from '../languages/scaffold.mjs';
+import { scaffoldFromTemplate, scaffoldWeb, scaffoldGodot, syncProject, parseKits } from '../languages/scaffold.mjs';
 
 const FACT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const KITS = join(FACT, 'templates/web-project/src');
@@ -57,22 +57,31 @@ export const capabilities = [
         return ok({ dir, title, kind: lang, log: `created ${lang} game ${dir}` }, [`project.run {project:"${dir}", task:"test"}`, `guide.check {project:"${dir}"}`]);
       }
       const web = lang === 'js';
-      const args = ['new', dir, title]; if (web) args.push('--web');
       if ((i.solo || i.with || i.kits) && !web) return fail('BAD_INPUT', 'solo/with/kits apply to web games only (lang js)');
-      if (i.solo) args.push('--solo');
-      const kitList = [...(i.kits || []), ...(i.with ? [String(i.with).replace(/^kits=/, '')] : [])].join(',');
-      if (kitList) args.push('--with', `kits=${kitList}`);
-      const r = await run('sh', [join(FACT, 'bin/factory-scaffold.sh'), ...args]);
-      if (r.code === 2) return fail('BAD_INPUT', r.stderr.trim());
-      if (r.code) return fail('FAILED', r.stderr.trim() || `scaffold exited ${r.code}`);
-      return ok({ dir, title, kind: web ? 'web' : 'godot', log: r.stdout.trim() }, web ? [`project.run {project:"${dir}", task:"test"}`, `styles.recommend {idea}`, `guide.check {project:"${dir}"}`] : [`guide.check {project:"${dir}"}`]);
+      try {
+        if (web) {
+          const raw = [...(i.kits || []), ...(i.with ? [String(i.with).replace(/^kits=/, '')] : [])].filter(Boolean);
+          const kits = parseKits(raw.join(','));
+          const r = scaffoldWeb({ dir, title, kits, solo: !!i.solo });
+          return ok({ dir, title, kind: 'web', log: r.log }, [`project.run {project:"${dir}", task:"test"}`, `styles.recommend {idea}`, `guide.check {project:"${dir}"}`]);
+        }
+        const r = scaffoldGodot({ dir, title });
+        return ok({ dir, title, kind: 'godot', log: r.log }, [`guide.check {project:"${dir}"}`]);
+      } catch (e) {
+        if (e?.code === 'BAD_INPUT') return fail('BAD_INPUT', e.message);
+        return fail('FAILED', e.message || String(e));
+      }
     } },
   { name: 'project.sync', summary: 'Refresh tools/ and swarm/ in an existing game repo from this factory.',
     inputSchema: obj({ dir: str('game repo directory') }, ['dir']), outputSchema: out,
     handler: async (i) => {
       const dir = resolve(i.dir); if (!isDir(dir)) return fail('NOT_FOUND', `${dir} is not a directory`);
-      const r = await run('sh', [join(FACT, 'bin/factory-scaffold.sh'), 'sync', dir]);
-      return r.code ? fail('FAILED', r.stderr.trim()) : ok({ dir, log: r.stdout.trim() });
+      try {
+        const r = syncProject(dir);
+        return ok({ dir, log: r.log });
+      } catch (e) {
+        return fail('FAILED', e.message || String(e));
+      }
     } },
   { name: 'project.run', summary: 'Run a project task without a shell: test (npm test or tools/run_tests.sh), plan (swarm-plan), check-imports, shot (tools/shot.mjs|.sh, extra args), build (tools/build.sh, extra args).',
     inputSchema: obj({ project: str('project directory (default .)'), task: { enum: ['test', 'plan', 'check-imports', 'shot', 'build'] }, args: { type: 'array', items: { type: 'string' }, description: 'extra arguments for shot/build' } }, ['task']), outputSchema: out,

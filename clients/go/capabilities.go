@@ -1475,7 +1475,7 @@ type WebVerifyInput struct {
 	TimeoutSec *int64  `json:"timeoutSec,omitempty"`
 }
 
-// WebVerify calls web.verify: Run the project's post-build gate: scripts/verify.sh when present, else lint:imports + npm test. Returns the tail of the output; ok only on exit 0.
+// WebVerify calls web.verify: Run the project's post-build gate: scripts/verify.mjs (or verify.sh), else lint:imports + npm test. Returns the tail of the output; ok only on exit 0.
 func (c *Client) WebVerify(ctx context.Context, in WebVerifyInput) (*Envelope, error) {
 	return c.Call(ctx, "web.verify", in)
 }

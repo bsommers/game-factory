@@ -80,3 +80,14 @@ test('solo/with/kits are rejected for non-web games', async () => {
   const r = await reg.call('project.new', { dir: join(root, 'godot'), title: 'G', solo: true });
   assert.equal(r.ok, false); assert.equal(r.error.code, 'BAD_INPUT');
 });
+
+test('RN-10: project.new web path is JS (no sh); ships verify.mjs', async () => {
+  const { r, dir } = await mk('rn10');
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.ok(existsSync(join(dir, 'scripts/verify.mjs')));
+  assert.match(pkg(dir).scripts.verify, /node scripts\/verify\.mjs/);
+  // factory-scaffold.sh is a thin shim to factory.mjs
+  const shim = readFileSync(new URL('../bin/factory-scaffold.sh', import.meta.url), 'utf8');
+  assert.match(shim, /factory\.mjs/);
+  assert.doesNotMatch(shim, /sed |cp -r|mkdir -p "\$D/);
+});

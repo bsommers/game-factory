@@ -423,5 +423,5 @@ class Capabilities:
         return self.call("web.validate-level", {"file": file, "project": project})
 
     def web_verify(self, *, project: str | None = None, timeoutSec: int | None = None):
-        """web.verify: Run the project's post-build gate: scripts/verify.sh when present, else lint:imports + npm test. Returns the tail of the output; ok only on exit 0."""
+        """web.verify: Run the project's post-build gate: scripts/verify.mjs (or verify.sh), else lint:imports + npm test. Returns the tail of the output; ok only on exit 0."""
         return self.call("web.verify", {"project": project, "timeoutSec": timeoutSec})

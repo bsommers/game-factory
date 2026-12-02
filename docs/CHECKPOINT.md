@@ -1,4 +1,15 @@
-# Checkpoint (multilang work)
+# Checkpoint (2026-11-28, latest first)
+
+## Latest: `main` after dogfood PR #1
+- PR #1 (`dogfood/lantern-run-improvements`) merged. `main` = `origin/main` at `58a4a27` (terrain/materials template, texture fetch, learnings, P0 scaffold fixes RN-01..05 landed on top). Nothing unpushed.
+- Full suite at `58a4a27`: `node --test test/` = 331 tests, 330 pass, 0 fail, 1 skipped.
+- Other sessions/worktrees are active (`game-factory-wt/wt-a|b|c`; `multilang` is 2 ahead of origin). HEAD moves under you and this file has been overwritten once by another session: re-check `git status`/`git log` before acting.
+- Untracked, local only: `raw_spec/`.
+- Open items: `docs/PLAN-DOGFOOD.md`, `docs/RESEARCH-NEXT.md`.
+
+---
+
+# Earlier checkpoint (multilang work)
 
 Branch `multilang` (tag `pre-multilang` = previous state; `main` untouched). Plan: `docs/PLAN-MULTILANG.md`. Pushed to `origin/multilang` at `e5398b1` (cross-platform fixes `3d10465`, animated glb `e5398b1`).
 
