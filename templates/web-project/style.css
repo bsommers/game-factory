@@ -58,8 +58,22 @@ html,body{margin:0;height:100%;background:#000;color:#e8e6f0;font-family:monospa
 @keyframes menu-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #startmenu { animation: none; } .mbtn { transition: none; } }
 @media (max-height: 480px) { #startmenu .panel { padding: 10px 18px; gap: 6px; } #startmenu .logo { max-height: 14vh; } }
+/* Phone landscape: the Options view (the only panel made of .row children) goes two columns so long option lists fit without scrolling. */
+@media (max-height: 500px) and (orientation: landscape) {
+  #startmenu .panel:has(> .row) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; row-gap: 2px; width: min(760px, 96vw); max-width: 96vw; }
+  #startmenu .panel:has(> .row) > :not(.row) { grid-column: 1 / -1; }
+  #startmenu .panel:has(> .row) .row input[type=range] { min-width: 80px; }
+}
 body.crt #game { filter: contrast(1.08) saturate(1.1); }
 body.crt #stage::after {
   content: ''; position: fixed; inset: 0; pointer-events: none;
   background: repeating-linear-gradient(to bottom, rgba(0,0,0,0.18) 0, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px);
 }
+
+/* on-screen action buttons (created by src/ui/touch.js on touch devices only) */
+.touch-btn {
+  position: fixed; right: 4vmin; z-index: 5; width: 22vmin; height: 22vmin; max-width: 120px; max-height: 120px; border-radius: 50%;
+  font: bold 14px monospace; color: #fff; background: rgba(255, 160, 0, 0.55); border: 2px solid #fff8;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.touch-btn:active { background: rgba(255, 160, 0, 0.85); }
