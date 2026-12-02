@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
@@ -90,4 +90,31 @@ test('RN-10: project.new web path is JS (no sh); ships verify.mjs', async () => 
   const shim = readFileSync(new URL('../bin/factory-scaffold.sh', import.meta.url), 'utf8');
   assert.match(shim, /factory\.mjs/);
   assert.doesNotMatch(shim, /sed |cp -r|mkdir -p "\$D/);
+});
+
+test('default scaffold ships the menu (src/ui, test, MENU.md, pause button wiring) and its tests pass', async () => {
+  const { r, dir } = await mk('menu-default'); assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.ok(existsSync(join(dir, 'src/ui/startmenu.js')) && existsSync(join(dir, 'test/ui/startmenu.test.mjs')) && existsSync(join(dir, 'docs/MENU.md')));
+  assert.match(readFileSync(join(dir, 'src/main.js'), 'utf8'), /createStartMenu/);
+  assert.match(readFileSync(join(dir, 'style.css'), 'utf8'), /--menu-accent/);
+  assert.match(readFileSync(join(dir, 'index.html'), 'utf8'), /viewport-fit=cover/);
+  const t = spawnSync('npm', ['test'], { cwd: dir, encoding: 'utf8' }); assert.equal(t.status, 0, t.stdout.slice(-800));
+});
+
+test('--menu none: no menu files, main.js starts the game directly, tests pass', async () => {
+  const { r, dir } = await mk('menu-none', { menu: 'none' }); assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.equal(existsSync(join(dir, 'src/ui')), false); assert.equal(existsSync(join(dir, 'test/ui')), false); assert.equal(existsSync(join(dir, 'docs/MENU.md')), false);
+  const main = readFileSync(join(dir, 'src/main.js'), 'utf8');
+  assert.doesNotMatch(main, /startmenu|createStartMenu|menu:begin|menu:end|\/\/! /);
+  assert.match(main, /\n {2}startGame\(\);/);
+  const t = spawnSync('npm', ['test'], { cwd: dir, encoding: 'utf8' }); assert.equal(t.status, 0, t.stdout.slice(-800));
+  const bad = await reg.call('project.new', { dir: join(root, 'menu-bad'), title: 'X', web: true, menu: 'fancy' });
+  assert.equal(bad.ok, false);
+});
+
+test('factory sync keeps a customised src/ui/startmenu.js', async () => {
+  const { r, dir } = await mk('menu-sync'); assert.equal(r.ok, true);
+  const f = join(dir, 'src/ui/startmenu.js'); writeFileSync(f, '// custom menu\nexport const x = 1;\n');
+  const s = await reg.call('project.sync', { dir }); assert.equal(s.ok, true, JSON.stringify(s.error));
+  assert.equal(readFileSync(f, 'utf8'), '// custom menu\nexport const x = 1;\n');
 });

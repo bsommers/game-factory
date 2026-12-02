@@ -42,6 +42,7 @@ export const capabilities = [
     inputSchema: obj({ dir: str('target directory (must not exist)'), title: str('game title'), web: { type: 'boolean', description: 'browser (Canvas/ES-module) game instead of Godot (alias for lang js)' }, lang: { type: 'string', enum: LANG_IDS, description: `language: ${LANG_IDS.join('|')} (default gdscript)` },
       with: { type: 'string', description: 'web only: opt-in extras, e.g. "kits=art,audio" (kits: art,character,audio,fx,docs,raytrace,all; default none)' },
       kits: { type: 'array', items: { type: 'string' }, description: 'web only: kit names to copy (same as with "kits=a,b")' },
+      menu: { type: 'string', enum: ['default', 'none'], description: 'web only: start/pause menu (src/ui/startmenu.js, docs/MENU.md). "default" (on) or "none" (main.js starts the game directly; no menu files or tests)' },
       solo: { type: 'boolean', description: 'web only: single-author game, no swarm tracker/SWARM.md/PLAYBOOK (guide.check treats swarm gaps as info)' } }, ['dir']),
     outputSchema: out,
     handler: async (i) => {
@@ -57,12 +58,12 @@ export const capabilities = [
         return ok({ dir, title, kind: lang, log: `created ${lang} game ${dir}` }, [`project.run {project:"${dir}", task:"test"}`, `guide.check {project:"${dir}"}`]);
       }
       const web = lang === 'js';
-      if ((i.solo || i.with || i.kits) && !web) return fail('BAD_INPUT', 'solo/with/kits apply to web games only (lang js)');
+      if ((i.solo || i.with || i.kits || i.menu) && !web) return fail('BAD_INPUT', 'solo/with/kits/menu apply to web games only (lang js)');
       try {
         if (web) {
           const raw = [...(i.kits || []), ...(i.with ? [String(i.with).replace(/^kits=/, '')] : [])].filter(Boolean);
           const kits = parseKits(raw.join(','));
-          const r = scaffoldWeb({ dir, title, kits, solo: !!i.solo });
+          const r = scaffoldWeb({ dir, title, kits, solo: !!i.solo, menu: i.menu || 'default' });
           return ok({ dir, title, kind: 'web', log: r.log }, [`project.run {project:"${dir}", task:"test"}`, `styles.recommend {idea}`, `guide.check {project:"${dir}"}`]);
         }
         const r = scaffoldGodot({ dir, title });

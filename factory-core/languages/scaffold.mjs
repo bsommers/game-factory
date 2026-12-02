@@ -197,7 +197,20 @@ function gitInit(dir) {
 }
 
 /** Scaffold a browser (Canvas/ES-module) game. */
-export function scaffoldWeb({ dir, title, kits = [], solo = false, fact = FACT }) {
+/** Remove the start/pause menu from a scaffolded web game (main.js starts the game directly). */
+export function stripMenu(text) {
+  const out = []; let skip = false;
+  for (const l of String(text).split('\n')) {
+    if (/^\/\/ menu:begin\s*$/.test(l)) { skip = true; continue; }
+    if (/^\/\/ menu:end\s*$/.test(l)) { skip = false; continue; }
+    if (skip) continue;
+    out.push(l.replace(/^\/\/! /, '  '));
+  }
+  return out.join('\n');
+}
+
+export function scaffoldWeb({ dir, title, kits = [], solo = false, menu = 'default', fact = FACT }) {
+  if (!['default', 'none'].includes(menu)) throw Object.assign(new Error(`unknown menu "${menu}"; valid: default, none`), { code: 'BAD_INPUT' });
   const tpl = join(fact, 'templates/web-project');
   const fill = { name: title, slug: slugify(title), factory: fact };
   mkdirSync(join(dir, 'src'), { recursive: true });
@@ -243,6 +256,12 @@ export function scaffoldWeb({ dir, title, kits = [], solo = false, fact = FACT }
   }
   fillGlobJs(join(dir, 'src/core'), fill);
   fillGlobJs(join(dir, 'src/ui'), fill);
+  if (menu === 'none') {
+    rmSync(join(dir, 'src/ui'), { recursive: true, force: true });
+    rmSync(join(dir, 'test/ui'), { recursive: true, force: true });
+    const mj = join(dir, 'src/main.js');
+    writeFileSync(mj, stripMenu(readFileSync(mj, 'utf8')));
+  } else if (existsSync(join(tpl, 'docs/MENU.md'))) cpSync(join(tpl, 'docs/MENU.md'), join(dir, 'docs/MENU.md'));
 
   cpSync(join(fact, 'docs/KITS.md'), join(dir, 'docs/KITS.md'));
   if (existsSync(join(tpl, 'docs/BOTPLAY.md'))) cpSync(join(tpl, 'docs/BOTPLAY.md'), join(dir, 'docs/BOTPLAY.md'));
