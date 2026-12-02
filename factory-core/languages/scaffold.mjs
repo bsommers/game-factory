@@ -106,6 +106,8 @@ function copyWebTools(dir, { fact = FACT } = {}) {
   for (const f of readdirSync(web)) {
     if (/\.(sh|mjs)$/.test(f)) cpSync(join(web, f), join(tools, f));
   }
+  // 3D helpers (GLB inspect/export/preview, three.js-in-Node loader): tools/web/3d -> <game>/tools/3d
+  if (existsSync(join(web, '3d'))) cpSync(join(web, '3d'), join(tools, '3d'), { recursive: true });
 }
 
 function pruneFactoryOnlyTests(testDir) {
@@ -232,8 +234,12 @@ export function scaffoldWeb({ dir, title, kits = [], solo = false, fact = FACT }
   cpSync(join(tpl, 'src/lib'), join(dir, 'src/lib'), { recursive: true });
   finishPkg(dir, { title, solo });
 
-  for (const sub of ['core', 'levels', 'ui', 'sim']) {
+  for (const sub of ['core', 'levels', 'ui', 'sim', 'lore']) {
     cpSync(join(tpl, 'src', sub), join(dir, 'src', sub), { recursive: true });
+  }
+  { // lore/v1 stub: world.title is the project title
+    const lp = join(dir, 'src/lore/lore.json'), lore = JSON.parse(readFileSync(lp, 'utf8'));
+    lore.world.title = title; writeFileSync(lp, JSON.stringify(lore, null, 2) + '\n');
   }
   fillGlobJs(join(dir, 'src/core'), fill);
   fillGlobJs(join(dir, 'src/ui'), fill);
