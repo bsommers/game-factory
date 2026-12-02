@@ -73,3 +73,28 @@ test('smoke_web.sh asserts the sim advanced (window.__game.t > 0) and LEARNINGS 
   assert.match(sh, /autostart=1/); assert.match(sh, /--eval/); assert.match(sh, /window\.__game/); assert.match(sh, /t > 0|g\.t > 0/);
   assert.match(readFileSync(new URL('../docs/LEARNINGS.md', import.meta.url), 'utf8'), /fetch\(new URL\(.*import\.meta\.url/);
 });
+
+// --- lore/v1 convention ---
+import { spawnSync } from 'node:child_process';
+import { collect as collectPixbuf } from '../factory-core/library/adapters/pixbuf-web.mjs';
+
+test('scaffold ships lore stub + validator; verify gate rejects broken lore; adapter attaches lore descriptions', async (t) => {
+  const root = mkdtempSync(join(process.env.CLAUDE_CODE_TMPDIR || tmpdir(), 'lore-')); t.after(() => rmSync(root, { recursive: true, force: true }));
+  const dir = join(root, 'g');
+  assert.equal((await r.call('project.new', { dir, title: 'G', web: true })).ok, true);
+  assert.ok(ex(join(dir, 'tools/validate-lore.mjs')) && ex(join(dir, 'src/lore/lore.json')));
+  const run = () => spawnSync(process.execPath, ['tools/validate-lore.mjs'], { cwd: dir, encoding: 'utf8' });
+  assert.equal(run().status, 0, run().stderr);
+  const lp = join(dir, 'src/lore/lore.json'), lore = JSON.parse(readFileSync(lp, 'utf8'));
+  lore.characters[0].art = ['no_such_art']; writeFileSync(lp, JSON.stringify(lore));
+  const bad = run(); assert.equal(bad.status, 1); assert.match(bad.stderr, /not in the ART manifest/);
+  rmSync(lp); assert.equal(run().status, 0, 'lore is optional');
+  // adapter: a character's description + tag come from lore for the art it owns
+  const proj = join(root, 'p'); mk(join(proj, 'src/core'), { recursive: true }); mk(join(proj, 'src/art'), { recursive: true }); mk(join(proj, 'src/lore'), { recursive: true });
+  writeFileSync(join(proj, 'src/core/defs.js'), "export const ART=[{module:'colby',name:'hero',w:2,h:2,frames:1,kind:'char',desc:'plain'}];");
+  writeFileSync(join(proj, 'src/art/colby.js'), 'export function build(){return {hero:{w:2,h:2,rgba:new Uint8Array(16).fill(255)}};}');
+  writeFileSync(join(proj, 'src/lore/lore.json'), JSON.stringify({ $schema: 'lore/v1', world: {}, characters: [{ id: 'hero_one', name: 'H', role: 'player', art: ['hero'], description: 'A brave lore line.' }] }));
+  const items = await collectPixbuf({ project: proj, game: 'p', types: ['character'] });
+  const it = items.find((x) => x.name === 'hero');
+  assert.equal(it.description, 'A brave lore line.'); assert.ok(it.tags.includes('character:hero_one'));
+});

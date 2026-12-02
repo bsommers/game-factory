@@ -24,6 +24,11 @@ if (run('npm', ['run', '--silent', 'lint:imports']).status) process.exit(1);
 console.log('== test ==');
 if (run('npm', ['test', '--silent']).status) process.exit(1);
 
+if (existsSync(join(root, 'src/lore/lore.json'))) {
+  console.log('== lore ==');
+  if (run(process.execPath, ['tools/validate-lore.mjs']).status) process.exit(1);
+}
+
 const levelsDir = join(root, 'src/levels');
 const levels = existsSync(levelsDir)
   ? readdirSync(levelsDir).filter((f) => f.endsWith('.json')).map((f) => join(levelsDir, f)).sort()

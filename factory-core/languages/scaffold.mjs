@@ -234,8 +234,12 @@ export function scaffoldWeb({ dir, title, kits = [], solo = false, fact = FACT }
   cpSync(join(tpl, 'src/lib'), join(dir, 'src/lib'), { recursive: true });
   finishPkg(dir, { title, solo });
 
-  for (const sub of ['core', 'levels', 'ui', 'sim']) {
+  for (const sub of ['core', 'levels', 'ui', 'sim', 'lore']) {
     cpSync(join(tpl, 'src', sub), join(dir, 'src', sub), { recursive: true });
+  }
+  { // lore/v1 stub: world.title is the project title
+    const lp = join(dir, 'src/lore/lore.json'), lore = JSON.parse(readFileSync(lp, 'utf8'));
+    lore.world.title = title; writeFileSync(lp, JSON.stringify(lore, null, 2) + '\n');
   }
   fillGlobJs(join(dir, 'src/core'), fill);
   fillGlobJs(join(dir, 'src/ui'), fill);
