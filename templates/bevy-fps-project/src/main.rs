@@ -14,7 +14,7 @@ fn main() {
     app.add_plugins(DefaultPlugins
         .set(BevyRenderPlugin { render_creation: RenderCreation::Automatic(Box::new(wgpu)), ..default() })
         .set(AssetPlugin { file_path: asset_root(), ..default() })
-        .set(WindowPlugin { primary_window: Some(Window { title: "__NAME__".into(), ..default() }), ..default() }));
+        .set(WindowPlugin { primary_window: Some(Window { title: "__NAME__".into(), present_mode: if std::env::args().any(|a| a == "--bench") { bevy::window::PresentMode::AutoNoVsync } else { bevy::window::PresentMode::AutoVsync }, ..default() }), ..default() }));
     app.add_plugins((flow::FlowPlugin, render::RenderPlugin, level::LevelPlugin, player::PlayerPlugin, ui::UiPlugin));
     app.run();
 }

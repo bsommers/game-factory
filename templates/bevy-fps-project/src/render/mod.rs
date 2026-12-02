@@ -1,6 +1,7 @@
 //! Render preset: HDR + AgX + bloom + fog, then EITHER Solari ray-traced GI (`--rt`, GPU must support it) OR raster fallback (SSAO + TAA).
 //! Every `Camera3d` gets the stack via an observer, so gameplay modules just spawn a plain camera. Cameras with `NoPostFx` are skipped.
 //! Solari forces the deferred renderer for the whole app, so SolariPlugins are added ONLY when `--rt` is passed.
+pub mod bench;
 use bevy::{
     anti_alias::taa::TemporalAntiAliasing,
     camera::{CameraMainTextureUsages, Exposure, Hdr},
@@ -40,6 +41,7 @@ impl Plugin for RenderPlugin { fn build(&self, app: &mut App) {
     let args: Vec<String> = std::env::args().collect();
     let want_rt = args.iter().any(|a| a == "--rt") && !args.iter().any(|a| a == "--no-rt");
     if want_rt { app.add_plugins(SolariPlugins); }
+    app.add_plugins(bench::BenchPlugin);
     app.insert_resource(RtState { enabled: want_rt }).init_resource::<LookPreset>()
        .insert_resource(GlobalAmbientLight::default())
        .add_observer(attach_camera_stack)
