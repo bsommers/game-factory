@@ -42,7 +42,7 @@ test('scaffolded web project ships web tools and web.verify passes with a discov
   const root = mkdtempSync(join(process.env.CLAUDE_CODE_TMPDIR || tmpdir(), 'wt-')); t.after(() => rmSync(root, { recursive: true, force: true }));
   const dir = join(root, 'g');
   assert.equal((await r.call('project.new', { dir, title: 'G', web: true })).ok, true);
-  for (const f of ['tools/validate-level.mjs', 'tools/botplay.mjs', 'tools/sheet.mjs', 'tools/serve.mjs', 'tools/balance.mjs', 'tools/smoke_web.sh', 'scripts/verify.mjs']) assert.ok(ex(join(dir, f)), f);
+  for (const f of ['tools/validate-level.mjs', 'tools/botplay.mjs', 'tools/sheet.mjs', 'tools/serve.mjs', 'tools/balance.mjs', 'tools/menu-smoke.mjs', 'src/ui/touch.js', 'tools/smoke_web.sh', 'scripts/verify.mjs']) assert.ok(ex(join(dir, f)), f);
   mk(join(dir, 'src/levels'), { recursive: true });
   writeFileSync(join(dir, 'src/levels/a.json'), '{"id":"a"}');
   const v = await r.call('web.validate-level', { project: dir, file: 'src/levels/a.json' });

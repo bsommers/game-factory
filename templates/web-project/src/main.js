@@ -8,6 +8,7 @@ import { DIFFICULTIES } from './levels/difficulty.js';
 import { loadSettings, saveSettings } from './core/settings.js';
 import { createBus } from './core/events.js';
 import { DT } from './core/defs.js';
+import { createTouch } from './ui/touch.js';
 import { createGame, DEFAULT_LEVEL } from './sim/game.js';
 import { createBot } from './sim/autopilot.js';
 import { applyDifficulty } from './levels/difficulty.js';
@@ -22,6 +23,7 @@ let settings = loadSettings();
 let game = null, bot = null, seed = 1, started = false, acc = 0, last = 0;
 let menu = null; // start/pause menu handle (see docs/MENU.md); stays null without a menu
 const keys = new Set();
+const touch = createTouch(c); // pass { buttons: [{ id: 'action', label: 'ACT' }] } for one-shot taps; read sample().pressed / .hold in input()
 const bus = createBus();
 
 function publish(gm, sd) {
@@ -44,7 +46,8 @@ function input() {
   if (bot) return bot.decide(game);
   const dx = (keys.has('ArrowRight') || keys.has('d') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('a') ? 1 : 0);
   const dy = (keys.has('ArrowDown') || keys.has('s') ? 1 : 0) - (keys.has('ArrowUp') || keys.has('w') ? 1 : 0);
-  return { dx, dy };
+  const t = touch.sample(); // touch overrides the keyboard while a finger is on the stick
+  return t.active ? { dx: t.dx, dy: t.dy } : { dx, dy };
 }
 
 function draw() {

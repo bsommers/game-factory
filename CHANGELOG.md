@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- `--web` scaffolds ship `tools/menu-smoke.mjs` (generic click-through of the start/pause menu in headless Chrome, strict on console errors; skips when there is no menu or no Chrome; run by `scripts/verify.mjs`) and `src/ui/touch.js` (multi-touch floating stick + hold zone + optional one-shot DOM buttons, wired into the template `input()`; unit-tested in `test/ui/touch.test.mjs`).
 - `web.validate-level`, `web.botplay`, `web.sheet`, `web.verify`, `web.serve` capabilities (registry, HTTP, MCP, Go/Rust/Python clients).
 - `--web` scaffolds ship generic `tools/validate-level.mjs`, `tools/botplay.mjs` and `scripts/verify.sh` (levels discovered from `src/levels/*.json`); package.json gains `verify` and `lint:imports`.
 - `--web` scaffolds no longer include the 7 `test/lib` tests that read factory-root `spec/` or `test/helpers` (they failed outside the factory).

@@ -55,5 +55,9 @@ if (levels.length) {
     }
   }
 }
+if (existsSync(join(root, 'src/ui/startmenu.js')) && existsSync(join(root, 'tools/menu-smoke.mjs'))) {
+  console.log('== menu click-through ==');
+  if (run(process.execPath, ['tools/menu-smoke.mjs']).status) process.exit(1);
+}
 console.log('VERIFY OK');
 process.exitCode = 0;
