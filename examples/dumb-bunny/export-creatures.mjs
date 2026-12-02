@@ -7,20 +7,20 @@ import path from 'node:path';
 import * as THREE from 'three';
 import { groupToGLB } from './3d/group-to-glb.mjs';
 import { buildFox } from '../src/render/creatures/fox.js';
-import { buildPete } from '../src/render/creatures/pete.js';
-import { buildParring } from '../src/render/creatures/parring.js';
+import { buildRaccoon } from '../src/render/creatures/raccoon.js';
+import { buildFerret } from '../src/render/creatures/ferret.js';
 import { buildCarrot, buildCone } from '../src/render/creatures/props.js';
 
 const out = process.argv[2] || 'out/creatures';
 fs.mkdirSync(out, { recursive: true });
 const items = [
   ['fox', 'The Fox', 'Evil cartoon fox: orange fur sheen, white tail tip, amber eyes', buildFox],
-  ['parkway-pete', 'Parkway Pete', 'Chubby raccoon in a hi-vis vest with a bandit mask', buildPete],
-  ['parring', 'Parring', 'Fencing ferret with mask and foil', buildParring],
+  ['parkway-raccoon', 'Parkway Raccoon', 'Chubby raccoon in a hi-vis vest with a bandit mask', buildRaccoon],
+  ['fencing-ferret', 'Fencing Ferret', 'Fencing ferret with mask and foil', buildFerret],
   ['carrot-good', 'Good carrot', 'Orange carrot with a leafy top', () => buildCarrot('good')],
   ['carrot-radioactive', 'Radioactive carrot', 'Sickly green glowing carrot (emissive)', () => buildCarrot('radioactive')],
   ['carrot-golden', 'Golden carrot', 'Metallic gold quest carrot', () => buildCarrot('golden')],
-  ['traffic-cone', 'Traffic cone', "Parkway Pete's thrown traffic cone", buildCone],
+  ['traffic-cone', 'Traffic cone', "the raccoon gang's thrown traffic cone", buildCone],
 ];
 const manifest = [];
 for (const [id, name, desc, build] of items) {
