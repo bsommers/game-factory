@@ -17,6 +17,11 @@ export function safeClose(state, resumed, onResume) {
   }
 }
 
+/** Button/heading text. Override any key with opts.labels, e.g. { quit: 'Leave level' }. */
+export const DEFAULT_LABELS = Object.freeze({
+  quit: 'Exit to Main Menu', quitTitle: 'Exit to the main menu?', quitBody: 'Progress in this run is lost.', quitConfirm: 'Exit to Main Menu',
+  cancel: 'Cancel', exit: 'Exit Game',
+});
 export const DEFAULT_ITEMS = Object.freeze(['resume', 'play', 'levels', 'controls', 'options', 'scores', 'quit']);
 
 /** Default Options view. Games extend: options: [...DEFAULT_OPTIONS, { type:'choice', key:'difficulty', label:'Difficulty', values:[['easy','Easy'],['hard','Hard']] }] */
@@ -67,6 +72,7 @@ export function createStartMenu(opts = {}) {
   const TITLES = opts.titles ?? {};
   const CONTROLS = opts.controls ?? DEFAULT_CONTROLS;
   const TITLE = opts.title ?? 'GAME';
+  const L = { ...DEFAULT_LABELS, ...(opts.labels ?? {}) };
   const ITEMS = opts.items ?? DEFAULT_ITEMS;
   const OPTIONS = opts.options ?? DEFAULT_OPTIONS;
   const SCORES = opts.scores ?? defaultScores(TITLES);
@@ -138,9 +144,9 @@ export function createStartMenu(opts = {}) {
       else if (id === 'controls') out.push(btn('Controls', () => go('controls')));
       else if (id === 'options') out.push(btn('Options', () => go('options')));
       else if (id === 'scores') out.push(btn('Top Scores', () => go('scores')));
-      else if (id === 'quit' && inGame) out.push(btn('Quit', () => go('confirm-quit')));
-      else if ((id === 'quit' || id === 'exit') && !inGame && onExit()) out.push(btn('Exit', () => onExit()()));
-      else if (id === 'exit' && inGame && onExit()) out.push(btn('Exit', () => onExit()()));
+      else if (id === 'quit' && inGame) out.push(btn(L.quit, () => go('confirm-quit')));
+      else if ((id === 'quit' || id === 'exit') && !inGame && onExit()) out.push(btn(L.exit, () => onExit()()));
+      else if (id === 'exit' && inGame && onExit()) out.push(btn(L.exit, () => onExit()()));
     }
     return out;
   }
@@ -184,10 +190,10 @@ export function createStartMenu(opts = {}) {
       kids.push(back());
     } else if (view === 'confirm-quit') {
       kids.push(
-        el('h2', { textContent: 'Quit to title?' }),
-        el('p', { class: 'tag', textContent: 'Progress in this run is lost.' }),
-        btn('Quit', doQuit, 'primary'),
-        btn('Cancel', () => go('main')),
+        el('h2', { textContent: L.quitTitle }),
+        el('p', { class: 'tag', textContent: L.quitBody }),
+        btn(L.quitConfirm, doQuit, 'primary'),
+        btn(L.cancel, () => go('main')),
       );
     }
     root.replaceChildren(el('div', { class: 'panel' }, ...kids));

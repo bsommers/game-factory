@@ -82,7 +82,7 @@ test('Play without levels calls onPlay() directly; with levels Play uses the fir
 
 test('in-game main view: Resume, Restart, Quit; items override controls order/visibility', () => {
   const t = mk(); t.setInGame(true); t.menu.open('main');
-  assert.deepEqual(labels(t.menu, t.body), ['Resume', 'Restart', 'Controls', 'Options', 'Top Scores', 'Quit']);
+  assert.deepEqual(labels(t.menu, t.body), ['Resume', 'Restart', 'Controls', 'Options', 'Top Scores', 'Exit to Main Menu']);
   const o = mk({ items: ['options', 'play'] }); o.menu.open('main');
   assert.deepEqual(labels(o.menu, o.body), ['Options', 'Play']);
 });
@@ -103,11 +103,11 @@ test('options descriptors: slider, toggle and choice update settings', () => {
 
 test('Quit -> confirm -> onQuit and menu returns to the title main view; Cancel keeps the game', () => {
   const t = mk(); t.setInGame(true); t.menu.open('main');
-  find(t.body, 'Quit').click();
-  assert.match(t.body.text, /Quit to title\?/); assert.match(t.body.text, /Progress in this run is lost/);
+  find(t.body, 'Exit to Main Menu').click();
+  assert.match(t.body.text, /Exit to the main menu\?/); assert.match(t.body.text, /Progress in this run is lost/);
   find(t.body, 'Cancel').click();
   assert.equal(t.calls.quit, 0); assert.equal(t.menu.view, 'main'); assert.ok(find(t.body, 'Resume'));
-  find(t.body, 'Quit').click(); find(t.body, 'Quit').click(); // confirm button has the same label
+  find(t.body, 'Exit to Main Menu').click(); find(t.body, 'Exit to Main Menu').click(); // confirm button has the same label
   assert.equal(t.calls.quit, 1); assert.equal(t.menu.isOpen, true); assert.equal(t.menu.view, 'main');
   assert.deepEqual(labels(t.menu, t.body), ['Play', 'Controls', 'Options', 'Top Scores']);
   assert.match(t.body.text, /TEST/);
@@ -115,11 +115,11 @@ test('Quit -> confirm -> onQuit and menu returns to the title main view; Cancel 
 
 test('Exit appears on the title only when onExit is given', () => {
   const t = mk(); t.menu.open('main');
-  assert.equal(find(t.body, 'Exit'), undefined);
+  assert.equal(find(t.body, 'Exit Game'), undefined);
   const e = mk({ onExit: () => { e.calls.exit++; } }); e.menu.open('main');
-  find(e.body, 'Exit').click(); assert.equal(e.calls.exit, 1);
+  find(e.body, 'Exit Game').click(); assert.equal(e.calls.exit, 1);
   e.setInGame(true); e.menu.open('main');
-  assert.equal(find(e.body, 'Exit'), undefined); assert.ok(find(e.body, 'Quit'));
+  assert.equal(find(e.body, 'Exit Game'), undefined); assert.ok(find(e.body, 'Exit to Main Menu'));
 });
 
 test('Esc: sub-view goes back, in-game main resumes, in-game closed pauses, title ignores', () => {
@@ -170,4 +170,12 @@ test('on-screen pause button: hidden on title and when menu open, shown in-game,
   pb.click(); assert.equal(t.menu.isOpen, true); assert.equal(pb.hidden, true);
   t.menu.close(true); assert.equal(pb.hidden, false);
   assert.equal(mk({ pauseButton: false }).menu.pauseButton, null);
+});
+
+test('in-game menu offers Controls and Exit to Main Menu; labels override the wording', () => {
+  const t = mk(); t.menu.open('main'); find(t.body, 'Play').click(); t.menu.open('main');
+  assert.ok(find(t.body, 'Controls')); assert.ok(find(t.body, 'Exit to Main Menu'));
+  find(t.body, 'Controls').click(); assert.ok(t.body.walk().some((n) => n.textContent === 'Up'));
+  const c = mk({ labels: { quit: 'Leave level', quitConfirm: 'Leave' } }); c.menu.open('main'); find(c.body, 'Play').click(); c.menu.open('main');
+  find(c.body, 'Leave level').click(); find(c.body, 'Leave').click(); assert.equal(c.calls.quit, 1);
 });

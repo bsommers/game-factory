@@ -6,7 +6,9 @@ It works with mouse, touch (iPhone, iPad, Android), and keyboard (PC, Mac, iPad 
 ## What you get
 
 - Title screen: Play, Controls, Options, Top Scores (plus Levels when you pass `levels`, Exit when an exit hook exists).
-- In-game (paused): Resume, Restart, Controls, Options, Top Scores, Quit. Quit asks "Quit to title? Progress in this run is lost." [Quit] [Cancel]; Quit calls `onQuit()` and the menu returns to the title view.
+- In-game (paused, Esc or the on-screen pause button): Resume, Restart, Controls, Options, Top Scores, Exit to Main Menu. Exit asks
+  "Exit to the main menu? Progress in this run is lost." [Exit to Main Menu] [Cancel]; confirming calls `onQuit()` and the menu returns
+  to the title view. Controls is available in-game too, so players can check the keys mid-run.
 - Options: Mute all, Master / SFX / Music volume (persisted by `src/core/settings.js`), plus any options you add.
 - On-screen pause button (top-right, safe-area aware) shown in-game while the menu is closed, so touch devices do not need Esc.
 - Keyboard: Esc pauses in-game, goes back from a sub-view, resumes from the in-game main view, and is ignored on the title screen. Up/Down move focus, Enter/Space activate. `P` still toggles pause in `main.js`.
@@ -27,6 +29,7 @@ menu.open('main');
 | `controls` | `[[keys, action], ...]` for the Controls view |
 | `levels` + `titles` | level ids and `{id: label}`; adds a Levels view (`onPlay(id)`). Without `levels`, Play calls `onPlay()` directly |
 | `currentId` | level highlighted in the Levels view; passed to `onPlay` by Play/Restart |
+| `labels` | override button/heading text: `DEFAULT_LABELS` = `quit`, `quitTitle`, `quitBody`, `quitConfirm`, `cancel`, `exit` |
 | `items` | main-menu order/visibility. Default `['resume','play','levels','controls','options','scores','quit']` (`exit` is also accepted) |
 | `options` | Options descriptors, default `DEFAULT_OPTIONS` (below) |
 | `getSettings()`, `onSettings(s)` | settings read/write; persist with `saveSettings` |
