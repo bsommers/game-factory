@@ -4,10 +4,11 @@ import { readFileSync } from 'node:fs';
 import { buildRegistry } from '../factory-core/index.mjs';
 import { COMBAT_CASES, BOSS_CASES } from '../factory-core/parity/cases.mjs';
 import { hashEvents } from '../templates/web-project/src/lib/combat3d.js';
+import { godotSkip } from './helpers/godot-gate.mjs';
 
 const reg = buildRegistry(), call = (n, i) => reg.call(n, i);
 const det = await call('godot.detect', {});
-const skip = det.data.installed ? false : 'Godot not installed (see docs/GODOT.md)';
+const skip = godotSkip(det.data.installed, 'parity.test.mjs');
 
 test('parity.run is registered, uses the envelope and validates input', async () => {
   assert.ok(reg.has('parity.run'));

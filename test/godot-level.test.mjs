@@ -4,11 +4,12 @@ import { mkdtempSync, writeFileSync, readFileSync, existsSync, cpSync } from 'no
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { buildRegistry } from '../factory-core/index.mjs';
+import { godotSkip } from './helpers/godot-gate.mjs';
 
 const SCRATCH = process.env.FACTORY_TEST_TMP || (existsSync('/datanapps/claude-tmp') ? '/datanapps/claude-tmp' : tmpdir());
 const reg = buildRegistry(), call = (n, i) => reg.call(n, i);
 const det = await call('godot.detect', {});
-const skip = det.data.installed ? false : 'Godot not installed (see docs/GODOT.md)';
+const skip = godotSkip(det.data.installed, 'godot-level.test.mjs');
 const TPL = new URL('../templates/godot-action3d/', import.meta.url);
 
 test('godot level fixtures stay identical to the spec examples', () => {

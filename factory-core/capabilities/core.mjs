@@ -7,7 +7,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve, basename, dirname } from 'node:path';
 import { ok, fail } from '../registry.mjs';
 import { LANG_IDS, GENERIC, templateDir } from '../languages/index.mjs';
-import { scaffoldFromTemplate } from '../languages/scaffold.mjs';
+import { scaffoldFromTemplate, scaffoldWeb, scaffoldGodot, syncProject, parseKits } from '../languages/scaffold.mjs';
+import { scratchDir } from '../scratch.mjs';
 
 const FACT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const KITS = join(FACT, 'templates/web-project/src');
@@ -42,6 +43,7 @@ export const capabilities = [
     inputSchema: obj({ dir: str('target directory (must not exist)'), title: str('game title'), web: { type: 'boolean', description: 'browser (Canvas/ES-module) game instead of Godot (alias for lang js)' }, lang: { type: 'string', enum: LANG_IDS, description: `language: ${LANG_IDS.join('|')} (default gdscript)` },
       with: { type: 'string', description: 'web only: opt-in extras, e.g. "kits=art,audio" (kits: art,character,audio,fx,docs,raytrace,all; default none)' },
       kits: { type: 'array', items: { type: 'string' }, description: 'web only: kit names to copy (same as with "kits=a,b")' },
+      menu: { type: 'string', enum: ['default', 'none'], description: 'web only: start/pause menu (src/ui/startmenu.js, docs/MENU.md). "default" (on) or "none" (main.js starts the game directly; no menu files or tests)' },
       solo: { type: 'boolean', description: 'web only: single-author game, no swarm tracker/SWARM.md/PLAYBOOK (guide.check treats swarm gaps as info)' } }, ['dir']),
     outputSchema: out,
     handler: async (i) => {
@@ -57,22 +59,31 @@ export const capabilities = [
         return ok({ dir, title, kind: lang, log: `created ${lang} game ${dir}` }, [`project.run {project:"${dir}", task:"test"}`, `guide.check {project:"${dir}"}`]);
       }
       const web = lang === 'js';
-      const args = ['new', dir, title]; if (web) args.push('--web');
-      if ((i.solo || i.with || i.kits) && !web) return fail('BAD_INPUT', 'solo/with/kits apply to web games only (lang js)');
-      if (i.solo) args.push('--solo');
-      const kitList = [...(i.kits || []), ...(i.with ? [String(i.with).replace(/^kits=/, '')] : [])].join(',');
-      if (kitList) args.push('--with', `kits=${kitList}`);
-      const r = await run('sh', [join(FACT, 'bin/factory-scaffold.sh'), ...args]);
-      if (r.code === 2) return fail('BAD_INPUT', r.stderr.trim());
-      if (r.code) return fail('FAILED', r.stderr.trim() || `scaffold exited ${r.code}`);
-      return ok({ dir, title, kind: web ? 'web' : 'godot', log: r.stdout.trim() }, web ? [`project.run {project:"${dir}", task:"test"}`, `styles.recommend {idea}`, `guide.check {project:"${dir}"}`] : [`guide.check {project:"${dir}"}`]);
+      if ((i.solo || i.with || i.kits || i.menu) && !web) return fail('BAD_INPUT', 'solo/with/kits/menu apply to web games only (lang js)');
+      try {
+        if (web) {
+          const raw = [...(i.kits || []), ...(i.with ? [String(i.with).replace(/^kits=/, '')] : [])].filter(Boolean);
+          const kits = parseKits(raw.join(','));
+          const r = scaffoldWeb({ dir, title, kits, solo: !!i.solo, menu: i.menu || 'default' });
+          return ok({ dir, title, kind: 'web', log: r.log }, [`project.run {project:"${dir}", task:"test"}`, `styles.recommend {idea}`, `guide.check {project:"${dir}"}`]);
+        }
+        const r = scaffoldGodot({ dir, title });
+        return ok({ dir, title, kind: 'godot', log: r.log }, [`guide.check {project:"${dir}"}`]);
+      } catch (e) {
+        if (e?.code === 'BAD_INPUT') return fail('BAD_INPUT', e.message);
+        return fail('FAILED', e.message || String(e));
+      }
     } },
   { name: 'project.sync', summary: 'Refresh tools/ and swarm/ in an existing game repo from this factory.',
     inputSchema: obj({ dir: str('game repo directory') }, ['dir']), outputSchema: out,
     handler: async (i) => {
       const dir = resolve(i.dir); if (!isDir(dir)) return fail('NOT_FOUND', `${dir} is not a directory`);
-      const r = await run('sh', [join(FACT, 'bin/factory-scaffold.sh'), 'sync', dir]);
-      return r.code ? fail('FAILED', r.stderr.trim()) : ok({ dir, log: r.stdout.trim() });
+      try {
+        const r = syncProject(dir);
+        return ok({ dir, log: r.log });
+      } catch (e) {
+        return fail('FAILED', e.message || String(e));
+      }
     } },
   { name: 'project.run', summary: 'Run a project task without a shell: test (npm test or tools/run_tests.sh), plan (swarm-plan), check-imports, shot (tools/shot.mjs|.sh, extra args), build (tools/build.sh, extra args).',
     inputSchema: obj({ project: str('project directory (default .)'), task: { enum: ['test', 'plan', 'check-imports', 'shot', 'build'] }, args: { type: 'array', items: { type: 'string' }, description: 'extra arguments for shot/build' } }, ['task']), outputSchema: out,
@@ -83,7 +94,7 @@ export const capabilities = [
       const kind = has('Cargo.toml') ? 'rust' : has('go.mod') ? 'go' : has('pyproject.toml') ? 'python' : null;
       if (kind === 'rust') {
         if (process.env.CARGO_TARGET_DIR) env.CARGO_TARGET_DIR = process.env.CARGO_TARGET_DIR;
-        else env.CARGO_TARGET_DIR = join(isDir('/datanapps') ? '/datanapps' : tmpdir(), 'cargo-target', basename(p));
+        else env.CARGO_TARGET_DIR = join(scratchDir(), 'cargo-target', basename(p));
       }
       const steps = kind && ({ test: { rust: [['cargo', ['test']]], go: [['go', ['vet', './...']], ['go', ['test', './...']]], python: [['python3', ['-m', 'pytest', '-q']]] },
         build: { rust: [['cargo', ['build', '--release', ...extra]]], go: [['go', ['build', './...', ...extra]]], python: [['python3', ['-m', 'compileall', '-q', '.']]] },

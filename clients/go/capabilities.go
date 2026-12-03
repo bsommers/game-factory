@@ -264,7 +264,7 @@ type GodotDetectInput struct {
 	Godot *string `json:"godot,omitempty"` // explicit binary path to probe
 }
 
-// GodotDetect calls godot.detect: Find a Godot 4 binary (GODOT_BIN, PATH, /datanapps/tools/godot/*, ~/.local/share/godot) and report version, path, and whether xvfb-run / a display exist for screenshots.
+// GodotDetect calls godot.detect: Find a Godot 4 binary (GODOT_BIN, PATH, $GODOT_TOOLS/*, ~/.local/share/godot) and report version, path, and whether xvfb-run / a display exist for screenshots.
 func (c *Client) GodotDetect(ctx context.Context, in GodotDetectInput) (*Envelope, error) {
 	return c.Call(ctx, "godot.detect", in)
 }
@@ -1135,6 +1135,7 @@ type ProjectNewInput struct {
 	Dir   string   `json:"dir"`             // target directory (must not exist)
 	Kits  []string `json:"kits,omitempty"`  // web only: kit names to copy (same as with "kits=a,b")
 	Lang  *string  `json:"lang,omitempty"`  // language: gdscript|js|go|rust|python (default gdscript)
+	Menu  *string  `json:"menu,omitempty"`  // web only: start/pause menu (src/ui/startmenu.js, docs/MENU.md). "default" (on) or "none" (main.js starts the game directly; no menu files or tests)
 	Solo  *bool    `json:"solo,omitempty"`  // web only: single-author game, no swarm tracker/SWARM.md/PLAYBOOK (guide.check treats swarm gaps as info)
 	Title *string  `json:"title,omitempty"` // game title
 	Web   *bool    `json:"web,omitempty"`   // browser (Canvas/ES-module) game instead of Godot (alias for lang js)
@@ -1475,7 +1476,7 @@ type WebVerifyInput struct {
 	TimeoutSec *int64  `json:"timeoutSec,omitempty"`
 }
 
-// WebVerify calls web.verify: Run the project's post-build gate: scripts/verify.sh when present, else lint:imports + npm test. Returns the tail of the output; ok only on exit 0.
+// WebVerify calls web.verify: Run the project's post-build gate: scripts/verify.mjs (or verify.sh), else lint:imports + npm test. Returns the tail of the output; ok only on exit 0.
 func (c *Client) WebVerify(ctx context.Context, in WebVerifyInput) (*Envelope, error) {
 	return c.Call(ctx, "web.verify", in)
 }

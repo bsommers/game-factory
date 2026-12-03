@@ -7,6 +7,7 @@ import { pipeline } from 'node:stream/promises';
 import { Readable } from 'node:stream';
 import { ok, fail } from '../registry.mjs';
 import { detectGodot } from './capabilities.mjs';
+import { scratchDir } from '../scratch.mjs';
 
 const out = { type: 'object', required: ['ok', 'data', 'error', 'next'], properties: { ok: { type: 'boolean' }, data: {}, error: { type: ['object', 'null'] }, next: { type: 'array', items: { type: 'string' } } } };
 const obj = (properties, required = []) => ({ type: 'object', additionalProperties: false, required, properties });
@@ -18,7 +19,7 @@ const tplRoot = () => process.env.GODOT_TEMPLATES_DIR || join(dataHome(), 'godot
 // "4.7.2.stable.official.abc" -> "4.7.2.stable"; fall back to "<ver>.stable".
 const tplVersion = (g) => { const m = /^(\d+\.\d+(?:\.\d+)?)\.([a-z]+\d*)/.exec(g.full); return m ? `${m[1]}.${m[2]}` : `${g.version}.stable`; };
 const tplReleaseTag = (v) => v.replace(/\.([a-z]+\d*)$/, '-$1');
-const scratchBase = () => process.env.FACTORY_TEST_TMP || process.env.CLAUDE_CODE_TMPDIR || (existsSync('/datanapps') ? '/datanapps/claude-tmp' : undefined);
+const scratchBase = () => scratchDir();
 const present = (dir) => existsSync(join(dir, 'version.txt')) && readdirSync(dir).some((f) => /^(linux|web|windows|macos)/.test(f));
 
 export function registerGodotExport(r) {
@@ -32,11 +33,11 @@ export function registerGodotExport(r) {
         const have = present(dir);
         if (!i.install && !i.fromFile) {
           const url = `https://github.com/godotengine/godot/releases/download/${tplReleaseTag(ver)}/Godot_v${tplReleaseTag(ver)}_export_templates.tpz`;
-          return ok({ version: ver, dir, installed: have, files: have ? readdirSync(dir).length : 0, url }, have ? ['godot.export {project, preset}'] : ['godot.export-templates {install:true} (downloads about 1.2 GB; keep large files off / and /tmp, e.g. symlink the dir to /datanapps)']);
+          return ok({ version: ver, dir, installed: have, files: have ? readdirSync(dir).length : 0, url }, have ? ['godot.export {project, preset}'] : ['godot.export-templates {install:true} (downloads about 1.2 GB; keep large files off / and /tmp, e.g. symlink the dir to a large disk)']);
         }
         if (have && !i.fromFile) return ok({ version: ver, dir, installed: true, skipped: 'already installed' }, ['godot.export {project, preset}']);
         const base = scratchBase(); if (base) mkdirSync(base, { recursive: true });
-        const work = mkdtempSync(join(base || '/datanapps', 'ftpl-'));
+        const work = mkdtempSync(join(base, 'ftpl-'));
         try {
           let tpz;
           if (i.fromFile) { tpz = resolve(i.fromFile); if (!existsSync(tpz)) return fail('NOT_FOUND', `tpz not found: ${tpz}`); }

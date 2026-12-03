@@ -74,21 +74,26 @@ export const capabilities = [
       const data = { module: i.module, png: existsSync(png) ? png : null, problems, output: tail(r.stdout) };
       return r.code === 0 && !problems.length ? ok(data, [`view ${png}`]) : { ok: false, data, error: { code: problems.length ? 'ART_PROBLEMS' : 'FAILED', message: problems[0] || tail(r.stderr || r.stdout, 300) }, next: [] };
     } },
-  { name: 'web.verify', summary: 'Run the project\'s post-build gate: scripts/verify.sh when present, else lint:imports + npm test. Returns the tail of the output; ok only on exit 0.',
+  { name: 'web.verify', summary: 'Run the project\'s post-build gate: scripts/verify.mjs (or verify.sh), else lint:imports + npm test. Returns the tail of the output; ok only on exit 0.',
     inputSchema: obj({ project, timeoutSec: { type: 'integer', minimum: 10, maximum: 3600 } }), outputSchema: out,
     handler: async (i) => {
       const dir = resolve(i.project || '.'); if (!isDir(dir)) return fail('NOT_FOUND', `project not found: ${dir}`);
       const timeout = (i.timeoutSec || 900) * 1000;
-      const script = join(dir, 'scripts/verify.sh');
-      const steps = existsSync(script) ? [['bash', [script]]] : [['npm', ['run', '--silent', 'lint:imports']], ['npm', ['test', '--silent']]];
-      if (!existsSync(script) && !existsSync(join(dir, 'package.json'))) return fail('NOT_FOUND', `no scripts/verify.sh or package.json in ${dir}`);
+      const verifyMjs = join(dir, 'scripts/verify.mjs');
+      const verifySh = join(dir, 'scripts/verify.sh');
+      const steps = existsSync(verifyMjs) ? [[process.execPath, [verifyMjs]]]
+        : existsSync(verifySh) ? [['bash', [verifySh]]]
+        : [['npm', ['run', '--silent', 'lint:imports']], ['npm', ['test', '--silent']]];
+      if (!existsSync(verifyMjs) && !existsSync(verifySh) && !existsSync(join(dir, 'package.json'))) {
+        return fail('NOT_FOUND', `no scripts/verify.mjs|verify.sh or package.json in ${dir}`);
+      }
       let outp = '';
       for (const [cmd, args] of steps) {
         const r = await run(cmd, args, { cwd: dir, timeout });
         outp += r.stdout + r.stderr;
         if (r.code !== 0) return { ok: false, data: { step: `${cmd} ${args.join(' ')}`, exitCode: r.code, output: tail(outp) }, error: { code: 'VERIFY_FAILED', message: `${cmd} ${args.join(' ')} exited ${r.code}` }, next: [] };
       }
-      return ok({ output: tail(outp), usedScript: existsSync(script) });
+      return ok({ output: tail(outp), usedScript: existsSync(verifyMjs) || existsSync(verifySh) });
     } },
   { name: 'web.serve', summary: 'Static dev server for the project (tools/serve.mjs). Confirm-first: without yes:true it only returns the command and URL; with yes:true it starts a detached server and returns its pid (stop it with kill <pid>). Binds 127.0.0.1 unless lan:true (serve.mjs reads SERVE_HOST).',
     inputSchema: obj({ project, port: { type: 'integer', minimum: 1, maximum: 65535, description: 'default 4781' }, lan: { type: 'boolean', description: 'bind 0.0.0.0 (serve.mjs default)' }, yes: { type: 'boolean', description: 'actually start it' } }), outputSchema: out,

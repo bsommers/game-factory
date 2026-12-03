@@ -99,10 +99,10 @@ test('botplay exits 1 below the 80% bar (what verify.sh now enforces); balance -
   } finally { fs.rmSync(lvl, { force: true }); }
 });
 
-test('verify.sh fails when botplay exits nonzero (no `|| true`)', () => {
-  const v = fs.readFileSync(path.join(ROOT, 'scripts/verify.sh'), 'utf8');
+test('verify.mjs fails when botplay exits nonzero (no `|| true`)', () => {
+  const v = fs.readFileSync(path.join(ROOT, 'scripts/verify.mjs'), 'utf8');
   assert.doesNotMatch(v, /botplay[^\n]*\|\|\s*true/);
-  assert.match(v, /exit "\$rc"/);
+  assert.match(v, /process\.exit\(b\.status\)/);
 });
 
 // ---- smoke autostart convention: main.js honours ?autostart=1&seed=N and publishes window.__game ----

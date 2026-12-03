@@ -9,6 +9,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { arch as hostArch, platform as hostPlatform, tmpdir } from 'node:os';
 import { ok, fail } from '../registry.mjs';
 import { electronFiles, pythonCommands, rustProfileAdvice, tauriFiles, wailsFiles } from './generators.mjs';
+import { scratchDir } from '../scratch.mjs';
 
 const FACT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const FIXED = new Date('2026-01-01T00:00:00Z');
@@ -159,7 +160,7 @@ async function buildPlan(c) {
   const { deps, project, kind, shell, platform, version, name, outDir } = c;
   const hostMatch = deps.host.os === platform.os && deps.host.arch === platform.arch;
   const base = `${name}-${version}-${platform.os}-${platform.arch}`;
-  const cargoTarget = process.env.CARGO_TARGET_DIR || join(existsSync('/datanapps') ? '/datanapps' : tmpdir(), 'cargo-target', name);
+  const cargoTarget = process.env.CARGO_TARGET_DIR || join(scratchDir(), 'cargo-target', name);
   const buildDir = join(outDir, '.build', shell);
   const plan = { shell, kind, name, version, platform: platform.key, base, outDir, buildDir, status: 'READY', skip: null, warnings: [], steps: [], generated: [], files: {}, sizeNote: SHELLS[shell].size, tradeoff: SHELLS[shell].tradeoff, collect: null };
   const pr = await probes(deps, shell, platform, project);
