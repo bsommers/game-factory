@@ -1,0 +1,18 @@
+{
+  "$schema": "lore/v1",
+  "world": {
+    "title": "Untitled Game",
+    "tagline": "One line that sells the game.",
+    "setting": "Where and when it happens, in a sentence or two.",
+    "tone": "The voice: e.g. deadpan parody, cozy, grim. No real brands or logos."
+  },
+  "characters": [
+    {
+      "id": "player",
+      "name": "Player",
+      "role": "player",
+      "art": [],
+      "description": "Who they are, what they want, one quirk. List the ART names they own in art[] (an art name belongs to at most one character)."
+    }
+  ]
+}

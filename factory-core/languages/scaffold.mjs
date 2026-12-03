@@ -1,5 +1,9 @@
-// Generic template scaffolder: copy tree, substitute __NAME__/__SLUG__ in text files, drop .tmpl, sync swarm tools, git init.
-import { cpSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync, renameSync, existsSync } from 'node:fs';
+// Template scaffolder: generic langs (go/rust/python), web (js), and Godot (gdscript).
+// Literal __NAME__/__SLUG__/__FACTORY__ fill only — never sed/regex built from user input (RN-02 / RN-10).
+import {
+  cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync, renameSync, existsSync,
+  rmSync, unlinkSync, chmodSync, statSync,
+} from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -7,12 +11,322 @@ import { execFileSync } from 'node:child_process';
 const FACT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 export const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'game';
 const isText = (buf) => !buf.subarray(0, 8000).includes(0);
+const KIT_NAMES = ['art', 'character', 'audio', 'fx', 'docs', 'raytrace'];
+const kitDir = (k) => `${k}-kit`;
 
 function walk(dir, fn) {
   for (const n of readdirSync(dir)) {
     const p = join(dir, n);
     if (statSync(p).isDirectory()) walk(p, fn); else fn(p);
   }
+}
+
+/** Literal placeholder fill. Never builds a regex from user strings. */
+export function fillText(text, { name, slug, factory = '', agents = false, solo = false } = {}) {
+  const s = slug ?? slugify(name ?? '');
+  let out = String(text).split('__NAME__').join(name ?? '').split('__SLUG__').join(s).split('__FACTORY__').join(factory);
+  if (agents) {
+    const lines = out.split('\n');
+    out = (solo
+      ? lines.filter((l) => !l.includes('<!-- swarm -->'))
+      : lines.map((l) => l.replace(/ *<!-- swarm -->/g, ''))
+    ).join('\n');
+  }
+  return out;
+}
+
+function fillFile(path, opts) {
+  writeFileSync(path, fillText(readFileSync(path, 'utf8'), opts));
+}
+
+function fillFiles(paths, opts) {
+  for (const p of paths) if (existsSync(p) && statSync(p).isFile()) fillFile(p, opts);
+}
+
+function fillGlobJs(dir, opts) {
+  if (!existsSync(dir)) return;
+  for (const n of readdirSync(dir)) {
+    const p = join(dir, n);
+    if (statSync(p).isFile() && /\.(js|mjs|css|html|gd|tmpl)$/.test(n)) fillFile(p, opts);
+  }
+}
+
+/** Parse kit list (comma-separated or array). Resolves character/fx → art. Throws Error on unknown. */
+export function parseKits(input) {
+  const raw = Array.isArray(input)
+    ? input.flatMap((x) => String(x).split(','))
+    : String(input || '').split(',');
+  const set = new Set();
+  for (let k of raw) {
+    k = k.trim().replace(/-kit$/, '');
+    if (!k || k === 'none') continue;
+    if (k === 'all') { for (const a of KIT_NAMES) set.add(a); continue; }
+    if (!KIT_NAMES.includes(k)) {
+      throw Object.assign(new Error(`unknown kit "${k}"; valid: ${KIT_NAMES.join(',')},all`), { code: 'BAD_INPUT' });
+    }
+    set.add(k);
+  }
+  if (set.has('character') || set.has('fx')) set.add('art');
+  return [...set];
+}
+
+export function syncTools(dir, { fact = FACT, swarm = true } = {}) {
+  mkdirSync(join(dir, 'tools'), { recursive: true });
+  if (swarm) mkdirSync(join(dir, 'tools/swarm-tracker'), { recursive: true });
+  const tools = join(fact, 'tools');
+  if (existsSync(tools)) {
+    for (const f of readdirSync(tools)) {
+      if (/\.(sh|mjs)$/.test(f)) cpSync(join(tools, f), join(dir, 'tools', f));
+    }
+  }
+  if (swarm) {
+    for (const d of ['bin', 'dashboard']) {
+      const src = join(fact, 'swarm', d);
+      if (existsSync(src)) cpSync(src, join(dir, 'tools/swarm-tracker', d), { recursive: true });
+    }
+  }
+}
+
+export function syncWebPkg(dir, { fact = FACT } = {}) {
+  mkdirSync(join(dir, 'tools'), { recursive: true });
+  const pkg = join(fact, 'tools/web/pkg');
+  for (const f of ['build-web.mjs', 'package-desktop.mjs', 'project-info.mjs']) {
+    cpSync(join(pkg, f), join(dir, 'tools', f));
+  }
+  rmSync(join(dir, 'tools/desktop'), { recursive: true, force: true });
+  cpSync(join(pkg, 'desktop'), join(dir, 'tools/desktop'), { recursive: true });
+}
+
+function copyWebTools(dir, { fact = FACT } = {}) {
+  const tools = join(dir, 'tools');
+  for (const f of readdirSync(tools)) {
+    if (f.endsWith('.sh') || f === 'fetch_assets.mjs') unlinkSync(join(tools, f));
+  }
+  const web = join(fact, 'tools/web');
+  for (const f of readdirSync(web)) {
+    if (/\.(sh|mjs)$/.test(f)) cpSync(join(web, f), join(tools, f));
+  }
+  // 3D helpers (GLB inspect/export/preview, three.js-in-Node loader): tools/web/3d -> <game>/tools/3d
+  if (existsSync(join(web, '3d'))) cpSync(join(web, '3d'), join(tools, '3d'), { recursive: true });
+}
+
+function pruneFactoryOnlyTests(testDir) {
+  if (!existsSync(testDir)) return;
+  const re = /(\.\.\/){4}(spec|test)\//;
+  const kill = [];
+  walk(testDir, (p) => {
+    try {
+      const buf = readFileSync(p);
+      if (isText(buf) && re.test(buf.toString('utf8'))) kill.push(p);
+    } catch { /* ignore */ }
+  });
+  for (const p of kill) unlinkSync(p);
+}
+
+function pruneKitTests(dir, kits) {
+  const kd = join(dir, 'test/kits');
+  if (!existsSync(kd)) return;
+  for (const k of ['art', 'character', 'audio', 'fx', 'docs']) {
+    if (!kits.includes(k)) {
+      const f = join(kd, `${kitDir(k)}.test.mjs`);
+      if (existsSync(f)) unlinkSync(f);
+    }
+  }
+  try { if (!readdirSync(kd).length) rmSync(kd, { recursive: true }); } catch { /* ignore */ }
+}
+
+function copyKits(dir, kits, { fact = FACT } = {}) {
+  if (!kits.length) return;
+  const T = join(fact, 'templates/web-project/src/kits');
+  mkdirSync(join(dir, 'src/kits/examples'), { recursive: true });
+  for (const k of kits) cpSync(join(T, kitDir(k)), join(dir, 'src/kits', kitDir(k)), { recursive: true });
+  const lines = ['// Kit barrel (only the kits this game opted into). Import by name: import { packSheet } from "./kits/index.js"'];
+  for (const k of kits) {
+    if (k !== 'raytrace') lines.push(`export * as ${k} from './${kitDir(k)}/index.js';`);
+  }
+  writeFileSync(join(dir, 'src/kits/index.js'), lines.join('\n') + '\n');
+  const ex = join(T, 'examples');
+  const has = (k) => kits.includes(k);
+  if (has('art') && has('fx') && existsSync(join(ex, 'art-and-fx.mjs'))) cpSync(join(ex, 'art-and-fx.mjs'), join(dir, 'src/kits/examples/art-and-fx.mjs'));
+  if (has('character') && existsSync(join(ex, 'colby-rig.mjs'))) cpSync(join(ex, 'colby-rig.mjs'), join(dir, 'src/kits/examples/colby-rig.mjs'));
+  if (has('audio') && existsSync(join(ex, 'pawfall-songs.mjs'))) cpSync(join(ex, 'pawfall-songs.mjs'), join(dir, 'src/kits/examples/pawfall-songs.mjs'));
+  if (has('docs') && existsSync(join(ex, 'docs-config.example.json'))) cpSync(join(ex, 'docs-config.example.json'), join(dir, 'src/kits/examples/docs-config.example.json'));
+  try { if (!readdirSync(join(dir, 'src/kits/examples')).length) rmSync(join(dir, 'src/kits/examples'), { recursive: true }); } catch { /* ignore */ }
+}
+
+function finishPkg(dir, { title, solo }) {
+  const p = join(dir, 'package.json');
+  const j = JSON.parse(readFileSync(p, 'utf8'));
+  j.name = slugify(title);
+  if (solo) {
+    delete j.scripts.plan;
+    delete j.scripts.tracker;
+    j.game = { ...j.game, solo: true };
+  }
+  writeFileSync(p, JSON.stringify(j, null, 2) + '\n');
+}
+
+function writeAgents(dir, { fact, title, solo }) {
+  const tmpl = join(fact, 'templates/AGENTS.game.md');
+  writeFileSync(join(dir, 'AGENTS.md'), fillText(readFileSync(tmpl, 'utf8'), {
+    name: title, slug: slugify(title), factory: fact, agents: true, solo,
+  }));
+}
+
+function writeWebReadme(dir, { title, fact, solo, kits }) {
+  const kitline = kits.length
+    ? kits.join(',')
+    : `none (opt-in: re-scaffold with \`--with kits=art,audio,fx,character,docs\` or copy from \`${fact}/templates/web-project/src/kits/\`)`;
+  const lines = [
+    `# ${title}`,
+    '',
+    `Scaffolded by \`game-factory new --web${solo ? ' --solo' : ''}\`. \`npm start\` serves the game (port 4781), \`npm test\` runs the suites.`,
+  ];
+  if (!solo) lines.push('`npm run plan` then `npm run tracker` opens the swarm tracker (port 4780).');
+  lines.push(
+    '',
+    `- Kits: ${kitline}. Catalogue and API: \`docs/KITS.md\`. Reuse a kit before writing a new system.`,
+    `- Not sure what exists? \`${fact}/bin/factory guide route "<goal>" --json\` ranks skills, capabilities, kits and assets. \`AGENTS.md\` has the full loop.`,
+    '',
+  );
+  writeFileSync(join(dir, 'README.md'), lines.join('\n'));
+}
+
+function gitInit(dir) {
+  execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: dir });
+}
+
+/** Scaffold a browser (Canvas/ES-module) game. */
+/** Remove the start/pause menu from a scaffolded web game (main.js starts the game directly). */
+export function stripMenu(text) {
+  const out = []; let skip = false;
+  for (const l of String(text).split('\n')) {
+    if (/^\/\/ menu:begin\s*$/.test(l)) { skip = true; continue; }
+    if (/^\/\/ menu:end\s*$/.test(l)) { skip = false; continue; }
+    if (skip) continue;
+    out.push(l.replace(/^\/\/! /, '  '));
+  }
+  return out.join('\n');
+}
+
+export function scaffoldWeb({ dir, title, kits = [], solo = false, menu = 'default', fact = FACT }) {
+  if (!['default', 'none'].includes(menu)) throw Object.assign(new Error(`unknown menu "${menu}"; valid: default, none`), { code: 'BAD_INPUT' });
+  const tpl = join(fact, 'templates/web-project');
+  const fill = { name: title, slug: slugify(title), factory: fact };
+  mkdirSync(join(dir, 'src'), { recursive: true });
+  mkdirSync(join(dir, 'test'), { recursive: true });
+  mkdirSync(join(dir, 'docs'), { recursive: true });
+  mkdirSync(join(dir, 'tools'), { recursive: true });
+  mkdirSync(join(dir, 'scripts'), { recursive: true });
+  if (!solo) mkdirSync(join(dir, 'docs/swarm'), { recursive: true });
+
+  syncTools(dir, { fact, swarm: !solo });
+  if (solo) rmSync(join(dir, 'tools/swarm-tracker'), { recursive: true, force: true });
+  copyWebTools(dir, { fact });
+  syncWebPkg(dir, { fact });
+
+  const verifyMjs = join(tpl, 'scripts/verify.mjs');
+  const verifySh = join(tpl, 'scripts/verify.sh');
+  if (existsSync(verifyMjs)) cpSync(verifyMjs, join(dir, 'scripts/verify.mjs'));
+  else if (existsSync(verifySh)) {
+    cpSync(verifySh, join(dir, 'scripts/verify.sh'));
+    try { chmodSync(join(dir, 'scripts/verify.sh'), 0o755); } catch { /* win */ }
+  }
+  cpSync(join(tpl, 'scripts/test.mjs'), join(dir, 'scripts/test.mjs'));
+
+  for (const f of ['index.html', 'style.css', 'src/main.js']) {
+    cpSync(join(tpl, f), join(dir, f));
+  }
+  fillFiles([join(dir, 'index.html'), join(dir, 'style.css'), join(dir, 'src/main.js')], fill);
+
+  cpSync(join(tpl, 'package.json'), join(dir, 'package.json'));
+  cpSync(join(tpl, 'test'), join(dir, 'test'), { recursive: true });
+  pruneFactoryOnlyTests(join(dir, 'test'));
+  pruneKitTests(dir, kits);
+  copyKits(dir, kits, { fact });
+  cpSync(join(tpl, 'src/lib'), join(dir, 'src/lib'), { recursive: true });
+  finishPkg(dir, { title, solo });
+
+  for (const sub of ['core', 'levels', 'ui', 'sim', 'lore']) {
+    cpSync(join(tpl, 'src', sub), join(dir, 'src', sub), { recursive: true });
+  }
+  { // lore/v1 stub: world.title is the project title
+    const lp = join(dir, 'src/lore/lore.json'), lore = JSON.parse(readFileSync(lp, 'utf8'));
+    lore.world.title = title; writeFileSync(lp, JSON.stringify(lore, null, 2) + '\n');
+  }
+  fillGlobJs(join(dir, 'src/core'), fill);
+  fillGlobJs(join(dir, 'src/ui'), fill);
+  if (menu === 'none') {
+    rmSync(join(dir, 'src/ui'), { recursive: true, force: true });
+    rmSync(join(dir, 'test/ui'), { recursive: true, force: true });
+    const mj = join(dir, 'src/main.js');
+    writeFileSync(mj, stripMenu(readFileSync(mj, 'utf8')));
+  } else if (existsSync(join(tpl, 'docs/MENU.md'))) cpSync(join(tpl, 'docs/MENU.md'), join(dir, 'docs/MENU.md'));
+
+  cpSync(join(fact, 'docs/KITS.md'), join(dir, 'docs/KITS.md'));
+  if (existsSync(join(tpl, 'docs/BOTPLAY.md'))) cpSync(join(tpl, 'docs/BOTPLAY.md'), join(dir, 'docs/BOTPLAY.md'));
+  cpSync(join(fact, 'swarm/templates/LEARNINGS.md'), join(dir, 'docs/LEARNINGS.md'));
+
+  if (solo) {
+    writeFileSync(join(dir, 'docs/SOLO.md'), [
+      '# Solo mode', '',
+      'This game was scaffolded with `--solo`: one author, no agent swarm. There is no swarm tracker, `docs/swarm/SWARM.md` or PLAYBOOK, and `package.json` has `"game": {"solo": true}`.',
+      '`factory guide check` reports swarm gaps (tracker, ARCHITECTURE.md, manifest) as info instead of warnings.',
+      '',
+      'To go multi-agent later: remove `game.solo` from package.json, run `factory sync .`, copy `swarm/templates/SWARM.md` to `docs/swarm/SWARM.md`, and read `PLAYBOOK.md`.',
+      '',
+    ].join('\n'));
+    writeFileSync(join(dir, '.gitignore'), '.tracker/\nout/\ndist/\nassets-cache/\n*.log\nnode_modules/\n');
+  } else {
+    cpSync(join(fact, 'swarm/templates/SWARM.md'), join(dir, 'docs/swarm/SWARM.md'));
+    cpSync(join(fact, 'swarm/templates/CHECKPOINT.md'), join(dir, 'docs/CHECKPOINT.md'));
+    cpSync(join(fact, 'swarm/PLAYBOOK.md'), join(dir, 'docs/PLAYBOOK.md'));
+    writeFileSync(join(dir, '.gitignore'), '.tracker/\nout/\ndist/\nassets-cache/\n*.log\nnode_modules/\ndocs/CHECKPOINT.md\ndocs/swarm/prompts/\ndocs/swarm/progress/\n');
+  }
+
+  writeAgents(dir, { fact, title, solo });
+  writeWebReadme(dir, { title, fact, solo, kits });
+  gitInit(dir);
+  return { slug: slugify(title), kind: 'web', log: `created web game ${dir}` };
+}
+
+/** Scaffold a Godot game project. */
+export function scaffoldGodot({ dir, title, fact = FACT }) {
+  const fill = { name: title, slug: slugify(title), factory: fact };
+  mkdirSync(join(dir, 'game/autoload'), { recursive: true });
+  mkdirSync(join(dir, 'game/tests'), { recursive: true });
+  mkdirSync(join(dir, 'docs/swarm'), { recursive: true });
+  mkdirSync(join(dir, 'assets-src'), { recursive: true });
+
+  syncTools(dir, { fact, swarm: true });
+  const godot = join(fact, 'templates/godot-project');
+  for (const f of readdirSync(join(godot, 'autoload'))) {
+    cpSync(join(godot, 'autoload', f), join(dir, 'game/autoload', f));
+  }
+  for (const f of readdirSync(join(godot, 'tests'))) {
+    cpSync(join(godot, 'tests', f), join(dir, 'game/tests', f));
+  }
+  cpSync(join(godot, 'project.godot.tmpl'), join(dir, 'game/project.godot'));
+  fillFile(join(dir, 'game/project.godot'), fill);
+
+  cpSync(join(fact, 'swarm/templates/SWARM.md'), join(dir, 'docs/swarm/SWARM.md'));
+  cpSync(join(fact, 'swarm/templates/CHECKPOINT.md'), join(dir, 'docs/CHECKPOINT.md'));
+  cpSync(join(fact, 'swarm/templates/LEARNINGS.md'), join(dir, 'docs/LEARNINGS.md'));
+  cpSync(join(fact, 'swarm/PLAYBOOK.md'), join(dir, 'docs/PLAYBOOK.md'));
+  writeFileSync(join(dir, '.gitignore'), '.tools/\n.tracker/\n.godot/\nbuild/\ndist/\nout/\nassets-cache/\n*.log\nnode_modules/\ndocs/CHECKPOINT.md\ndocs/swarm/prompts/\ndocs/swarm/progress/\n');
+  writeFileSync(join(dir, 'README.md'), `# ${title}\n\nScaffolded by game-factory. Next: tools/install_godot.sh, write ARCHITECTURE.md (the contract), edit docs/swarm/SWARM.md, then\n\`TRACKER_ROOT=$PWD node tools/swarm-tracker/bin/swarm-plan.mjs\` and \`TRACKER_ROOT=$PWD TRACKER_PORT=4790 node tools/swarm-tracker/dashboard/server.mjs\`.\n`);
+  gitInit(dir);
+  return { slug: slugify(title), kind: 'godot', log: `created ${dir}  (run: cd ${dir} && tools/install_godot.sh)` };
+}
+
+/** Refresh tools/ (and web pkg tools if index.html present). */
+export function syncProject(dir, { fact = FACT } = {}) {
+  syncTools(dir, { fact, swarm: true });
+  if (existsSync(join(dir, 'index.html'))) {
+    copyWebTools(dir, { fact });
+    syncWebPkg(dir, { fact });
+  }
+  return { dir, log: `synced tools into ${dir}` };
 }
 
 export function scaffoldFromTemplate({ templateDir, dir, title, fact = FACT }) {
@@ -22,11 +336,9 @@ export function scaffoldFromTemplate({ templateDir, dir, title, fact = FACT }) {
   const files = []; walk(dir, (p) => files.push(p));
   for (const p of files) {
     const buf = readFileSync(p);
-    let out = p;
-    if (isText(buf)) writeFileSync(p, buf.toString('utf8').split('__NAME__').join(title).split('__SLUG__').join(slug));
-    if (p.endsWith('.tmpl')) { out = p.slice(0, -5); renameSync(p, out); }
+    if (isText(buf)) writeFileSync(p, fillText(buf.toString('utf8'), { name: title, slug }));
+    if (p.endsWith('.tmpl')) renameSync(p, p.slice(0, -5));
   }
-  // swarm/tools sync, same as the web path
   mkdirSync(join(dir, 'tools/swarm-tracker'), { recursive: true });
   mkdirSync(join(dir, 'docs/swarm'), { recursive: true });
   for (const f of readdirSync(join(fact, 'tools'))) if (/\.(sh|mjs)$/.test(f)) cpSync(join(fact, 'tools', f), join(dir, 'tools', f));
@@ -34,11 +346,10 @@ export function scaffoldFromTemplate({ templateDir, dir, title, fact = FACT }) {
   const cp = (a, b) => { if (existsSync(join(fact, a))) cpSync(join(fact, a), join(dir, b)); };
   cp('swarm/templates/SWARM.md', 'docs/swarm/SWARM.md'); cp('swarm/templates/CHECKPOINT.md', 'docs/CHECKPOINT.md');
   cp('swarm/templates/LEARNINGS.md', 'docs/LEARNINGS.md'); cp('swarm/PLAYBOOK.md', 'docs/PLAYBOOK.md');
-  // conformance spec + golden vectors (v1 engines and any v2/v3 present) so the ported engines' tests find them
   if (existsSync(join(fact, 'spec'))) cpSync(join(fact, 'spec'), join(dir, 'spec'), { recursive: true });
   const gi = join(dir, '.gitignore');
   if (!existsSync(gi)) writeFileSync(gi, '.tracker/\nout/\ndist/\n*.log\ntarget/\n__pycache__/\n.venv/\ndocs/CHECKPOINT.md\ndocs/swarm/prompts/\ndocs/swarm/progress/\n');
   if (!existsSync(join(dir, 'README.md'))) writeFileSync(join(dir, 'README.md'), `# ${title}\n\nScaffolded by game-factory.\n`);
-  execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: dir });
+  gitInit(dir);
   return { slug };
 }

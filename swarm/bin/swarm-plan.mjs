@@ -4,9 +4,10 @@
 // <root> = $TRACKER_ROOT, else the current directory.
 // Manifest: `## @preamble`, optional `## @meta` (lines `project: ...`, `tagline: ...`),
 // optional `## @role:<role>` appendices, and agent sections `## id | model | phase | role | Name`
-// followed by an `owns:` line and the task text. {{id}} {{name}} {{model}} {{owns}} {{root}} are substituted.
+// followed by an `owns:` line and the task text. {{id}} {{name}} {{model}} {{owns}} {{root}} {{tracker}} are substituted.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, relative, isAbsolute, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const root = resolve(process.env.TRACKER_ROOT || process.cwd());
 const argv = process.argv.slice(2);
@@ -28,9 +29,13 @@ const agents = sections.filter(([h]) => !h.startsWith('@')).map(([h, body]) => {
 });
 const ids = new Set(); for (const a of agents) { if (ids.has(a.id)) throw new Error('duplicate id ' + a.id); ids.add(a.id); }
 
+// {{tracker}}: the tracker directory relative to the project root (e.g. tools/swarm-tracker), so prompts give agents a runnable
+// `node {{tracker}}/bin/track.mjs` path. Falls back to the absolute path when the tracker lives outside the project.
+const TRACKER_DIR = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
+const TRACKER_REL = (() => { const r = relative(root, TRACKER_DIR); return r && !r.startsWith('..') && !isAbsolute(r) ? r.split(sep).join('/') : TRACKER_DIR; })();
 mkdirSync(join(root, outDir), { recursive: true });
 for (const a of agents) {
-  const fill = (t) => t.replaceAll('{{id}}', a.id).replaceAll('{{name}}', a.name).replaceAll('{{model}}', a.model).replaceAll('{{root}}', root).replaceAll('{{owns}}', a.owns.map((o) => '`' + o + '`').join(', '));
+  const fill = (t) => t.replaceAll('{{id}}', a.id).replaceAll('{{name}}', a.name).replaceAll('{{model}}', a.model).replaceAll('{{root}}', root).replaceAll('{{tracker}}', TRACKER_REL).replaceAll('{{owns}}', a.owns.map((o) => '`' + o + '`').join(', '));
   const extra = special['role:' + a.role] ? '\n\n' + fill(special['role:' + a.role]) : '';
   writeFileSync(join(root, outDir, a.id + '.md'), `# ${a.id} — ${a.name}\n\n${fill(special.preamble)}\n\n${fill(a.task)}${extra}\n`);
 }
