@@ -1,0 +1,9 @@
+{
+  "_comment": "Capabilities that deliberately have no skill. Every entry needs a reason. Prefer adding the capability to a skill's `capabilities:` list.",
+  "allow": {
+    "clients.generate": "maintainer task: regenerates the committed clients/ trees (drift test enforces it)",
+    "guide.index": "maintainer task: regenerates skills/INDEX.json and the Claude skill files",
+    "render.info": "CPU ray tracer; documented in docs/, no skill yet",
+    "render.trace": "CPU ray tracer; documented in docs/, no skill yet"
+  }
+}

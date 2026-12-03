@@ -29,4 +29,4 @@ You have a game idea and no repo yet, or an empty repo that should get the facto
 ## Verification
 `npm test` is green, `npm start` shows the template page, `guide.check` reports no errors.
 
-Suggested model: haiku (cost low). Factory capabilities: styles.recommend, styles.apply, styles.show, kits.add.
+Suggested model: haiku (cost low). Factory capabilities: styles.recommend, styles.apply, styles.show, project.new, project.sync, kits.list, kits.show, kits.add, languages.list, languages.show, guide.route, guide.skills, guide.show, guide.install, docs.learnings.

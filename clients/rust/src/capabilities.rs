@@ -604,7 +604,7 @@ impl GodotDetectInput {
 }
 
 impl Client {
-    /// godot.detect: Find a Godot 4 binary (GODOT_BIN, PATH, /datanapps/tools/godot/*, ~/.local/share/godot) and report version, path, and whether xvfb-run / a display exist for screenshots.
+    /// godot.detect: Find a Godot 4 binary (GODOT_BIN, PATH, $GODOT_TOOLS/*, ~/.local/share/godot) and report version, path, and whether xvfb-run / a display exist for screenshots.
     pub fn godot_detect(&self, input: &GodotDetectInput) -> Result<Envelope, Error> {
         self.call("godot.detect", &input.to_json())
     }
@@ -2650,6 +2650,8 @@ pub struct ProjectNewInput {
     pub lang: Option<String>,
     /// web only: extra engine libs beyond the 2D core, e.g. ["collision3d","bvh"], "3d" or "all" (same as with "libs=a,b")
     pub libs: Option<Vec<String>>,
+    /// web only: start/pause menu (src/ui/startmenu.js, docs/MENU.md). "default" (on) or "none" (main.js starts the game directly; no menu files or tests)
+    pub menu: Option<String>,
     /// web only: single-author game, no swarm tracker/SWARM.md/PLAYBOOK (guide.check treats swarm gaps as info)
     pub solo: Option<bool>,
     /// game title
@@ -2667,6 +2669,7 @@ impl ProjectNewInput {
         if let Some(v) = &self.kits { m.insert("kits".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.lang { m.insert("lang".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.libs { m.insert("libs".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.menu { m.insert("menu".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.solo { m.insert("solo".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.title { m.insert("title".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.web { m.insert("web".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
@@ -3432,7 +3435,7 @@ impl WebVerifyInput {
 }
 
 impl Client {
-    /// web.verify: Run the project's post-build gate: scripts/verify.sh when present, else lint:imports + npm test. Returns the tail of the output; ok only on exit 0.
+    /// web.verify: Run the project's post-build gate: scripts/verify.mjs (or verify.sh), else lint:imports + npm test. Returns the tail of the output; ok only on exit 0.
     pub fn web_verify(&self, input: &WebVerifyInput) -> Result<Envelope, Error> {
         self.call("web.verify", &input.to_json())
     }

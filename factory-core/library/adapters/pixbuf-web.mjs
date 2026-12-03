@@ -36,6 +36,12 @@ export async function collect({ project, types, names, game, styleTag }) {
   const want = (type, name) => (!types || !types.length || types.includes(type)) && (!names || !names.length || names.includes(name));
   const items = [];
   const ART = Array.isArray(defs.ART) ? defs.ART : [];
+  // Optional lore (src/lore/lore.json, lore/v1): a character's description and id are attached to the art names it owns.
+  const loreOf = new Map();
+  try {
+    const lp = join(project, 'src', 'lore', 'lore.json');
+    if (existsSync(lp)) for (const c of JSON.parse(readFileSync(lp, 'utf8')).characters ?? []) for (const n of c.art ?? []) loreOf.set(n, c);
+  } catch { /* malformed lore never blocks an export; tools/validate-lore.mjs reports it */ }
   const mods = [...new Set(ART.map((r) => r.module))];
   for (const mod of mods) {
     const rows = ART.filter((r) => r.module === mod && want(typeOfRow(r), r.name));
@@ -59,9 +65,9 @@ export async function collect({ project, types, names, game, styleTag }) {
         const files = [{ path: `${r.name}.png`, data: encodePNG(strip.w, strip.h, strip.rgba) }];
         if (frames.length > 1) frames.forEach((f, k) => files.push({ path: `${r.name}_${k}.png`, data: encodePNG(f.w, f.h, f.rgba) }));
         const it = {
-          id: `${g}.${r.name.replace(/_/g, '-')}${vtag ? '-' + vtag : ''}`, type, name: vtag ? `${r.name}-${vtag}` : r.name, description: r.desc || r.name, format: 'png-strip-rgba',
+          id: `${g}.${r.name.replace(/_/g, '-')}${vtag ? '-' + vtag : ''}`, type, name: vtag ? `${r.name}-${vtag}` : r.name, description: loreOf.get(r.name)?.description || r.desc || r.name, format: 'png-strip-rgba',
           size: { w: frames[0].w, h: frames[0].h, frames: frames.length },
-          tags: [g, `module:${vmod.replace(/[^a-z0-9._-]+/gi, "-").toLowerCase()}`, 'pixel-art', ...(frames.length > 1 ? ['animated'] : []), ...(vtag ? [`variant:${vtag}`] : []), ...styleTags],
+          tags: [g, `module:${vmod.replace(/[^a-z0-9._-]+/gi, "-").toLowerCase()}`, 'pixel-art', ...(frames.length > 1 ? ['animated'] : []), ...(vtag ? [`variant:${vtag}`] : []), ...(loreOf.has(r.name) && /^[a-z0-9._-]+$/.test(loreOf.get(r.name).id) ? [`character:${loreOf.get(r.name).id}`] : []), ...styleTags],
           provenance: { game: gameName, generator: `src/art/${vmod}.js build() (deterministic, procedural)` },
           files,
           preview: { path: 'preview.png', data: previewOf(strip, 256, 2) },

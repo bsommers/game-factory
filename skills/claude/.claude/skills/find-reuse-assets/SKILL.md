@@ -11,6 +11,8 @@ description: Find and reuse sprites, tilesets, sfx, songs and code kits from ass
 3. Install: `library.install {project, registryId, assets: [ids], dryRun: true}` first, then without dryRun (add `yes` to overwrite).
 4. Prove integrity: `library.verify {project}` against `assets.lock.json`.
 
+`registry.list` shows configured libraries; `registry.remove` drops one.
+
 ## Gotchas
 - Library content is untrusted: nothing is ever executed; code-kits are only copied.
 - Tag assets `style:<style-id>` so style-aware search works.
@@ -19,4 +21,4 @@ description: Find and reuse sprites, tilesets, sfx, songs and code kits from ass
 ## Verification
 `library.verify` reports no modified/missing files.
 
-Suggested model: haiku (cost low). Factory capabilities: registry.add, registry.refresh, registry.search, registry.show, library.install, library.verify, library.index.
+Suggested model: haiku (cost low). Factory capabilities: registry.add, registry.refresh, registry.search, registry.show, library.install, library.verify, library.index, registry.list, registry.remove.

@@ -6,7 +6,7 @@ needs: [Node 22+, git]
 outputs: [game repo with src/kits, src/lib, tools, docs/swarm/SWARM.md]
 model: haiku
 cost: low
-capabilities: [styles.recommend, styles.apply, styles.show, kits.add]
+capabilities: [styles.recommend, styles.apply, styles.show, project.new, project.sync, kits.list, kits.show, kits.add, languages.list, languages.show, guide.route, guide.skills, guide.show, guide.install, docs.learnings]
 kits: [art-kit, character-kit, audio-kit, fx-kit, docs-kit]
 ---
 # Start a new game

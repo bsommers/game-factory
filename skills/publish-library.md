@@ -6,7 +6,7 @@ needs: [gh CLI logged in, game project with a built sheet]
 outputs: [library repo with library.json, assets/, INDEX.json, INDEX.md]
 model: sonnet
 cost: low
-capabilities: [library.new, library.add, library.validate, library.index, library.publish, registry.add]
+capabilities: [library.new, library.add, library.validate, library.index, library.publish, registry.add, library.attribution, library.ip-review, library.license-audit, library.license-set]
 ---
 # Publish a library
 
@@ -16,6 +16,8 @@ capabilities: [library.new, library.add, library.validate, library.index, librar
 3. `library.validate {library}` then `library.index {library}`.
 4. Plan the push: `library.publish {library, repo, visibility: "private"}` returns a CONFIRM_REQUIRED plan; run again with `yes: true` only after the user agrees.
 5. Register it: `registry.add {source: "owner/repo"}`.
+
+Before publishing: `library.license-set` records the licence, `library.license-audit` and `library.ip-review` check it, `library.attribution` writes the credits.
 
 ## Gotchas
 - Never publish without confirmation; default visibility is private.

@@ -2,3 +2,7 @@
 # Godot editor/cache output
 .godot/
 *.gd.uid
+
+# Python bytecode
+__pycache__/
+*.pyc

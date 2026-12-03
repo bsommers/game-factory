@@ -3,6 +3,7 @@
 (function () {
   if (typeof Neutralino === 'undefined' || !window.NL_TOKEN && !window.NL_PORT) return;
   try { Neutralino.init(); } catch (e) { return; }
+  window.__desktopExit = function () { Neutralino.app.exit(); }; // the start menu shows "Exit" on the title screen when this exists
   var windowMode = window.NL_MODE === 'window';
   if (windowMode) {
     Neutralino.events.on('windowClose', function () { Neutralino.app.exit(); });

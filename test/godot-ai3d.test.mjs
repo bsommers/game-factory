@@ -6,13 +6,14 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { buildRegistry } from '../factory-core/index.mjs';
 import * as AI from '../templates/web-project/src/lib/ai3d.js';
+import { godotSkip } from './helpers/godot-gate.mjs';
 
 // GDScript ai3d core (templates/godot-action3d/scripts/ai3d) vs the JS reference on the 4 example scenarios (hash + decision timeline).
 // UPDATE_PARITY=1 regenerates spec/v4/parity/ai3d/*.json `expected` from the JS reference.
 const SCRATCH = process.env.FACTORY_TEST_TMP || (existsSync('/datanapps/claude-tmp') ? '/datanapps/claude-tmp' : tmpdir());
 const tmp = () => mkdtempSync(join(existsSync(SCRATCH) ? SCRATCH : tmpdir(), 'fagd-'));
 const reg = buildRegistry(), call = (n, i) => reg.call(n, i);
-const det = await call('godot.detect', {}), skip = det.data.installed ? false : 'Godot not installed (see docs/GODOT.md)';
+const det = await call('godot.detect', {}), skip = godotSkip(det.data.installed, 'godot-ai3d.test.mjs');
 const PARITY = fileURLToPath(new URL('../spec/v4/parity/', import.meta.url)), TEMPLATE = fileURLToPath(new URL('../templates/godot-action3d/', import.meta.url));
 const NAMES = ['grunt', 'ranged', 'charger', 'group-token'];
 
