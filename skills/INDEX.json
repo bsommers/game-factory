@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "count": 29,
+  "count": 30,
   "skills": [
     {
       "name": "add-fx",
@@ -693,7 +693,9 @@
         "registry.show",
         "library.install",
         "library.verify",
-        "library.index"
+        "library.index",
+        "registry.list",
+        "registry.remove"
       ],
       "kits": [],
       "file": "find-reuse-assets.md",
@@ -1277,14 +1279,23 @@
       "cost": "medium",
       "capabilities": [
         "guide.plan",
-        "guide.check"
+        "guide.check",
+        "swarm.plan",
+        "swarm.next",
+        "swarm.status",
+        "swarm.track"
       ],
       "kits": [],
       "file": "plan-run-swarm.md",
       "commands": [
         "npm run plan",
         "npm run tracker",
-        "node tools/swarm-tracker/bin/track.mjs <id> start|progress|done|blocked|failed \"<msg>\""
+        "node tools/swarm-tracker/bin/track.mjs <id> start|progress|done|blocked|failed \"<msg>\"",
+        "swarm.plan",
+        ".tracker/plan.json",
+        "swarm.next",
+        "swarm.status",
+        "swarm.track {agent, state}"
       ],
       "steps": [
         "Write the contract (ARCHITECTURE.md + shared defs file) before launching anyone.",
@@ -1344,7 +1355,11 @@
         "library.validate",
         "library.index",
         "library.publish",
-        "registry.add"
+        "registry.add",
+        "library.attribution",
+        "library.ip-review",
+        "library.license-audit",
+        "library.license-set"
       ],
       "kits": [],
       "file": "publish-library.md",
@@ -1634,7 +1649,9 @@
       "model": "sonnet",
       "cost": "low",
       "capabilities": [
-        "guide.check"
+        "guide.check",
+        "package.shells",
+        "package.standalone"
       ],
       "kits": [],
       "file": "ship-github-pages.md",
@@ -1693,7 +1710,19 @@
       "capabilities": [
         "styles.recommend",
         "styles.apply",
-        "styles.show"
+        "styles.show",
+        "project.new",
+        "project.sync",
+        "kits.list",
+        "kits.show",
+        "kits.add",
+        "languages.list",
+        "languages.show",
+        "guide.route",
+        "guide.skills",
+        "guide.show",
+        "guide.install",
+        "docs.learnings"
       ],
       "kits": [
         "art-kit",
@@ -1705,7 +1734,9 @@
       "file": "start-new-game.md",
       "commands": [
         "bin/factory new ~/src/fun/mygame \"My Game\" --web",
-        "factory guide check ~/src/fun/mygame"
+        "factory guide check ~/src/fun/mygame",
+        "kits.add {project, kits, libs}",
+        "project.new --with libs=3d"
       ],
       "steps": [
         "Pick a style first (camera, render tech, palette policy, cost): `factory styles recommend \"<idea>\"` (capability `styles.recommend {idea, constraints}`).",
@@ -1723,6 +1754,63 @@
         "project",
         "scaffold",
         "start"
+      ]
+    },
+    {
+      "name": "verify-web-build",
+      "description": "Verify a web build with the web.* capabilities: validate levels, run the bot, build a sheet, serve it, and run the repo checks.",
+      "triggers": [
+        "verify",
+        "playtest",
+        "balance",
+        "botplay",
+        "validate level",
+        "level check",
+        "sprite sheet",
+        "smoke",
+        "check imports"
+      ],
+      "needs": [
+        "a --web scaffold",
+        "Node 22+"
+      ],
+      "outputs": [
+        "out/botplay.json",
+        "out/sheet.png"
+      ],
+      "model": "sonnet",
+      "cost": "low",
+      "capabilities": [
+        "web.verify",
+        "web.botplay",
+        "web.validate-level",
+        "web.sheet",
+        "web.serve",
+        "project.run"
+      ],
+      "kits": [],
+      "file": "verify-web-build.md",
+      "commands": [],
+      "steps": [
+        "`web.validate-level {project}` checks every level file against the level contract.",
+        "`web.botplay {project}` runs the bot over seeds and reports clear rates; a novice bot clearing like the expert means untested difficulty.",
+        "`web.sheet {project}` builds the sprite sheet when art changed.",
+        "`web.serve {project}` serves the game locally for a manual look.",
+        "`web.verify {project}` runs the whole gate; `project.run {project, task}` runs the project's own `test`, `build` or `check-imports`."
+      ],
+      "keywords": [
+        "balance",
+        "botplay",
+        "check",
+        "import",
+        "level",
+        "playtest",
+        "sheet",
+        "smoke",
+        "sprite",
+        "validate",
+        "verify",
+        "web"
       ]
     },
     {

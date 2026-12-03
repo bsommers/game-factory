@@ -1,0 +1,61 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: test (${{ matrix.os }}, node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    # Windows is informational until the web scaffold no longer needs sh (RN-10).
+    continue-on-error: ${{ matrix.os == 'windows-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Fast suite (no Godot)
+        run: npm test
+      - name: Fresh web scaffold passes its own tests
+        run: |
+          d="$RUNNER_TEMP/ci-game"
+          node bin/factory.mjs call project.new "{\"dir\":\"$d\",\"title\":\"CI Game\",\"web\":true,\"solo\":true}" --json
+          cd "$d" && npm test
+
+  # Optional lane: set the repository variable GODOT_BIN_URL to a Godot 4 Linux zip to enable it.
+  # With FACTORY_REQUIRE_GODOT=1 a missing Godot is a failure, not a silent skip.
+  godot:
+    if: vars.GODOT_BIN_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Godot
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          curl -fsSL "${{ vars.GODOT_BIN_URL }}" -o g.zip && unzip -q g.zip
+          bin="$(find . -maxdepth 2 -type f -name 'Godot*' ! -name '*.zip' | head -1)"
+          chmod +x "$bin" && echo "GODOT_BIN=$PWD/$bin" >> "$GITHUB_ENV"
+      - name: Godot-backed suite
+        env:
+          FACTORY_REQUIRE_GODOT: '1'
+        run: xvfb-run -a npm run test:godot

@@ -7,8 +7,9 @@ import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { buildRegistry } from '../factory-core/index.mjs';
 import * as L from '../templates/web-project/src/lib/limb3d.js';
+import { godotSkip } from './helpers/godot-gate.mjs';
 
-const reg = buildRegistry(), det = await reg.call('godot.detect', {}), have = det.data.installed, skip = have ? false : 'Godot not installed (see docs/GODOT.md)';
+const reg = buildRegistry(), det = await reg.call('godot.detect', {}), have = det.data.installed, skip = godotSkip(have, 'godot-limb3d.test.mjs');
 const SCRATCH = process.env.FACTORY_TEST_TMP || (existsSync('/datanapps/claude-tmp') ? '/datanapps/claude-tmp' : tmpdir());
 const P = new URL('../spec/v4/parity/limb3d/', import.meta.url), sc = JSON.parse(readFileSync(new URL('scenario.json', P), 'utf8'));
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b}`);

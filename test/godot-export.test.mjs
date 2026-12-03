@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildRegistry } from '../factory-core/index.mjs';
+import { godotSkip } from './helpers/godot-gate.mjs';
 
 const SCRATCH = process.env.FACTORY_TEST_TMP || (existsSync('/datanapps/claude-tmp') ? '/datanapps/claude-tmp' : tmpdir());
 const tmp = () => { mkdirSync(SCRATCH, { recursive: true }); return mkdtempSync(join(SCRATCH, 'fgexp-')); };
@@ -14,10 +15,10 @@ const TEMPLATE = fileURLToPath(new URL('../templates/godot-action3d/', import.me
 const det = await call('godot.detect', {}), have = det.data.installed;
 const st = have ? await call('godot.export-templates', {}) : null;
 
-test('godot.export-templates reports status without downloading', { skip: have ? false : 'Godot not installed' }, () => {
+test('godot.export-templates reports status without downloading', { skip: godotSkip(have, 'godot-export.test.mjs') }, () => {
   assert.ok(st.ok); assert.match(st.data.version, /^\d+\.\d+/); assert.equal(typeof st.data.installed, 'boolean'); assert.match(st.data.url, /^https:\/\/github\.com\/godotengine\/godot\/releases\/download\//);
 });
-test('godot.export-templates unpacks a local .tpz (fromFile) into a templatesDir', { skip: have ? false : 'Godot not installed' }, async () => {
+test('godot.export-templates unpacks a local .tpz (fromFile) into a templatesDir', { skip: godotSkip(have, 'godot-export.test.mjs') }, async () => {
   const w = tmp(), ver = st.data.version;
   try {
     mkdirSync(join(w, 'src/templates'), { recursive: true });
@@ -39,7 +40,7 @@ test('template export_presets.cfg defines Linux x86_64 and Web', async () => {
     for (const n of ['Linux x86_64', 'Web']) assert.match(execFileSync('cat', [join(w, 'export_presets.cfg')], { encoding: 'utf8' }), new RegExp(`name="${n}"`));
   } finally { rmSync(w, { recursive: true, force: true }); }
 });
-test('godot.export: real Linux export smoke', { skip: !have ? 'Godot not installed' : !st.data.installed ? `export templates ${st?.data.version} not installed (godot.export-templates {install:true}); real export NOT verified` : false, timeout: 600000 }, async () => {
+test('godot.export: real Linux export smoke', { skip: godotSkip(have) || (!st.data.installed ? `export templates ${st?.data.version} not installed (godot.export-templates {install:true}); real export NOT verified` : false), timeout: 600000 }, async () => {
   const w = tmp();
   try {
     cpSync(TEMPLATE, w, { recursive: true });

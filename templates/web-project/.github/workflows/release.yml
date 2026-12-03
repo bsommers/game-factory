@@ -12,8 +12,8 @@ jobs:
   release:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - name: Install smoke dependencies (Xvfb, webkit2gtk, zip)
@@ -36,7 +36,7 @@ jobs:
           cp dist/catxzzon.html "release/catxzzon-${GITHUB_REF_NAME#v}.html"
           cp dist/desktop/catxzzon-* dist/desktop/SHA256SUMS release/
           (cd release && sha256sum catxzzon-*.html >> SHA256SUMS && cat SHA256SUMS)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: catxzzon-${{ github.ref_name }}
           path: release/*

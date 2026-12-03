@@ -1,6 +1,6 @@
 # Swarm manifest — <project>
 
-Single source of truth for the agent swarm. `node <tracker>/bin/swarm-plan.mjs` turns this file into
+Single source of truth for the agent swarm. `node tools/swarm-tracker/bin/swarm-plan.mjs` turns this file into
 `docs/swarm/prompts/<id>.md` (preamble + task + role appendix) and `.tracker/plan.json`.
 Agent header: `## id | model | phase | role | Name`, then an `owns:` line, then the task.
 Spawn each agent with: "Read {{root}}/docs/swarm/prompts/<id>.md and execute it exactly."
@@ -18,9 +18,9 @@ Rules:
 2. You own ONLY: {{owns}}. Besides those you may write your tests under `test/`, your report, and scratch output.
    Other agents are writing other modules **right now**: their files may be missing or half-written. Code against the
    contract, guard with fallbacks, never edit a file you do not own; list what you need under "Requests" in your report.
-3. Progress reporting (drives a live dashboard): first `node <tracker>/bin/track.mjs {{id}} start "<plan in a few words>"`;
-   then `track.mjs {{id}} progress <pct> "<what just landed>"` at 4 or more milestones; finally
-   `track.mjs {{id}} done "<one-line result>"` (or `blocked` / `failed` with the reason). Run from {{root}} or set TRACKER_ROOT.
+3. Progress reporting (drives a live dashboard): first `node {{tracker}}/bin/track.mjs {{id}} start "<plan in a few words>"`;
+   then `node {{tracker}}/bin/track.mjs {{id}} progress <pct> "<what just landed>"` at 4 or more milestones; finally
+   `node {{tracker}}/bin/track.mjs {{id}} done "<one-line result>"` (or `blocked` / `failed` with the reason). Run from {{root}} or set TRACKER_ROOT.
 4. Verify for real before claiming done: run it, test it, look at it. Report failures honestly.
 5. If you must wait for another agent's file, poll (`for i in $(seq 90); do [ -f <path> ] && break; sleep 10; done`),
    then proceed with a fallback if it still is not there.

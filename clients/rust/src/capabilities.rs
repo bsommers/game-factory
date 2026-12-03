@@ -604,7 +604,7 @@ impl GodotDetectInput {
 }
 
 impl Client {
-    /// godot.detect: Find a Godot 4 binary (GODOT_BIN, PATH, /datanapps/tools/godot/*, ~/.local/share/godot) and report version, path, and whether xvfb-run / a display exist for screenshots.
+    /// godot.detect: Find a Godot 4 binary (GODOT_BIN, PATH, $GODOT_TOOLS/*, ~/.local/share/godot) and report version, path, and whether xvfb-run / a display exist for screenshots.
     pub fn godot_detect(&self, input: &GodotDetectInput) -> Result<Envelope, Error> {
         self.call("godot.detect", &input.to_json())
     }
@@ -1138,6 +1138,34 @@ impl Client {
     /// img2model.verify: Re-import a rigged GLB in Blender and check triangle count, bounds, joints, that every vertex is weighted with weights summing to 1 (max 4 influences), texture/UV presence, and a pose test (rotating arm/leg/tail/head bones moves vertices). Fails with TASK_FAILED listing failed checks.
     pub fn img2model_verify(&self, input: &Img2modelVerifyInput) -> Result<Envelope, Error> {
         self.call("img2model.verify", &input.to_json())
+    }
+}
+
+/// Input of `kits.add`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct KitsAddInput {
+    /// web game directory
+    pub project: String,
+    /// kit names, e.g. ["audio","fx"] or "all"
+    pub kits: Option<Vec<String>>,
+    /// lib names, e.g. ["collision3d","bvh"], "3d" or "all"
+    pub libs: Option<Vec<String>>,
+}
+
+impl KitsAddInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("project".to_string(), serde_json::to_value(&self.project).unwrap_or(Value::Null));
+        if let Some(v) = &self.kits { m.insert("kits".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.libs { m.insert("libs".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// kits.add: Add kits and/or engine libs to an existing web game: copies the module, its tests and examples, resolves dependencies (character/fx need art; bvh needs collision3d) and regenerates the barrels. Additive only.
+    pub fn kits_add(&self, input: &KitsAddInput) -> Result<Envelope, Error> {
+        self.call("kits.add", &input.to_json())
     }
 }
 
@@ -2620,13 +2648,17 @@ pub struct ProjectNewInput {
     pub kits: Option<Vec<String>>,
     /// language: gdscript|js|go|rust|python (default gdscript)
     pub lang: Option<String>,
+    /// web only: extra engine libs beyond the 2D core, e.g. ["collision3d","bvh"], "3d" or "all" (same as with "libs=a,b")
+    pub libs: Option<Vec<String>>,
+    /// web only: start/pause menu (src/ui/startmenu.js, docs/MENU.md). "default" (on) or "none" (main.js starts the game directly; no menu files or tests)
+    pub menu: Option<String>,
     /// web only: single-author game, no swarm tracker/SWARM.md/PLAYBOOK (guide.check treats swarm gaps as info)
     pub solo: Option<bool>,
     /// game title
     pub title: Option<String>,
     /// browser (Canvas/ES-module) game instead of Godot (alias for lang js)
     pub web: Option<bool>,
-    /// web only: opt-in extras, e.g. "kits=art,audio" (kits: art,character,audio,fx,docs,raytrace,all; default none)
+    /// web only: opt-in extras, e.g. "kits=art,audio" or "libs=collision3d,bvh" (kits: art,character,audio,fx,docs,raytrace,all; libs: any src/lib module, 3d, all; default: no kits and the 2D lib core only)
     pub with: Option<String>,
 }
 
@@ -2636,6 +2668,8 @@ impl ProjectNewInput {
         m.insert("dir".to_string(), serde_json::to_value(&self.dir).unwrap_or(Value::Null));
         if let Some(v) = &self.kits { m.insert("kits".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.lang { m.insert("lang".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.libs { m.insert("libs".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.menu { m.insert("menu".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.solo { m.insert("solo".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.title { m.insert("title".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.web { m.insert("web".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
@@ -3401,7 +3435,7 @@ impl WebVerifyInput {
 }
 
 impl Client {
-    /// web.verify: Run the project's post-build gate: scripts/verify.sh when present, else lint:imports + npm test. Returns the tail of the output; ok only on exit 0.
+    /// web.verify: Run the project's post-build gate: scripts/verify.mjs (or verify.sh), else lint:imports + npm test. Returns the tail of the output; ok only on exit 0.
     pub fn web_verify(&self, input: &WebVerifyInput) -> Result<Envelope, Error> {
         self.call("web.verify", &input.to_json())
     }

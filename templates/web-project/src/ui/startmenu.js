@@ -1,10 +1,9 @@
-// Start / pause menu (DOM overlay). Views: main, levels, controls, options, scores.
+// Generic start / pause menu (DOM overlay). Default-on, overridable: see docs/MENU.md.
+// Views: main, levels, controls, options, scores, confirm-quit. Theme it with the --menu-* CSS variables in style.css.
 //
 // Close contract: close(resumed) is idempotent — if the menu is already closed or a close is in
 // progress, onResume is not invoked again. onResume may call close(true); that re-entry is ignored.
 import { loadScores, clearScores } from '../core/scores.js';
-import { DIFFICULTIES, SCORE_MULT } from '../levels/difficulty.js';
-import { SIZES, SIZE_SCORE } from '../levels/size.js';
 
 /** @param {{ open: boolean, closing?: boolean }} state */
 export function safeClose(state, resumed, onResume) {
@@ -18,10 +17,23 @@ export function safeClose(state, resumed, onResume) {
   }
 }
 
+/** Button/heading text. Override any key with opts.labels, e.g. { quit: 'Leave level' }. */
+export const DEFAULT_LABELS = Object.freeze({
+  quit: 'Exit to Main Menu', quitTitle: 'Exit to the main menu?', quitBody: 'Progress in this run is lost.', quitConfirm: 'Exit to Main Menu',
+  cancel: 'Cancel', exit: 'Exit Game',
+});
+export const DEFAULT_ITEMS = Object.freeze(['resume', 'play', 'levels', 'controls', 'options', 'scores', 'quit']);
+
+/** Default Options view. Games extend: options: [...DEFAULT_OPTIONS, { type:'choice', key:'difficulty', label:'Difficulty', values:[['easy','Easy'],['hard','Hard']] }] */
+export const DEFAULT_OPTIONS = Object.freeze([
+  Object.freeze({ type: 'toggle', key: 'mute', label: 'Mute all' }),
+  Object.freeze({ type: 'slider', key: 'master', label: 'Master volume' }),
+  Object.freeze({ type: 'slider', key: 'sfx', label: 'SFX volume' }),
+  Object.freeze({ type: 'slider', key: 'music', label: 'Music volume' }),
+]);
+
 const DEFAULT_CONTROLS = [
   ['W A S D / Arrows', 'Move'],
-  ['Mouse', 'Aim'],
-  ['Left click / Space', 'Primary action'],
   ['Esc / P', 'Pause / resume'],
 ];
 
@@ -29,6 +41,7 @@ function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (k === 'class') n.className = v;
+    else if (k === 'role' || k.startsWith('aria-')) n.setAttribute(k, v);
     else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
     else n[k] = v;
   }
@@ -36,98 +49,118 @@ function el(tag, attrs = {}, ...kids) {
   return n;
 }
 
+/** Default scores provider: core/scores.js entries grouped by key (`levelId[:variant]`). */
+export function defaultScores(titles = {}) {
+  return {
+    load: () => Object.entries(loadScores()).filter(([, l]) => l?.length)
+      .map(([key, list]) => ({ title: titles[key.split(':')[0]] ?? key, entries: list })),
+    clear: () => clearScores(),
+  };
+}
+
 /**
- * opts: { title, tagline, levels: string[], titles: {id: label}, controls: [[keys, action]],
- *         currentId, getSettings, onSettings(settings), onPlay(levelId), onResume(), canResume() }
- * Score keys are `${levelId}:${difficulty}[:2x|3x]` (see src/core/scores.js).
+ * opts (all optional except where noted; see docs/MENU.md):
+ *   title, tagline, logo (img url), controls [[keys, action]],
+ *   levels [ids] + titles {id: label}, currentId, items [ids], options [descriptors],
+ *   getSettings(), onSettings(s), scores {load(), clear?()},
+ *   onPlay(levelId?), onResume(), canResume(), onQuit() (quit to title), onExit?() (real exit).
+ *   pauseButton (default true): on-screen pause button while in-game (menu.pauseButton, menu.refresh()).
+ * Returns { open(view), close(resumed), toggle(), handleKey(e), refresh(), pauseButton, isOpen }.
  */
-export function createStartMenu(opts) {
+export function createStartMenu(opts = {}) {
   const LEVELS = opts.levels ?? [];
-  const LEVEL_TITLES = opts.titles ?? {};
+  const TITLES = opts.titles ?? {};
   const CONTROLS = opts.controls ?? DEFAULT_CONTROLS;
   const TITLE = opts.title ?? 'GAME';
-  const root = el('div', { id: 'startmenu', hidden: true, role: 'dialog', 'aria-label': `${TITLE} menu` });
+  const L = { ...DEFAULT_LABELS, ...(opts.labels ?? {}) };
+  const ITEMS = opts.items ?? DEFAULT_ITEMS;
+  const OPTIONS = opts.options ?? DEFAULT_OPTIONS;
+  const SCORES = opts.scores ?? defaultScores(TITLES);
+  const canResume = () => !!opts.canResume?.();
+  const getSettings = () => opts.getSettings?.() ?? {};
+  const setSettings = (s) => opts.onSettings?.(s);
+  const onExit = () => opts.onExit ?? (typeof globalThis.__desktopExit === 'function' ? globalThis.__desktopExit : null);
+
+  const root = el('div', { id: 'startmenu', hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-label': `${TITLE} menu` });
   document.body.appendChild(root);
+  // On-screen pause button (touch devices have no Esc). Shown only in-game while the menu is closed. opts.pauseButton: false disables.
+  const pauseBtn = opts.pauseButton === false ? null : el('button', {
+    id: 'menu-pause', class: 'menu-pause', type: 'button', hidden: true, textContent: '\u23F8', 'aria-label': 'Pause',
+    onclick: () => openMenu('main'),
+  });
+  if (pauseBtn) document.body.appendChild(pauseBtn);
+  const syncPause = () => { if (pauseBtn) pauseBtn.hidden = menuState.open || !canResume(); };
   let view = 'main';
+  let returnFocus = null;
   const menuState = { open: false, closing: false };
 
   const btn = (label, fn, cls = '') => el('button', { class: 'mbtn ' + cls, type: 'button', textContent: label, onclick: fn });
   const back = () => btn('« Back', () => go('main'), 'sub');
 
-  function slider(label, key) {
-    const s = opts.getSettings();
-    const out = el('span', { class: 'val', textContent: Math.round(s[key] * 100) + '%' });
+  function slider(d) {
+    const v0 = Number(getSettings()[d.key]);
+    const pct = (v) => Math.round((Number.isFinite(v) ? v : 0) * 100);
+    const out = el('span', { class: 'val', textContent: pct(v0) + '%' });
     const inp = el('input', {
-      type: 'range', min: 0, max: 100, step: 5, value: Math.round(s[key] * 100),
+      type: 'range', min: 0, max: 100, step: 5, value: pct(v0), 'aria-label': d.label,
       oninput: (e) => {
         const v = Number(e.target.value) / 100;
-        out.textContent = Math.round(v * 100) + '%';
-        opts.onSettings({ ...opts.getSettings(), [key]: v });
+        out.textContent = pct(v) + '%';
+        setSettings({ ...getSettings(), [d.key]: v });
       },
     });
-    return el('label', { class: 'row' }, el('span', { textContent: label }), inp, out);
+    return el('label', { class: 'row' }, el('span', { textContent: d.label }), inp, out);
   }
-  function toggle(label, key, on, off) {
-    const b = el('button', { class: 'mbtn small', type: 'button' });
-    const paint = () => { b.textContent = opts.getSettings()[key] === on ? 'ON' : 'OFF'; };
+  function toggle(d) {
+    const b = el('button', { class: 'mbtn small', type: 'button', 'aria-label': d.label });
+    const paint = () => { b.textContent = getSettings()[d.key] ? 'ON' : 'OFF'; };
     paint();
-    b.onclick = () => {
-      const s = opts.getSettings();
-      opts.onSettings({ ...s, [key]: s[key] === on ? off : on });
-      paint();
-    };
-    return el('div', { class: 'row' }, el('span', { textContent: label }), b);
+    b.addEventListener('click', () => { setSettings({ ...getSettings(), [d.key]: !getSettings()[d.key] }); paint(); });
+    return el('div', { class: 'row' }, el('span', { textContent: d.label }), b);
   }
-  function gfxRow() {
-    const b = el('button', { class: 'mbtn small', type: 'button' });
-    const paint = () => { b.textContent = opts.getSettings().gfx === '32bit' ? '32-bit' : '16-bit'; };
+  function choice(d) {
+    const vals = d.values ?? [];
+    const b = el('button', { class: 'mbtn small', type: 'button', 'aria-label': d.label });
+    const idx = () => Math.max(0, vals.findIndex(([v]) => v === getSettings()[d.key]));
+    const paint = () => { b.textContent = vals[idx()]?.[1] ?? String(getSettings()[d.key] ?? ''); };
     paint();
-    b.onclick = () => {
-      const s = opts.getSettings();
-      opts.onSettings({ ...s, gfx: s.gfx === '16bit' ? '32bit' : '16bit' });
+    b.addEventListener('click', () => {
+      if (!vals.length) return;
+      setSettings({ ...getSettings(), [d.key]: vals[(idx() + 1) % vals.length][0] });
       paint();
-    };
-    return el('div', { class: 'row' }, el('span', { textContent: 'Graphics' }), b);
+    });
+    return el('div', { class: 'row' }, el('span', { textContent: d.label }), b);
+  }
+  const optionRow = (d) => (d.type === 'slider' ? slider(d) : d.type === 'choice' ? choice(d) : toggle(d));
+
+  function mainItems() {
+    const inGame = canResume();
+    const out = [];
+    for (const id of ITEMS) {
+      if (id === 'resume' && inGame) out.push(btn('Resume', () => close(true), 'primary'));
+      else if (id === 'play') {
+        out.push(btn(inGame ? 'Restart' : 'Play', () => opts.onPlay?.(opts.currentId ?? LEVELS[0]), inGame ? '' : 'primary'));
+      } else if (id === 'levels' && LEVELS.length) out.push(btn('Levels', () => go('levels')));
+      else if (id === 'controls') out.push(btn('Controls', () => go('controls')));
+      else if (id === 'options') out.push(btn('Options', () => go('options')));
+      else if (id === 'scores') out.push(btn('Top Scores', () => go('scores')));
+      else if (id === 'quit' && inGame) out.push(btn(L.quit, () => go('confirm-quit')));
+      else if ((id === 'quit' || id === 'exit') && !inGame && onExit()) out.push(btn(L.exit, () => onExit()()));
+      else if (id === 'exit' && inGame && onExit()) out.push(btn(L.exit, () => onExit()()));
+    }
+    return out;
   }
 
   function render() {
     const kids = [];
     if (view === 'main') {
-      kids.push(el('h1', { textContent: opts.canResume() ? 'PAUSED' : TITLE.toUpperCase() }), el('p', { class: 'tag', textContent: opts.tagline ?? '' }));
-      if (opts.canResume()) kids.push(btn('Resume', () => close(true), 'primary'));
-      kids.push(
-        btn(opts.canResume() ? 'Restart / Levels' : 'Play', () => go('levels'), opts.canResume() ? '' : 'primary'),
-        btn('Controls', () => go('controls')),
-        btn('Options', () => go('options')),
-        btn('Top Scores', () => go('scores')),
-      );
+      if (opts.logo && !canResume()) kids.push(el('img', { class: 'logo', src: opts.logo, alt: TITLE }));
+      kids.push(el('h1', { textContent: canResume() ? 'PAUSED' : TITLE.toUpperCase() }));
+      if (opts.tagline) kids.push(el('p', { class: 'tag', textContent: opts.tagline }));
+      kids.push(...mainItems());
     } else if (view === 'levels') {
       kids.push(el('h2', { textContent: 'Choose a level' }));
-      const cur = opts.getSettings().difficulty;
-      const dr = el('div', { class: 'diffrow' });
-      for (const d of DIFFICULTIES) {
-        dr.append(el('button', {
-          class: 'mbtn small' + (d === cur ? ' primary' : ''), type: 'button',
-          textContent: d.toUpperCase(), title: `Score x${SCORE_MULT[d]}`,
-          onclick: () => { opts.onSettings({ ...opts.getSettings(), difficulty: d }); render(); },
-        }));
-      }
-      const curSize = opts.getSettings().size;
-      const sr = el('div', { class: 'diffrow' });
-      for (const z of SIZES) {
-        sr.append(el('button', {
-          class: 'mbtn small' + (z === curSize ? ' primary' : ''), type: 'button',
-          textContent: `${z}x`, title: `${z}x the floor space, ${z}x the vermin`,
-          onclick: () => { opts.onSettings({ ...opts.getSettings(), size: z }); render(); },
-        }));
-      }
-      kids.push(dr, el('p', { class: 'tag', textContent: 'Difficulty' }), sr,
-        el('p', { class: 'tag', textContent: `Store size (more floor + vermin) · score x${(SCORE_MULT[cur] * SIZE_SCORE[curSize]).toFixed(2).replace(/\.?0+$/, '')}` }));
-      const best = loadScores();
-      for (const id of LEVELS) {
-        const top = best[`${id}:${cur}${curSize > 1 ? ':' + curSize + 'x' : ''}`]?.[0];
-        kids.push(btn(`${LEVEL_TITLES[id] ?? id}${top ? `  — best ${top.score}` : ''}`, () => opts.onPlay(id), id === opts.currentId ? 'primary' : ''));
-      }
+      for (const id of LEVELS) kids.push(btn(TITLES[id] ?? id, () => opts.onPlay?.(id), id === opts.currentId ? 'primary' : ''));
       kids.push(back());
     } else if (view === 'controls') {
       kids.push(el('h2', { textContent: 'Controls' }));
@@ -135,55 +168,98 @@ export function createStartMenu(opts) {
       for (const [k, v] of CONTROLS) t.append(el('tr', {}, el('th', { textContent: k }), el('td', { textContent: v })));
       kids.push(t, back());
     } else if (view === 'options') {
-      kids.push(
-        el('h2', { textContent: 'Options' }),
-        toggle('Mute all', 'mute', true, false),
-        slider('Master volume', 'master'),
-        slider('SFX volume', 'sfx'),
-        slider('Music volume', 'music'),
-        gfxRow(),
-        toggle('CRT filter', 'crt', true, false),
-        back(),
-      );
+      kids.push(el('h2', { textContent: 'Options' }), ...OPTIONS.map(optionRow), back());
     } else if (view === 'scores') {
       kids.push(el('h2', { textContent: 'Top Scores (this browser)' }));
-      const all = loadScores();
-      let any = false;
-      for (const key of LEVELS.flatMap((l) => DIFFICULTIES.flatMap((d) => SIZES.map((z) => `${l}:${d}${z > 1 ? ':' + z + 'x' : ''}`)))) {
-        const list = all[key];
-        if (!list?.length) continue;
-        const [id, dif, sz] = key.split(':');
-        any = true;
+      let groups = [];
+      try { groups = SCORES.load() ?? []; } catch { /* a broken provider must not break the menu */ }
+      groups = groups.filter((g) => g?.entries?.length);
+      for (const g of groups) {
         const ol = el('ol', { class: 'scores' });
-        for (const e of list.slice(0, 5)) {
-          ol.append(el('li', { textContent: `${String(e.score).padStart(6, ' ')}  ${e.win ? 'WIN ' : 'LOSS'}  ${e.date}` }));
+        for (const e of g.entries.slice(0, 5)) {
+          const parts = [String(e.score).padStart(6, ' ')];
+          if (e.win !== undefined) parts.push(e.win ? 'WIN ' : 'LOSS');
+          if (e.date) parts.push(e.date);
+          if (e.detail) parts.push(e.detail);
+          ol.append(el('li', { textContent: parts.join('  ') }));
         }
-        kids.push(el('h3', { textContent: `${LEVEL_TITLES[id] ?? id} — ${dif.toUpperCase()}${sz ? ' ' + sz : ''}` }), ol);
+        kids.push(el('h3', { textContent: g.title }), ol);
       }
-      if (!any) kids.push(el('p', { class: 'tag', textContent: 'No runs yet. Play a level to set a score.' }));
-      kids.push(btn('Clear scores', () => { clearScores(); render(); }, 'sub'), back());
+      if (!groups.length) kids.push(el('p', { class: 'tag', textContent: 'No runs yet. Play to set a score.' }));
+      if (SCORES.clear) kids.push(btn('Clear scores', () => { SCORES.clear(); render(); }, 'sub'));
+      kids.push(back());
+    } else if (view === 'confirm-quit') {
+      kids.push(
+        el('h2', { textContent: L.quitTitle }),
+        el('p', { class: 'tag', textContent: L.quitBody }),
+        btn(L.quitConfirm, doQuit, 'primary'),
+        btn(L.cancel, () => go('main')),
+      );
     }
     root.replaceChildren(el('div', { class: 'panel' }, ...kids));
-    root.querySelector('button')?.focus();
+    const first = root.querySelector('.primary') ?? root.querySelector('button');
+    first?.focus();
   }
 
+  function doQuit() {
+    safeClose(menuState, false);
+    try { opts.onQuit?.(); } finally { openMenu('main'); }
+  }
   function go(v) { view = v; render(); }
   function openMenu(v = 'main') {
+    if (!menuState.open) returnFocus = typeof document !== 'undefined' ? document.activeElement : null;
     menuState.open = true;
     menuState.closing = false;
     view = v;
     root.hidden = false;
+    syncPause();
     render();
   }
   function close(resumed) {
     safeClose(menuState, resumed, opts.onResume);
-    if (!menuState.open) root.hidden = true;
+    if (!menuState.open) {
+      root.hidden = true;
+      try { returnFocus?.focus?.(); } catch { /* ignore */ }
+      returnFocus = null;
+    }
+    syncPause();
+  }
+
+  /** Keyboard policy. Returns true when the key was consumed (caller should preventDefault). */
+  function handleKey(e) {
+    const k = e?.key;
+    if (k === 'Escape') {
+      if (!menuState.open) { if (canResume()) { openMenu('main'); return true; } return false; }
+      if (view !== 'main') { go('main'); return true; }
+      if (canResume()) { close(true); return true; }
+      return false; // title screen: Esc does nothing
+    }
+    if (menuState.open && (k === 'ArrowDown' || k === 'ArrowUp')) {
+      const items = [...root.querySelectorAll('button, input')];
+      if (!items.length) return false;
+      const i = items.indexOf(document.activeElement);
+      const step = k === 'ArrowDown' ? 1 : -1;
+      items[i < 0 ? (step > 0 ? 0 : items.length - 1) : (i + step + items.length) % items.length].focus();
+      return true;
+    }
+    return false; // Enter/Space activate the focused button natively
   }
 
   return {
     open: openMenu,
     close,
+    handleKey,
+    refresh: syncPause, // call after canResume() changes while the menu is closed (e.g. game started/ended)
+    pauseButton: pauseBtn,
     get isOpen() { return menuState.open; },
-    toggle() { menuState.open ? (opts.canResume() && close(true)) : openMenu('main'); },
+    get view() { return view; },
+    toggle() { menuState.open ? (canResume() && close(true)) : openMenu('main'); },
   };
+}
+
+/** Wire handleKey to a keydown target (default window): `attachMenuKeys(menu)`. Returns a detach function. */
+export function attachMenuKeys(menu, target = globalThis) {
+  const fn = (e) => { if (menu.handleKey(e)) e.preventDefault?.(); };
+  target.addEventListener('keydown', fn);
+  return () => target.removeEventListener('keydown', fn);
 }

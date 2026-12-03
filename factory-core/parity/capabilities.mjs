@@ -10,13 +10,14 @@ import { detectGodot } from '../godot/capabilities.mjs';
 import * as Combat from '../../templates/web-project/src/lib/combat3d.js';
 import * as Boss from '../../templates/web-project/src/lib/boss3d.js';
 import { COMBAT_CASES, BOSS_CASES } from './cases.mjs';
+import { scratchDir } from '../scratch.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const EXAMPLES = join(ROOT, 'spec', 'v4', 'examples');
 const TEMPLATE = join(ROOT, 'templates', 'godot-action3d');
 const out = { type: 'object', required: ['ok', 'data', 'error', 'next'], properties: { ok: { type: 'boolean' }, data: {}, error: { type: ['object', 'null'] }, next: { type: 'array', items: { type: 'string' } } } };
 const obj = (properties, required = []) => ({ type: 'object', additionalProperties: false, required, properties });
-const scratch = () => { const b = process.env.FACTORY_TEST_TMP || process.env.CLAUDE_CODE_TMPDIR || (existsSync('/datanapps') ? '/datanapps/claude-tmp' : tmpdir()); mkdirSync(b, { recursive: true }); return mkdtempSync(join(b, 'fparity-')); };
+const scratch = () => { const b = scratchDir({ create: true }); return mkdtempSync(join(b, 'fparity-')); };
 const run = (bin, args, timeout) => new Promise((res) => execFile(bin, args, { timeout, maxBuffer: 64 * 1024 * 1024 }, (err, stdout, stderr) => res({ code: err ? (typeof err.code === 'number' ? err.code : 1) : 0, timedOut: !!(err && err.killed), stdout: String(stdout), stderr: String(stderr) })));
 const strip = (s) => s.replace(/\x1b\[[0-9;]*m/g, '');
 const J = (o) => JSON.stringify(o);
@@ -75,7 +76,7 @@ export function registerParity(r) {
       const cases = i.cases?.length ? all.filter((c) => i.cases.includes(c.name)) : all;
       const unknown = (i.cases || []).filter((n) => !names.includes(n)); if (unknown.length) return fail('BAD_INPUT', `unknown case(s) ${unknown.join(', ')}`, { available: names });
       const g = await detectGodot(i.godot);
-      if (!g || g.major < 4) return fail('NOT_FOUND', 'Godot 4 not found (set GODOT_BIN, put godot on PATH, or install under /datanapps/tools/godot/<version>); parity needs it for the GDScript side', undefined, ['see docs/GODOT.md for the pinned install steps', 'JS reference alone: combat3d.simulate / boss3d.simulate']);
+      if (!g || g.major < 4) return fail('NOT_FOUND', 'Godot 4 not found (set GODOT_BIN, put godot on PATH, or set GODOT_TOOLS to a dir of <version>/ folders); parity needs it for the GDScript side', undefined, ['see docs/GODOT.md for the pinned install steps', 'JS reference alone: combat3d.simulate / boss3d.simulate']);
       const dir = scratch();
       try {
         const proj = join(dir, 'project'); mkdirSync(join(proj, 'scripts'), { recursive: true });

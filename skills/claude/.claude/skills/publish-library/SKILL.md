@@ -12,6 +12,8 @@ description: Create, validate, index and publish an asset library repo from a ga
 4. Plan the push: `library.publish {library, repo, visibility: "private"}` returns a CONFIRM_REQUIRED plan; run again with `yes: true` only after the user agrees.
 5. Register it: `registry.add {source: "owner/repo"}`.
 
+Before publishing: `library.license-set` records the licence, `library.license-audit` and `library.ip-review` check it, `library.attribution` writes the credits.
+
 ## Gotchas
 - Never publish without confirmation; default visibility is private.
 - Publish refuses when it finds secrets (.env, keys, tokens).
@@ -21,4 +23,4 @@ description: Create, validate, index and publish an asset library repo from a ga
 ## Verification
 `library.validate` ok, `library.index {check: true}` ok, fresh `registry.refresh` finds the assets.
 
-Suggested model: sonnet (cost low). Factory capabilities: library.new, library.add, library.validate, library.index, library.publish, registry.add.
+Suggested model: sonnet (cost low). Factory capabilities: library.new, library.add, library.validate, library.index, library.publish, registry.add, library.attribution, library.ip-review, library.license-audit, library.license-set.

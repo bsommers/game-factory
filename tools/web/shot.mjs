@@ -2,7 +2,7 @@
 // Headless Chrome screenshot/driver (zero deps): CDP over Node's built-in WebSocket.
 // node tools/shot.mjs --url "/index.html?autostart=1" --out out/shots/x.png [--size 1280x720] [--wait-for "<js>"] [--wait ms]
 //   [--eval "<js>"] [--keys "w:800,ArrowLeft:300"] [--click x,y] [--frames N --interval ms] [--timeout ms] [--strict]
-//   [--gpu vulkan|gl|swiftshader|none] [--chrome path]
+//   [--touch] [--gpu vulkan|gl|swiftshader|none] [--chrome path]
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -14,7 +14,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function parseArgs(argv) {
   const o = { size: '1280x720', wait: 0, timeout: 30000, frames: 1, interval: 500, gpu: 'vulkan', strict: false, keys: '' };
-  const flags = new Set(['strict', 'help']);
+  const flags = new Set(['strict', 'help', 'touch']);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (!a.startsWith('--')) { (o._ ??= []).push(a); continue; }
@@ -161,7 +161,11 @@ async function main() {
       }
     });
     await Promise.all(['Runtime', 'Page', 'Log', 'Network'].map(d => cdp.send(d + '.enable')));
-    await cdp.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: o.touch ? 2 : 1, mobile: !!o.touch });
+    if (o.touch) { // --touch: phone emulation so `'ontouchstart' in window` is true before the page's scripts run
+      await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+      await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: "if (!('ontouchstart' in window)) window.ontouchstart = null;" });
+    }
     await cdp.send('Page.navigate', { url });
     // wait for load
     await new Promise(res => { cdp.on(m => { if (m === 'Page.loadEventFired') res(); }); setTimeout(res, Math.min(o.timeout / 2, 15000)); });

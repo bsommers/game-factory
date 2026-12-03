@@ -3,7 +3,7 @@
 //   node scripts/fill-placeholders.mjs --name TITLE [--slug SLUG] [--factory PATH] --write file...
 //   node scripts/fill-placeholders.mjs --name TITLE --slug SLUG --factory PATH --agents [--solo] --out AGENTS.md template.md
 import { readFileSync, writeFileSync } from 'node:fs';
-import { slugify } from '../factory-core/languages/scaffold.mjs';
+import { fillText, slugify } from '../factory-core/languages/scaffold.mjs';
 
 const args = { write: false, solo: false, agents: false, files: [] };
 for (let i = 2; i < process.argv.length; i++) {
@@ -24,21 +24,10 @@ if (args.name == null || !args.files.length) {
 }
 const slug = args.slug ?? slugify(args.name);
 const factory = args.factory ?? '';
-
-function fill(text) {
-  let out = text.split('__NAME__').join(args.name).split('__SLUG__').join(slug).split('__FACTORY__').join(factory);
-  if (args.agents) {
-    const lines = out.split('\n');
-    out = (args.solo
-      ? lines.filter((l) => !l.includes('<!-- swarm -->'))
-      : lines.map((l) => l.replace(/ *<!-- swarm -->/g, ''))
-    ).join('\n');
-  }
-  return out;
-}
+const opts = { name: args.name, slug, factory, agents: args.agents, solo: args.solo };
 
 for (const f of args.files) {
-  const out = fill(readFileSync(f, 'utf8'));
+  const out = fillText(readFileSync(f, 'utf8'), opts);
   if (args.out) writeFileSync(args.out, out);
   else if (args.write) writeFileSync(f, out);
   else process.stdout.write(out);

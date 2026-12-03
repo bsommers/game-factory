@@ -4,8 +4,8 @@
 
 | id | kind | toolchain probe | template | packagers | status | scaffolded by |
 |---|---|---|---|---|---|---|
-| gdscript | game | `godot --version` | `templates/godot-project/` | godot-export | stable | `bin/factory-scaffold.sh` |
-| js | game | `node --version` | `templates/web-project/` | neutralino, single-file-html | stable | `bin/factory-scaffold.sh --web` |
+| gdscript | game | `godot --version` | `templates/godot-project/` | godot-export | stable | `factory-core/languages/scaffold.mjs` (`scaffoldGodot`) |
+| js | game | `node --version` | `templates/web-project/` | neutralino, single-file-html | stable | `factory-core/languages/scaffold.mjs` (`scaffoldWeb`) |
 | go | game + client | `go version` | `templates/go-project/` | native-binary, wasm | preview | `factory-core/languages/scaffold.mjs` |
 | rust | game + client | `rustc --version`, `cargo --version` | `templates/rust-project/` | native-binary, wasm | preview | `factory-core/languages/scaffold.mjs` |
 | python | game + client | `python3 --version` | `templates/python-project/` | pyinstaller, nuitka | preview | `factory-core/languages/scaffold.mjs` |

@@ -83,7 +83,7 @@ class Capabilities:
         return self.call("docs.learnings", {"game": game})
 
     def godot_detect(self, *, godot: str | None = None):
-        """godot.detect: Find a Godot 4 binary (GODOT_BIN, PATH, /datanapps/tools/godot/*, ~/.local/share/godot) and report version, path, and whether xvfb-run / a display exist for screenshots."""
+        """godot.detect: Find a Godot 4 binary (GODOT_BIN, PATH, $GODOT_TOOLS/*, ~/.local/share/godot) and report version, path, and whether xvfb-run / a display exist for screenshots."""
         return self.call("godot.detect", {"godot": godot})
 
     def godot_export(self, *, debug: bool | None = None, godot: str | None = None, out: str | None = None, preset: str | None = None, project: str | None = None, timeoutMs: int | None = None):
@@ -149,6 +149,10 @@ class Capabilities:
     def img2model_verify(self, *, glb: str, blender: str | None = None, maxTriangles: int | None = None, minJoints: int | None = None, project: str | None = None, timeoutMs: int | None = None):
         """img2model.verify: Re-import a rigged GLB in Blender and check triangle count, bounds, joints, that every vertex is weighted with weights summing to 1 (max 4 influences), texture/UV presence, and a pose test (rotating arm/leg/tail/head bones moves vertices). Fails with TASK_FAILED listing failed checks."""
         return self.call("img2model.verify", {"glb": glb, "blender": blender, "maxTriangles": maxTriangles, "minJoints": minJoints, "project": project, "timeoutMs": timeoutMs})
+
+    def kits_add(self, *, project: str, kits: list[str] | None = None, libs: list[str] | None = None):
+        """kits.add: Add kits and/or engine libs to an existing web game: copies the module, its tests and examples, resolves dependencies (character/fx need art; bvh needs collision3d) and regenerates the barrels. Additive only."""
+        return self.call("kits.add", {"project": project, "kits": kits, "libs": libs})
 
     def kits_list(self):
         """kits.list: List the content kits and gameplay engines that `factory new --web` copies into a project."""
@@ -318,9 +322,9 @@ class Capabilities:
         """parity.run: Cross-runtime parity: run the JS reference (combat3d / boss3d) and the GDScript mirror in Godot headless on the same example JSON, diff event-log hashes (pinned duel hash 6fedb1fe, boss simulate hash) and key numbers, and return per-case pass/fail. NOT_FOUND when Godot is absent."""
         return self.call("parity.run", {"module": module, "cases": cases, "godot": godot, "keep": keep, "timeoutMs": timeoutMs})
 
-    def project_new(self, *, dir: str, kits: list[str] | None = None, lang: str | None = None, solo: bool | None = None, title: str | None = None, web: bool | None = None, with_: str | None = None):
+    def project_new(self, *, dir: str, kits: list[str] | None = None, lang: str | None = None, libs: list[str] | None = None, menu: str | None = None, solo: bool | None = None, title: str | None = None, web: bool | None = None, with_: str | None = None):
         """project.new: Scaffold a new game repo (web = zero-dep browser game with kits and tracker; otherwise a Godot project). Same as `factory new`."""
-        return self.call("project.new", {"dir": dir, "kits": kits, "lang": lang, "solo": solo, "title": title, "web": web, "with": with_})
+        return self.call("project.new", {"dir": dir, "kits": kits, "lang": lang, "libs": libs, "menu": menu, "solo": solo, "title": title, "web": web, "with": with_})
 
     def project_run(self, *, task: str, args: list[str] | None = None, project: str | None = None):
         """project.run: Run a project task without a shell: test (npm test or tools/run_tests.sh), plan (swarm-plan), check-imports, shot (tools/shot.mjs|.sh, extra args), build (tools/build.sh, extra args)."""
@@ -423,5 +427,5 @@ class Capabilities:
         return self.call("web.validate-level", {"file": file, "project": project})
 
     def web_verify(self, *, project: str | None = None, timeoutSec: int | None = None):
-        """web.verify: Run the project's post-build gate: scripts/verify.sh when present, else lint:imports + npm test. Returns the tail of the output; ok only on exit 0."""
+        """web.verify: Run the project's post-build gate: scripts/verify.mjs (or verify.sh), else lint:imports + npm test. Returns the tail of the output; ok only on exit 0."""
         return self.call("web.verify", {"project": project, "timeoutSec": timeoutSec})

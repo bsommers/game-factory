@@ -6,7 +6,7 @@ needs: [gh CLI, passing tests, docs/index.html]
 outputs: [dist/, docs/play/, Pages URL]
 model: sonnet
 cost: low
-capabilities: [guide.check]
+capabilities: [guide.check, package.shells, package.standalone]
 ---
 # Ship to GitHub Pages
 
@@ -16,6 +16,8 @@ capabilities: [guide.check]
 3. Generate docs (`write-docs-site`), commit, push.
 4. Settings, Pages, branch main, folder /docs (or deploy `docs/site`). Add a build step; nothing builds it automatically.
 5. Open the URL and play one level.
+
+Desktop and standalone builds: `package.shells` lists the packagers, `package.standalone` builds a self-contained archive.
 
 ## Gotchas
 - Pages serves only the configured folder; copy build output into it.

@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildRegistry } from '../factory-core/index.mjs';
 import { build } from '../spec/v4/parity/gen.mjs';
+import { godotSkip } from './helpers/godot-gate.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PARITY = join(ROOT, 'spec/v4/parity');
@@ -15,7 +16,7 @@ const SCRATCH = process.env.FACTORY_TEST_TMP || (existsSync('/datanapps/claude-t
 const tmp = () => mkdtempSync(join(existsSync(SCRATCH) ? SCRATCH : tmpdir(), 'floco-t-'));
 const reg = buildRegistry(), call = (n, i) => reg.call(n, i);
 const det = await call('godot.detect', {});
-const have = det.data.installed, skip = have ? false : 'Godot not installed (see docs/GODOT.md)';
+const have = det.data.installed, skip = godotSkip(have, 'godot-locomotion.test.mjs');
 const project = () => { const d = tmp(); cpSync(join(ROOT, 'templates/godot-action3d'), d, { recursive: true }); writeFileSync(join(d, 'project.godot'), readFileSync(join(d, 'project.godot'), 'utf8').replace('__NAME__', 'T')); return d; };
 
 test('parity scenario files are fresh against the JS reference (node spec/v4/parity/gen.mjs)', () => {
