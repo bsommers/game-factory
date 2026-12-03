@@ -21,7 +21,7 @@ const USAGE = `factory <command> [args] [--json] [--yes]
   styles list|show|recommend|apply|validate                      guide <sub>  (route, plan, check, ...)
   library <sub> | registry <sub>  asset libraries and registries docs learnings
   capabilities [--json]           machine-readable catalogue     help <cmd>   details for a command
-  call <capability> ['{"json"}']  call any capability with JSON  serve [--port 4790]   HTTP API + SSE (127.0.0.1)
+  call <capability> ['{"json"}']  call any capability with JSON  serve [--port 4790] [--root <dir>]... [--allow-risk read,write]   HTTP API + SSE (127.0.0.1); --root jails path inputs; FACTORY_TOKEN requires a bearer token
   mcp                             stdio MCP server
 Every command accepts --json (full {ok,data,error,next} envelope). Exit codes: 0 ok, 1 failed, 2 bad usage/input, 3 not found, 4 exists/conflict.
 Non-interactive by default; --yes confirms overwrites. On a terminal you are asked instead.`;
@@ -64,7 +64,7 @@ async function main() {
   if (cmd === 'guide') delegate('factory-core/guide/cli.mjs', rest);
   if (cmd === 'library' || cmd === 'registry') delegate('factory-core/library/cli.mjs', [cmd, ...rest]);
   if (cmd === 'mcp') { (await import('../mcp/server.mjs')).runStdio(); return null; }
-  if (cmd === 'serve') { const { serve } = await import('../api/server.mjs'); const o = {}; for (let k = 0; k < rest.length; k++) { if (rest[k] === '--port') o.port = Number(rest[++k]); else if (rest[k] === '--root') o.root = rest[++k]; } await serve(o); return null; }
+  if (cmd === 'serve') { const { serve } = await import('../api/server.mjs'); const o = {}; for (let k = 0; k < rest.length; k++) { if (rest[k] === '--port') o.port = Number(rest[++k]); else if (rest[k] === '--root') { const v = rest[++k]; o.root ??= v; (o.roots ??= []).push(v); } else if (rest[k] === '--allow-risk') o.allowRisks = rest[++k]; } await serve(o); return null; }
   const json = rest.includes('--json'), yes = rest.includes('--yes') || rest.includes('-y');
   const reg = buildRegistry();
   if (cmd === 'capabilities') { const d = reg.describe(); if (json) console.log(JSON.stringify({ ok: true, data: { capabilities: d }, error: null, next: [] }, null, 2)); else for (const x of d) console.log(`${c(1, x.name.padEnd(20))} ${x.summary.slice(0, 100)}`); return 0; }
