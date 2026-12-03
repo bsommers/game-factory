@@ -196,10 +196,10 @@ test('check: healthy project has no errors or warnings', () => {
   assert.deepEqual(r.data.findings.filter((f) => f.severity !== 'info'), []);
   assert.equal(r.data.score, 100);
 });
-test('check: solo projects get swarm gaps as info, not warnings', () => {
+test('check: solo projects get no swarm advice at all', () => {
   for (const files of [{ 'package.json': '{"game":{"solo":true},"scripts":{"test":"x"}}' }, { 'docs/SOLO.md': '#' }]) {
     const r = check({ project: fx(files) });
-    for (const id of ['no-tracker', 'no-contract']) assert.equal(r.data.findings.find((f) => f.id === id).severity, 'info', id);
+    for (const id of ['no-tracker', 'no-contract', 'no-manifest']) assert.equal(r.data.findings.find((f) => f.id === id), undefined, id);
   }
   const plain = check({ project: fx({ 'package.json': '{"scripts":{"test":"x"}}' }) });
   assert.equal(plain.data.findings.find((f) => f.id === 'no-tracker').severity, 'warn');

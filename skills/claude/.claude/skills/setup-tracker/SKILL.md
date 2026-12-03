@@ -11,6 +11,8 @@ description: Set up the swarm tracker (plan.json, live dashboard on port 4782, t
 3. Agents report with `node tools/swarm-tracker/bin/track.mjs <id> start|progress|done`.
 4. Add `.tracker/` and `docs/swarm/prompts/` to `.gitignore`.
 
+Switching an existing web game: `project.swarmify {project}` adds the tracker, scripts, SWARM.md and PLAYBOOK (never overwrites); `project.solo {project}` removes only the generated tracker copy and scripts and keeps your manifest and contract. `--solo` at scaffold time is web-only.
+
 ## Gotchas
 - Set `TRACKER_ROOT` when running from another directory.
 - Never kill a dashboard process you did not start.
@@ -19,4 +21,4 @@ description: Set up the swarm tracker (plan.json, live dashboard on port 4782, t
 ## Verification
 `curl -s localhost:4782/` answers; every agent appears in the plan.
 
-Suggested model: haiku (cost low). Factory capabilities: guide.check.
+Suggested model: haiku (cost low). Factory capabilities: guide.check, project.swarmify, project.solo.
