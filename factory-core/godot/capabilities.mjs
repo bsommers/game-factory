@@ -5,12 +5,13 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'nod
 import { homedir, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { ok, fail } from '../registry.mjs';
+import { scratchDir } from '../scratch.mjs';
 
 const SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), 'scripts');
 const out = { type: 'object', required: ['ok', 'data', 'error', 'next'], properties: { ok: { type: 'boolean' }, data: {}, error: { type: ['object', 'null'] }, next: { type: 'array', items: { type: 'string' } } } };
 const obj = (properties, required = []) => ({ type: 'object', additionalProperties: false, required, properties });
 const inside = (root, p) => { const r = relative(root, p); return r === '' || (!r.startsWith('..') && !isAbsolute(r)); };
-const scratch = () => { const b = process.env.FACTORY_TEST_TMP || process.env.CLAUDE_CODE_TMPDIR || (existsSync('/datanapps') ? '/datanapps/claude-tmp' : tmpdir()); mkdirSync(b, { recursive: true }); return mkdtempSync(join(b, 'fgodot-')); };
+const scratch = () => { const b = scratchDir({ create: true }); return mkdtempSync(join(b, 'fgodot-')); };
 
 function run(bin, args, { timeout = 120000, cwd, env } = {}) {
   return new Promise((res) => execFile(bin, args, { timeout, cwd, env: { ...process.env, ...env }, maxBuffer: 32 * 1024 * 1024 }, (err, stdout, stderr) =>
@@ -19,12 +20,12 @@ function run(bin, args, { timeout = 120000, cwd, env } = {}) {
 const tail = (s, n = 4000) => (s.length > n ? '...' + s.slice(-n) : s);
 const strip = (s) => s.replace(/\x1b\[[0-9;]*m/g, '');
 
-// Candidate binaries, best first: GODOT_BIN, PATH, /datanapps/tools/godot/<ver>, ~/.local, ~/godot.
+// Candidate binaries, best first: GODOT_BIN, PATH, $GODOT_TOOLS/<ver>, ~/.local, ~/godot.
 function candidates() {
   const c = [];
   if (process.env.GODOT_BIN) c.push(process.env.GODOT_BIN);
   for (const d of (process.env.PATH || '').split(process.platform === 'win32' ? ';' : ':')) for (const n of ['godot', 'godot4', 'Godot']) c.push(join(d, n));
-  for (const root of [process.env.GODOT_TOOLS, '/datanapps/tools/godot', join(homedir(), '.local/share/godot'), join(homedir(), 'godot')].filter(Boolean)) {
+  for (const root of [process.env.GODOT_TOOLS, join(homedir(), '.local/share/godot'), join(homedir(), 'godot')].filter(Boolean)) {
     if (!existsSync(root)) continue;
     for (const v of readdirSync(root).sort().reverse()) { const dir = join(root, v); try { for (const f of readdirSync(dir)) if (/^Godot.*(x86_64|arm64|\.exe)$/i.test(f) && !f.includes('console')) c.push(join(dir, f)); } catch { /* not a dir */ } }
   }
@@ -38,7 +39,7 @@ export async function detectGodot(bin) {
   }
   return null;
 }
-const MISSING = (next) => fail('NOT_FOUND', 'Godot 4 not found (set GODOT_BIN, put godot on PATH, or install under /datanapps/tools/godot/<version>)', undefined, next || ['see docs/GODOT.md for the pinned install steps (download + sha512 verify)']);
+const MISSING = (next) => fail('NOT_FOUND', 'Godot 4 not found (set GODOT_BIN, put godot on PATH, or set GODOT_TOOLS to a dir of <version>/ folders)', undefined, next || ['see docs/GODOT.md for the pinned install steps (download + sha512 verify)']);
 const needGodot = async (i) => { const g = await detectGodot(i.godot); return g && g.major >= 4 ? g : null; };
 
 const xvfbPath = async () => { const r = await run(process.platform === 'win32' ? 'where' : 'which', ['xvfb-run'], { timeout: 5000 }); return r.code === 0 ? r.stdout.split(/\r?\n/)[0].trim() : null; };
@@ -57,7 +58,7 @@ const wrap = (fn) => async (i) => { try { return await fn(i); } catch (e) { retu
 const resPath = (project, p) => { if (p.startsWith('res://')) return p; const abs = resolve(project, p); if (!inside(project, abs)) throw Object.assign(new Error(`${p} is outside the project`), { code: 'BAD_INPUT' }); return 'res://' + relative(project, abs).split(sep).join('/'); };
 
 export function registerGodot(r) {
-  r.register({ name: 'godot.detect', summary: 'Find a Godot 4 binary (GODOT_BIN, PATH, /datanapps/tools/godot/*, ~/.local/share/godot) and report version, path, and whether xvfb-run / a display exist for screenshots.',
+  r.register({ name: 'godot.detect', summary: 'Find a Godot 4 binary (GODOT_BIN, PATH, $GODOT_TOOLS/*, ~/.local/share/godot) and report version, path, and whether xvfb-run / a display exist for screenshots.',
     inputSchema: obj({ godot: { type: 'string', description: 'explicit binary path to probe' } }), outputSchema: out,
     handler: wrap(async (i) => {
       const g = await detectGodot(i.godot), xv = await xvfbPath();

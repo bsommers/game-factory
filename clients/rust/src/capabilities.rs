@@ -604,7 +604,7 @@ impl GodotDetectInput {
 }
 
 impl Client {
-    /// godot.detect: Find a Godot 4 binary (GODOT_BIN, PATH, /datanapps/tools/godot/*, ~/.local/share/godot) and report version, path, and whether xvfb-run / a display exist for screenshots.
+    /// godot.detect: Find a Godot 4 binary (GODOT_BIN, PATH, $GODOT_TOOLS/*, ~/.local/share/godot) and report version, path, and whether xvfb-run / a display exist for screenshots.
     pub fn godot_detect(&self, input: &GodotDetectInput) -> Result<Envelope, Error> {
         self.call("godot.detect", &input.to_json())
     }

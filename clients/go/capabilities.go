@@ -264,7 +264,7 @@ type GodotDetectInput struct {
 	Godot *string `json:"godot,omitempty"` // explicit binary path to probe
 }
 
-// GodotDetect calls godot.detect: Find a Godot 4 binary (GODOT_BIN, PATH, /datanapps/tools/godot/*, ~/.local/share/godot) and report version, path, and whether xvfb-run / a display exist for screenshots.
+// GodotDetect calls godot.detect: Find a Godot 4 binary (GODOT_BIN, PATH, $GODOT_TOOLS/*, ~/.local/share/godot) and report version, path, and whether xvfb-run / a display exist for screenshots.
 func (c *Client) GodotDetect(ctx context.Context, in GodotDetectInput) (*Envelope, error) {
 	return c.Call(ctx, "godot.detect", in)
 }
