@@ -26,8 +26,8 @@ Replace `sim/game.js`, `sim/autopilot.js` and the level data with the real game;
 `seed=N win=bool reason=R score=S t=T` line per seed and exits:
 
 - `0`: at least 80% of seeds cleared (with 3 or fewer seeds, any win);
-- `1`: below the bar. `scripts/verify.sh` fails on this (it no longer says `|| true`);
-- `2`: the sim contract is missing or broken, or the level is unknown. `verify.sh` fails on this too once `src/sim/game.js` exists.
+- `1`: below the bar. `scripts/verify.mjs` fails on this (it no longer says `|| true`);
+- `2`: the sim contract is missing or broken, or the level is unknown. `verify.mjs` fails on this too once `src/sim/game.js` exists.
 
 `web.botplay` (registry) runs the same tool. Never weaken the bar to get green: fix the level or the bot.
 
