@@ -5,12 +5,13 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { buildRegistry } from '../factory-core/index.mjs';
 import { buildRigGLB } from './helpers/anim-glb.mjs';
+import { godotSkip } from './helpers/godot-gate.mjs';
 
 const SCRATCH = process.env.FACTORY_TEST_TMP || (existsSync('/datanapps/claude-tmp') ? '/datanapps/claude-tmp' : tmpdir());
 const tmp = () => mkdtempSync(join(existsSync(SCRATCH) ? SCRATCH : tmpdir(), 'fgodot-t-'));
 const reg = buildRegistry(), call = (n, i) => reg.call(n, i);
 const det = await call('godot.detect', {});
-const have = det.data.installed, skip = have ? false : 'Godot not installed (see docs/GODOT.md)';
+const have = det.data.installed, skip = godotSkip(have, 'godot.test.mjs');
 
 test('godot.detect returns the standard envelope', () => {
   assert.equal(det.ok, true); assert.equal(typeof det.data.installed, 'boolean'); assert.ok(Array.isArray(det.next));

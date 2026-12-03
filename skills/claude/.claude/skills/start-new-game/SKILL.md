@@ -19,6 +19,8 @@ You have a game idea and no repo yet, or an empty repo that should get the facto
 - `bin/factory new ~/src/fun/mygame "My Game" --web`
 - `factory guide check ~/src/fun/mygame` shows what is still missing.
 
+`kits.add {project, kits, libs}` adds a kit or engine lib to an existing web game later; `project.new --with libs=3d` starts with the 3D engines.
+
 ## Gotchas
 - Never put build output in /tmp; use `out/` or /datanapps.
 - Do not edit the kit copies in the game expecting changes to flow back to the factory.
@@ -27,4 +29,4 @@ You have a game idea and no repo yet, or an empty repo that should get the facto
 ## Verification
 `npm test` is green, `npm start` shows the template page, `guide.check` reports no errors.
 
-Suggested model: haiku (cost low). Factory capabilities: styles.recommend, styles.apply, styles.show.
+Suggested model: haiku (cost low). Factory capabilities: styles.recommend, styles.apply, styles.show, project.new, project.sync, kits.list, kits.show, kits.add, languages.list, languages.show, guide.route, guide.skills, guide.show, guide.install, docs.learnings.

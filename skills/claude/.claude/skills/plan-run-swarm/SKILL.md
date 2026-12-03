@@ -20,6 +20,8 @@ Work splits into 4+ modules that can be built in parallel against a fixed contra
 - `npm run plan`, `npm run tracker` (dashboard on :4782)
 - `node tools/swarm-tracker/bin/track.mjs <id> start|progress|done|blocked|failed "<msg>"`
 
+Registry equivalents: `swarm.plan` writes prompts and `.tracker/plan.json`, `swarm.next` says what to launch under the caps, `swarm.status` shows progress, `swarm.track {agent, state}` records start/progress/done/failed.
+
 ## Gotchas
 - Do not resume a big transcript with SendMessage; start a fresh agent from the checkpoint.
 - Concurrency does not create budget; total tokens do.
@@ -29,4 +31,4 @@ Work splits into 4+ modules that can be built in parallel against a fixed contra
 ## Verification
 `.tracker/plan.json` lists every agent, no two `owns:` overlap, each prompt file exists.
 
-Suggested model: sonnet (cost medium). Factory capabilities: guide.plan, guide.check.
+Suggested model: sonnet (cost medium). Factory capabilities: guide.plan, guide.check, swarm.plan, swarm.next, swarm.status, swarm.track.

@@ -6,13 +6,14 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { buildRegistry } from '../factory-core/index.mjs';
 import { runScenario, approxEqual } from './helpers/animgraph-parity.mjs';
+import { godotSkip } from './helpers/godot-gate.mjs';
 
 // GDScript animgraph core/adapter (templates/godot-action3d/scripts/animgraph) vs the JS reference. Godot-dependent tests skip when Godot is absent.
 // UPDATE_PARITY=1 regenerates spec/v4/parity/animgraph/*.json `expected` from the JS reference.
 const SCRATCH = process.env.FACTORY_TEST_TMP || (existsSync('/datanapps/claude-tmp') ? '/datanapps/claude-tmp' : tmpdir());
 const tmp = () => mkdtempSync(join(existsSync(SCRATCH) ? SCRATCH : tmpdir(), 'fagd-'));
 const reg = buildRegistry(), call = (n, i) => reg.call(n, i);
-const det = await call('godot.detect', {}), skip = det.data.installed ? false : 'Godot not installed (see docs/GODOT.md)';
+const det = await call('godot.detect', {}), skip = godotSkip(det.data.installed, 'godot-animgraph.test.mjs');
 const PARITY = fileURLToPath(new URL('../spec/v4/parity/', import.meta.url)), TEMPLATE = fileURLToPath(new URL('../templates/godot-action3d/', import.meta.url));
 const PETE = '/home/bill/src/fun/colbdysseus/assets/meshy/Meshy_AI_Parkway_Pete_Remeshed_20261121_animated_blender_rigify_basic_human_All_animation.glb';
 const files = readdirSync(join(PARITY, 'animgraph')).filter((f) => f.endsWith('.json')).sort();
