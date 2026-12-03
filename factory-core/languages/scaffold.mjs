@@ -7,6 +7,7 @@ import {
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { syncModules, CORE_LIBS } from '../webtools/modules.mjs';
 
 const FACT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 export const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'game';
@@ -209,7 +210,7 @@ export function stripMenu(text) {
   return out.join('\n');
 }
 
-export function scaffoldWeb({ dir, title, kits = [], solo = false, menu = 'default', fact = FACT }) {
+export function scaffoldWeb({ dir, title, kits = [], libs = CORE_LIBS, solo = false, menu = 'default', fact = FACT }) {
   if (!['default', 'none'].includes(menu)) throw Object.assign(new Error(`unknown menu "${menu}"; valid: default, none`), { code: 'BAD_INPUT' });
   const tpl = join(fact, 'templates/web-project');
   const fill = { name: title, slug: slugify(title), factory: fact };
@@ -242,9 +243,9 @@ export function scaffoldWeb({ dir, title, kits = [], solo = false, menu = 'defau
   cpSync(join(tpl, 'package.json'), join(dir, 'package.json'));
   cpSync(join(tpl, 'test'), join(dir, 'test'), { recursive: true });
   pruneFactoryOnlyTests(join(dir, 'test'));
-  pruneKitTests(dir, kits);
-  copyKits(dir, kits, { fact });
-  cpSync(join(tpl, 'src/lib'), join(dir, 'src/lib'), { recursive: true });
+  // Opt-in kits + 2D lib core (extra libs via --with libs=); prune unused kit/lib tests (RN-08).
+  // Callers (project.new) should pass already-resolved kits/libs from resolveSelection.
+  syncModules(dir, { kits, libs }, { prune: true, template: tpl });
   finishPkg(dir, { title, solo });
 
   for (const sub of ['core', 'levels', 'ui', 'sim', 'lore']) {

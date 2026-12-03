@@ -501,6 +501,18 @@ func (c *Client) Img2modelVerify(ctx context.Context, in Img2modelVerifyInput) (
 	return c.Call(ctx, "img2model.verify", in)
 }
 
+// KitsAddInput is the input of kits.add.
+type KitsAddInput struct {
+	Project string   `json:"project"`        // web game directory
+	Kits    []string `json:"kits,omitempty"` // kit names, e.g. ["audio","fx"] or "all"
+	Libs    []string `json:"libs,omitempty"` // lib names, e.g. ["collision3d","bvh"], "3d" or "all"
+}
+
+// KitsAdd calls kits.add: Add kits and/or engine libs to an existing web game: copies the module, its tests and examples, resolves dependencies (character/fx need art; bvh needs collision3d) and regenerates the barrels. Additive only.
+func (c *Client) KitsAdd(ctx context.Context, in KitsAddInput) (*Envelope, error) {
+	return c.Call(ctx, "kits.add", in)
+}
+
 // KitsListInput is the input of kits.list.
 type KitsListInput struct {
 }
@@ -1135,11 +1147,12 @@ type ProjectNewInput struct {
 	Dir   string   `json:"dir"`             // target directory (must not exist)
 	Kits  []string `json:"kits,omitempty"`  // web only: kit names to copy (same as with "kits=a,b")
 	Lang  *string  `json:"lang,omitempty"`  // language: gdscript|js|go|rust|python (default gdscript)
+	Libs  []string `json:"libs,omitempty"`  // web only: extra engine libs beyond the 2D core, e.g. ["collision3d","bvh"], "3d" or "all" (same as with "libs=a,b")
 	Menu  *string  `json:"menu,omitempty"`  // web only: start/pause menu (src/ui/startmenu.js, docs/MENU.md). "default" (on) or "none" (main.js starts the game directly; no menu files or tests)
 	Solo  *bool    `json:"solo,omitempty"`  // web only: single-author game, no swarm tracker/SWARM.md/PLAYBOOK (guide.check treats swarm gaps as info)
 	Title *string  `json:"title,omitempty"` // game title
 	Web   *bool    `json:"web,omitempty"`   // browser (Canvas/ES-module) game instead of Godot (alias for lang js)
-	With  *string  `json:"with,omitempty"`  // web only: opt-in extras, e.g. "kits=art,audio" (kits: art,character,audio,fx,docs,raytrace,all; default none)
+	With  *string  `json:"with,omitempty"`  // web only: opt-in extras, e.g. "kits=art,audio" or "libs=collision3d,bvh" (kits: art,character,audio,fx,docs,raytrace,all; libs: any src/lib module, 3d, all; default: no kits and the 2D lib core only)
 }
 
 // ProjectNew calls project.new: Scaffold a new game repo (web = zero-dep browser game with kits and tracker; otherwise a Godot project). Same as `factory new`.

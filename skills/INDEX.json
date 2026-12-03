@@ -1715,6 +1715,7 @@
         "project.sync",
         "kits.list",
         "kits.show",
+        "kits.add",
         "languages.list",
         "languages.show",
         "guide.route",
@@ -1734,17 +1735,8 @@
       "commands": [
         "bin/factory new ~/src/fun/mygame \"My Game\" --web",
         "factory guide check ~/src/fun/mygame",
-        "guide.route {goal}",
-        "guide.skills",
-        "guide.show {name}",
-        "guide.install",
-        "kits.list",
-        "kits.show",
-        "languages.list",
-        "languages.show",
-        "project.new",
-        "project.sync",
-        "docs.learnings"
+        "kits.add {project, kits, libs}",
+        "project.new --with libs=3d"
       ],
       "steps": [
         "Pick a style first (camera, render tech, palette policy, cost): `factory styles recommend \"<idea>\"` (capability `styles.recommend {idea, constraints}`).",

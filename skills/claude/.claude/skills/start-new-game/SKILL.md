@@ -19,7 +19,7 @@ You have a game idea and no repo yet, or an empty repo that should get the facto
 - `bin/factory new ~/src/fun/mygame "My Game" --web`
 - `factory guide check ~/src/fun/mygame` shows what is still missing.
 
-Also: `guide.route {goal}` ranks skills and next commands, `guide.skills` / `guide.show {name}` read them, `guide.install` copies them into a project. `kits.list` / `kits.show` and `languages.list` / `languages.show` list what a scaffold can include. `project.new` creates the game, `project.sync` refreshes it from the templates. `docs.learnings` returns the swarm lessons to read first.
+`kits.add {project, kits, libs}` adds a kit or engine lib to an existing web game later; `project.new --with libs=3d` starts with the 3D engines.
 
 ## Gotchas
 - Never put build output in /tmp; use `out/` or /datanapps.
@@ -29,4 +29,4 @@ Also: `guide.route {goal}` ranks skills and next commands, `guide.skills` / `gui
 ## Verification
 `npm test` is green, `npm start` shows the template page, `guide.check` reports no errors.
 
-Suggested model: haiku (cost low). Factory capabilities: styles.recommend, styles.apply, styles.show, project.new, project.sync, kits.list, kits.show, languages.list, languages.show, guide.route, guide.skills, guide.show, guide.install, docs.learnings.
+Suggested model: haiku (cost low). Factory capabilities: styles.recommend, styles.apply, styles.show, project.new, project.sync, kits.list, kits.show, kits.add, languages.list, languages.show, guide.route, guide.skills, guide.show, guide.install, docs.learnings.

@@ -7,7 +7,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve, basename, dirname } from 'node:path';
 import { ok, fail } from '../registry.mjs';
 import { LANG_IDS, GENERIC, templateDir } from '../languages/index.mjs';
-import { scaffoldFromTemplate, scaffoldWeb, scaffoldGodot, syncProject, parseKits } from '../languages/scaffold.mjs';
+import { scaffoldFromTemplate, scaffoldWeb, scaffoldGodot, syncProject } from '../languages/scaffold.mjs';
+import { resolveSelection, syncModules } from '../webtools/modules.mjs';
 import { scratchDir } from '../scratch.mjs';
 
 const FACT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -41,8 +42,9 @@ const projectOf = (i) => resolve(i.project || '.');
 export const capabilities = [
   { name: 'project.new', summary: 'Scaffold a new game repo (web = zero-dep browser game with kits and tracker; otherwise a Godot project). Same as `factory new`.',
     inputSchema: obj({ dir: str('target directory (must not exist)'), title: str('game title'), web: { type: 'boolean', description: 'browser (Canvas/ES-module) game instead of Godot (alias for lang js)' }, lang: { type: 'string', enum: LANG_IDS, description: `language: ${LANG_IDS.join('|')} (default gdscript)` },
-      with: { type: 'string', description: 'web only: opt-in extras, e.g. "kits=art,audio" (kits: art,character,audio,fx,docs,raytrace,all; default none)' },
+      with: { type: 'string', description: 'web only: opt-in extras, e.g. "kits=art,audio" or "libs=collision3d,bvh" (kits: art,character,audio,fx,docs,raytrace,all; libs: any src/lib module, 3d, all; default: no kits and the 2D lib core only)' },
       kits: { type: 'array', items: { type: 'string' }, description: 'web only: kit names to copy (same as with "kits=a,b")' },
+      libs: { type: 'array', items: { type: 'string' }, description: 'web only: extra engine libs beyond the 2D core, e.g. ["collision3d","bvh"], "3d" or "all" (same as with "libs=a,b")' },
       menu: { type: 'string', enum: ['default', 'none'], description: 'web only: start/pause menu (src/ui/startmenu.js, docs/MENU.md). "default" (on) or "none" (main.js starts the game directly; no menu files or tests)' },
       solo: { type: 'boolean', description: 'web only: single-author game, no swarm tracker/SWARM.md/PLAYBOOK (guide.check treats swarm gaps as info)' } }, ['dir']),
     outputSchema: out,
@@ -59,12 +61,17 @@ export const capabilities = [
         return ok({ dir, title, kind: lang, log: `created ${lang} game ${dir}` }, [`project.run {project:"${dir}", task:"test"}`, `guide.check {project:"${dir}"}`]);
       }
       const web = lang === 'js';
-      if ((i.solo || i.with || i.kits || i.menu) && !web) return fail('BAD_INPUT', 'solo/with/kits/menu apply to web games only (lang js)');
+      if ((i.solo || i.with || i.kits || i.libs || i.menu) && !web) return fail('BAD_INPUT', 'solo/with/kits/libs/menu apply to web games only (lang js)');
       try {
         if (web) {
-          const raw = [...(i.kits || []), ...(i.with ? [String(i.with).replace(/^kits=/, '')] : [])].filter(Boolean);
-          const kits = parseKits(raw.join(','));
-          const r = scaffoldWeb({ dir, title, kits, solo: !!i.solo, menu: i.menu || 'default' });
+          const withKits = [...(i.kits || [])], withLibs = [...(i.libs || [])];
+          for (const part of i.with ? String(i.with).split(/\s+/) : []) {
+            if (/^libs=/.test(part)) withLibs.push(part.slice(5));
+            else withKits.push(part.replace(/^kits=/, ''));
+          }
+          // Validate before creating the dir (BAD_INPUT must leave no partial tree).
+          const sel = resolveSelection({ kits: withKits, libs: withLibs });
+          const r = scaffoldWeb({ dir, title, kits: sel.kits, libs: sel.libs, solo: !!i.solo, menu: i.menu || 'default' });
           return ok({ dir, title, kind: 'web', log: r.log }, [`project.run {project:"${dir}", task:"test"}`, `styles.recommend {idea}`, `guide.check {project:"${dir}"}`]);
         }
         const r = scaffoldGodot({ dir, title });
@@ -134,6 +141,16 @@ export const capabilities = [
       const md = existsSync(join(FACT, 'docs/KITS.md')) ? readFileSync(join(FACT, 'docs/KITS.md'), 'utf8') : '';
       const m = md.match(new RegExp(`^## ${k.name}\\n([\\s\\S]*?)(?=^## |$(?![\\s\\S]))`, 'm'));
       return ok({ ...k, files, docs: m ? m[1].trim() : null });
+    } },
+  { name: 'kits.add', summary: 'Add kits and/or engine libs to an existing web game: copies the module, its tests and examples, resolves dependencies (character/fx need art; bvh needs collision3d) and regenerates the barrels. Additive only.',
+    inputSchema: obj({ project: str('web game directory'), kits: { type: 'array', items: { type: 'string' }, description: 'kit names, e.g. ["audio","fx"] or "all"' }, libs: { type: 'array', items: { type: 'string' }, description: 'lib names, e.g. ["collision3d","bvh"], "3d" or "all"' } }, ['project']), outputSchema: out,
+    handler: (i) => {
+      const p = projectOf(i);
+      if (!isDir(join(p, 'src/lib')) || !existsSync(join(p, 'package.json'))) return fail('NOT_FOUND', `${p} is not a web game scaffold (no src/lib and package.json)`);
+      if (!(i.kits || []).length && !(i.libs || []).length) return fail('BAD_INPUT', 'give kits and/or libs');
+      let sel; try { sel = resolveSelection({ kits: i.kits || [], libs: i.libs || [] }); } catch (e) { return fail('BAD_INPUT', e.message); }
+      const r = syncModules(p, sel, { prune: false });
+      return ok({ project: p, added: r.added, kits: r.kits, libs: r.libs }, [`project.run {project:"${p}", task:"test"}`, 'docs.learnings {}']);
     } },
   { name: 'swarm.plan', summary: 'Generate per-agent prompts and .tracker/plan.json from a swarm manifest (swarm-plan.mjs).',
     inputSchema: obj({ project: str('project directory (default .)'), manifest: str('manifest path (default docs/swarm/SWARM.md)'), out: str('prompts directory'), phase: str('phase states, e.g. p1=active,p0=done') }), outputSchema: out,

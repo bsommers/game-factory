@@ -20,11 +20,12 @@ test('every capability is named by a skill or allowlisted with a reason', () => 
 test('the lint detects an uncovered capability, a typo and a stale allowlist entry', () => {
   const dir = mkdtempSync(join(tmpdir(), 'cov-'));
   cpSync(SKILLS_DIR, dir, { recursive: true });
-  writeFileSync(join(dir, 'COVERAGE-ALLOW.json'), JSON.stringify({ allow: { 'nope.gone': 'x', 'kits.list': '' } }));
+  // styles.recommend is covered by start-new-game; listing it in allow is stale. Empty reason → noReason.
+  writeFileSync(join(dir, 'COVERAGE-ALLOW.json'), JSON.stringify({ allow: { 'nope.gone': 'x', 'styles.recommend': '' } }));
   const r = capabilityCoverage([...names, 'fake.cap'], { dir });
   assert.ok(r.uncovered.includes('fake.cap'));
-  assert.ok(r.staleAllow.includes('nope.gone') && r.staleAllow.includes('kits.list'));
-  assert.deepEqual(r.noReason, ['kits.list']);
+  assert.ok(r.staleAllow.includes('nope.gone') && r.staleAllow.includes('styles.recommend'));
+  assert.deepEqual(r.noReason, ['styles.recommend']);
 });
 
 test('guide route finds web.botplay for a bot playtest goal', async () => {
