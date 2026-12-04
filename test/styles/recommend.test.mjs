@@ -18,6 +18,7 @@ const GOLDEN = [
   ['a turn-based isometric tactics game like fire emblem', 'isometric-tactics'],
   ['a cheese war strategy game, turn based', 'isometric-tactics'],
   ['an ascii roguelike for the terminal', 'ascii-terminal'],
+  ['a high resolution voxel minecraft open world where you mine and build', 'hires-voxel-open-world'],
 ];
 for (const [idea, want] of GOLDEN) test(`golden: ${idea}`, () => {
   const r = recommend({ idea });

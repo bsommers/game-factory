@@ -11,6 +11,7 @@ A **style preset** is a declarative bundle (`styles/presets/<id>/style.json`, va
 | `ascii-terminal` | text-grid | terminal-text | 80x24 | locked (16) | terminal-bell | low | 1/5 | 3-6 | KÄSEKRIEG |
 | `cartoon-vector` | side-scroller | canvas2d-vector | 1280x720 | free (4096) | procedural-webaudio | mid | 3/5 | 8-14 | KÄSEKRIEG |
 | `cel-shaded-toon-3d` | third-person-3d | webgl2-custom | 1280x720 | ramps (64) | procedural-webaudio | mid | 5/5 | 10-16 | PawFall |
+| `hires-voxel-open-world` | third-person-3d | canvas2d-pixel | 320x180 | ramps (64) | chip-pulse | mid | 3/5 | 8-12 | Microblocks* |
 | `isometric-tactics` | isometric | canvas2d-pixel | 480x270 | ramps (96) | fm | low | 3/5 | 9-15 | KÄSEKRIEG* |
 | `lowpoly-3d` | third-person-3d | webgl2-custom | 1280x720 | ramps (96) | procedural-webaudio | mid | 4/5 | 9-15 | catxzzon |
 | `pixel-2.5d-parallax` | parallax-2.5d | canvas2d-pixel | 480x270 | ramps (128) | fm | low | 3/5 | 10-16 | PawFall |

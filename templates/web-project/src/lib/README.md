@@ -39,3 +39,6 @@ Extracted from a shipped 13-level brawler (Mams Club). Opt in with `libs=brawler
 - `view25d`: the one projection: `VIEW`, `depthScale(z)`, `floorY(z)`, `project(x,y,z,camX) -> {sx,sy,s}`, `screenXAt` (parallax), `unprojectFloor` (touch/QA). Renderer and stage art both use it.
 - `vec-toon`: Canvas2D toon helpers (`shape`, `ellipse`, `circle`, `poly`, `rrect`, `limb`, `chain` two-bone IK-free chain, `shade`, `softShadow`, `osc/ease/lerp/clamp`) with one outline (`INK`, `LINE`).
 - `biped-rig`: `bipedPose(pose, phase, t)` joint angles for 16 shared poses (`POSES`: idle walk attack1-3 jump jumpAttack hurt down getup ko special throw taunt calm enter). Feed into `vec-toon.chain()`.
+
+## voxel-craft.js (optional, opt in with `--libs voxel-craft`)
+Pure ESM, no imports, no DOM. Seeded chunked voxel world (0.125 m voxels, 16x16x16 `Uint8Array` chunks generated on read): `BLOCKS`, `BLOCK_COLOR`, `createWorld`, `getBlock`/`setBlock`, `columnHeight`, `createInventory`, `tryMine`/`tryPlace` (`{ok, reason}`), `recipes`/`tryCraft`, `stampCost`/`tryStamp` (Microcenter and pizza-place buildings). Contract: `microblocks/ARCHITECTURE.md`, Voxel library. Preset: `hires-voxel-open-world`. Tests: `test/lib/voxel-craft.test.mjs`.

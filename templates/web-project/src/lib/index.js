@@ -23,3 +23,4 @@ export * as brawler25d from './brawler25d.js';
 export * as view25d from './view25d.js';
 export * as vecToon from './vec-toon.js';
 export * as bipedRig from './biped-rig.js';
+export * as voxelCraft from './voxel-craft.js';
