@@ -41,6 +41,11 @@ Rules:
     the report and call `track.mjs ... done` when the whole task is finished.
 12. Stamp times with `date -u`; never type a timestamp.
 
+13. (Optional, delete if there is no build host: docs/REMOTE.md) OFFLOAD heavy commands (screenshots, botplay sweeps, `npm test`,
+    builds) with `tools/remote/rexec.sh --slot {{id}} -- <command>`: it syncs the repo to the build host (`REXEC_HOST` or
+    `factory.config.json` `remote.host`), runs there and pulls `out/` back (`--pull <path>` for more, `--local-fallback` if the
+    host is down). Write render output under `out/`. Run quick single-file checks locally.
+
 Your task:
 
 ## @role:example

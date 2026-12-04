@@ -77,7 +77,7 @@ test('capabilities: registry format, schemas, and uniform result envelope', () =
   }
   const call = (n, i) => capabilities.find((c) => c.name === n).handler(i);
   const list = call('styles.list', {});
-  assert.equal(list.ok, true); assert.equal(list.data.styles.length, 11);
+  assert.equal(list.ok, true); assert.equal(list.data.styles.length, 12);
   assert.equal(call('styles.list', { dimension: '3d' }).data.styles.length, 3);
   assert.equal(call('styles.show', { id: 'raycaster-fps' }).data.style.id, 'raycaster-fps');
   assert.equal(call('styles.show', { id: 'zzz' }).error.code, 'NOT_FOUND');

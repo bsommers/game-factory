@@ -109,6 +109,9 @@ function copyWebTools(dir, { fact = FACT } = {}) {
   }
   // 3D helpers (GLB inspect/export/preview, three.js-in-Node loader): tools/web/3d -> <game>/tools/3d
   if (existsSync(join(web, '3d'))) cpSync(join(web, '3d'), join(tools, '3d'), { recursive: true });
+  // remote exec helper (docs/REMOTE.md): tools/remote/rexec.sh -> <game>/tools/remote/rexec.sh
+  const rx = join(fact, 'tools/remote/rexec.sh');
+  if (existsSync(rx)) { mkdirSync(join(tools, 'remote'), { recursive: true }); cpSync(rx, join(tools, 'remote/rexec.sh')); chmodSync(join(tools, 'remote/rexec.sh'), 0o755); }
 }
 
 function pruneFactoryOnlyTests(testDir) {

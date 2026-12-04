@@ -7,6 +7,7 @@ const GOLDEN = [
   ['a platformer', 'retro-8bit-sidescroller'],
   ['a 16-bit metroidvania with lush parallax', 'retro-16bit'],
   ['a beat em up with deep parallax layers and atmospheric depth', 'pixel-2.5d-parallax'],
+  ['a final-fight-like belt-scroller brawler through city streets with lanes', 'toon-2.5d-brawler'],
   ['a cute cartoon vector puzzle game for kids', 'cartoon-vector'],
   ['a zelda-like cel shaded 3d adventure with toon outlines', 'cel-shaded-toon-3d'],
   ['low-poly flight exploration over procedural terrain', 'lowpoly-3d'],

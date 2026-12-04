@@ -1,6 +1,6 @@
 // Core capabilities wrapping the original factory commands: project.*, kits.*, swarm.*, docs.*.
 // Subprocesses use execFile with argument arrays only (no shell, no string interpolation of inputs).
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -38,6 +38,19 @@ function kitList() {
   }
   return rows;
 }
+/** project.new may scaffold into an existing directory that holds only dot-entries (e.g. an installed .claude/). Returns a problem string, or '' if OK. */
+export function existingDirProblem(dir) {
+  if (!existsSync(dir)) return '';
+  if (!statSync(dir).isDirectory()) return `${dir} exists and is not a directory`;
+  const names = readdirSync(dir);
+  const loud = names.filter((n) => !n.startsWith('.'));
+  if (loud.length) return `${dir} exists and is not empty (${loud.slice(0, 3).join(', ')}${loud.length > 3 ? ', ...' : ''}); only a directory holding nothing but dotfiles/dot-dirs can be scaffolded into`;
+  if (names.includes('.gitignore')) return `${dir} already has a .gitignore that scaffolding would overwrite`;
+  if (names.includes('.git')) {
+    try { execFileSync('git', ['-C', dir, 'rev-parse', '--verify', '-q', 'HEAD'], { stdio: 'ignore' }); return `${dir} is a git repo with commits`; } catch { /* no commits: fine */ }
+  }
+  return '';
+}
 const projectOf = (i) => resolve(i.project || '.');
 
 export const capabilities = [
@@ -51,7 +64,7 @@ export const capabilities = [
     outputSchema: out,
     handler: async (i) => {
       const dir = resolve(i.dir), title = i.title || 'My Game';
-      if (existsSync(dir)) return fail('EXISTS', `${dir} exists`);
+      const ex = existingDirProblem(dir); if (ex) return fail('EXISTS', ex);
       const lang = i.lang || (i.web ? 'js' : 'gdscript');
       if (!LANG_IDS.includes(lang)) return fail('BAD_INPUT', `unknown lang "${lang}"; valid: ${LANG_IDS.join(', ')}`, { valid: LANG_IDS });
       if (i.web && i.lang && i.lang !== 'js') return fail('BAD_INPUT', `web:true means lang js, conflicts with lang "${i.lang}"`);

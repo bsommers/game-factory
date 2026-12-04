@@ -1,0 +1,244 @@
+{
+  "id": "toon-2.5d-brawler",
+  "name": "Toon 2.5D Brawler",
+  "description": "Saturday-morning-cartoon vector beat-em-up: x/z lane movement, y jump, perspective-scaled actors, parallax store backdrops, all on Canvas2D paths.",
+  "genre": [
+    "beat-em-up",
+    "brawler",
+    "adventure"
+  ],
+  "camera": "parallax-2.5d",
+  "render": {
+    "tech": "canvas2d-vector",
+    "dimension": "2.5d",
+    "resolution": {
+      "width": 1280,
+      "height": 720,
+      "scaling": "fit-letterbox",
+      "integerOnly": false
+    },
+    "notes": "Logical 1280x720; floor band with perspective scale 0.78 (back) to 1.0 (front); actors sorted z then y; backdrops cached to strips."
+  },
+  "palette": {
+    "policy": "free",
+    "maxColors": 4096,
+    "notes": "Free colour; per-character 4-6 colour palettes plus one shade tone, 3 px dark outline."
+  },
+  "art": {
+    "kit": "art-kit",
+    "outline": "vector-stroke",
+    "settings": {
+      "strokeWidth": 3,
+      "lineJoin": "round"
+    }
+  },
+  "character": {
+    "kit": "character-kit",
+    "rig": "skeletal-2d",
+    "animFps": 30
+  },
+  "audio": {
+    "engine": "procedural-webaudio",
+    "channels": 16,
+    "bitDepth": 16,
+    "sampleRate": 44100,
+    "mood": "playful, rubbery"
+  },
+  "fx": [
+    {
+      "id": "outlines",
+      "default": true,
+      "strength": 0.8
+    },
+    {
+      "id": "particles",
+      "default": true
+    },
+    {
+      "id": "screen-shake",
+      "default": true,
+      "strength": 0.4
+    },
+    {
+      "id": "bloom",
+      "default": false,
+      "strength": 0.2
+    },
+    {
+      "id": "vignette",
+      "default": false
+    }
+  ],
+  "physics": {
+    "model": "x/z lane kinematics + y jump; depth tolerance hits",
+    "fixedStep": 0.016666666666666666
+  },
+  "worldgen": {
+    "method": "hand-authored scrolling stages with camera locks and seeded wave spawns",
+    "seeded": true
+  },
+  "input": {
+    "scheme": "8-way movement + attack/jump/special",
+    "devices": [
+      "keyboard",
+      "gamepad",
+      "touch"
+    ]
+  },
+  "performance": {
+    "targetFps": 60,
+    "frameBudgetMs": 12,
+    "minDevice": "mid",
+    "drawCalls": 1500,
+    "memoryMB": 256
+  },
+  "swarm": {
+    "shape": "contract-first; architect owns the 2.5D view and character draw contract, art agents split by character group and stage group",
+    "agentCount": [
+      12,
+      16
+    ],
+    "roles": [
+      {
+        "role": "architect (ARCHITECTURE.md + view/projection contract)",
+        "model": "opus"
+      },
+      {
+        "role": "sim (lane kinematics, combat, enemy AI, bot)",
+        "model": "sonnet"
+      },
+      {
+        "role": "levels (stages, waves, camera locks)",
+        "model": "sonnet"
+      },
+      {
+        "role": "character art x3 (heroes, villains, shoppers/NPCs)",
+        "model": "sonnet"
+      },
+      {
+        "role": "stage art x2 (stages A, stages B + props)",
+        "model": "sonnet"
+      },
+      {
+        "role": "render-ui (depth-sorted renderer, HUD, menus)",
+        "model": "sonnet"
+      },
+      {
+        "role": "audio",
+        "model": "sonnet"
+      },
+      {
+        "role": "lore-docs",
+        "model": "haiku"
+      },
+      {
+        "role": "qa (bot sweeps, screenshots, gates)",
+        "model": "sonnet"
+      }
+    ]
+  },
+  "verification": [
+    "node --test passes",
+    "depth sort golden test: actors draw ordered by z then y with a stable tiebreak",
+    "hit test golden: strikes connect inside the depth tolerance and miss outside it",
+    "sim determinism: same seed and inputs give identical state hashes (no Math.random in sim)",
+    "every character draws every pose without throwing (vector-sheet tool renders the pose sheet)",
+    "camera lock/unlock walkthrough: a bot clears each stage",
+    "screenshots show actors scaled by depth and standing on the floor band",
+    "FPS >= 55 with stage strips cached"
+  ],
+  "pitfalls": [
+    "depth-sort actors by z then y, with a stable id tiebreak, or sprites flicker at equal depth",
+    "hits need a depth tolerance (z window) or players cannot connect and cannot be hit consistently",
+    "camera locks: the arena must release only when the wave is cleared, and the camera must never scroll back",
+    "never use Math.random in the sim: seeded rng only, or bots and replays diverge",
+    "cache stage strips and static layers to offscreen canvases; redrawing every path each frame blows the budget",
+    "draw characters facing right with feet at the origin and flip with scale(-1,1); never reset the transform inside draw",
+    "provide a sprite override hook (assets/chars/<id>/sheet.json + sheet.png) so painted or 3D-rendered sheets replace vector placeholders",
+    "shadows and hit boxes follow the ground position (x,z), not the jumped y"
+  ],
+  "examples": [
+    {
+      "game": "Mams Club",
+      "role": "reference",
+      "note": "13-department store brawler with vector characters"
+    }
+  ],
+  "tags": [
+    "vector",
+    "cartoon",
+    "2.5d",
+    "beat-em-up",
+    "brawler",
+    "2d",
+    "parallax"
+  ],
+  "requires": {
+    "kits": [
+      "art-kit",
+      "character-kit",
+      "audio-kit",
+      "fx-kit"
+    ],
+    "libs": [],
+    "skills": [
+      "sprite-sheets-from-vectors-and-models"
+    ]
+  },
+  "tech": {
+    "dependencies": "none",
+    "choices": [
+      "Canvas2D Path2D characters with a shared biped rig",
+      "perspective-about-centre projection with depth scale 0.78..1.0",
+      "offscreen canvas stage strips",
+      "optional sprite-sheet override"
+    ],
+    "limits": [
+      "several thousand animated paths per frame is the ceiling (about 60 path ops per character)",
+      "no true perspective or GPU shaders",
+      "at most 8 actors with full detail on the low tier"
+    ]
+  },
+  "recommend": {
+    "keywords": {
+      "brawler": 9,
+      "beat-em-up": 9,
+      "beat em up": 9,
+      "streets": 4,
+      "side-scroller 2.5d": 8,
+      "sidescroller 2.5d": 8,
+      "lanes": 4,
+      "belt-scroller": 9,
+      "belt scroller": 9,
+      "final-fight-like": 9,
+      "final fight": 8,
+      "2.5d": 4,
+      "cartoon": 4,
+      "toon": 3,
+      "fighting": 2
+    },
+    "anti": {
+      "fps": 5,
+      "terminal": 6,
+      "ascii": 6,
+      "8-bit": 3,
+      "pixel": 2
+    },
+    "cost": 3,
+    "platforms": [
+      "web",
+      "desktop"
+    ],
+    "pros": [
+      "cartoon look at no asset cost",
+      "depth and lanes read well",
+      "art can later be swapped for sprite sheets or 3D renders"
+    ],
+    "cons": [
+      "many characters multiply art work",
+      "depth sorting and hit tolerance need tuning"
+    ]
+  },
+  "themingGuide": "THEMING.md",
+  "version": "1.0.0"
+}
