@@ -7,7 +7,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve, basename, dirname } from 'node:path';
 import { ok, fail } from '../registry.mjs';
 import { LANG_IDS, GENERIC, templateDir } from '../languages/index.mjs';
-import { scaffoldFromTemplate, scaffoldWeb, scaffoldGodot, syncProject } from '../languages/scaffold.mjs';
+import { scaffoldFromTemplate, scaffoldWeb, scaffoldGodot, syncProject, GENRES, GENRE_IDS } from '../languages/scaffold.mjs';
+import { applyStyle } from '../styles/index.mjs';
 import { resolveSelection, syncModules } from '../webtools/modules.mjs';
 import { swarmify, solo } from '../webtools/mode.mjs';
 import { scratchDir } from '../scratch.mjs';
@@ -59,6 +60,7 @@ export const capabilities = [
       with: { type: 'string', description: 'web only: opt-in extras, e.g. "kits=art,audio" or "libs=collision3d,bvh" (kits: art,character,audio,fx,docs,raytrace,all; libs: any src/lib module, 3d, all; default: no kits and the 2D lib core only)' },
       kits: { type: 'array', items: { type: 'string' }, description: 'web only: kit names to copy (same as with "kits=a,b")' },
       libs: { type: 'array', items: { type: 'string' }, description: 'web only: extra engine libs beyond the 2D core, e.g. ["collision3d","bvh"], "3d" or "all" (same as with "libs=a,b")' },
+      genre: { type: 'string', enum: GENRE_IDS, description: `web only: genre overlay that makes the scaffold a small PLAYABLE game of that genre and applies its style: ${GENRE_IDS.map((g) => `${g} (${GENRES[g].summary})`).join('; ')}` },
       menu: { type: 'string', enum: ['default', 'none'], description: 'web only: start/pause menu (src/ui/startmenu.js, docs/MENU.md). "default" (on) or "none" (main.js starts the game directly; no menu files or tests)' },
       solo: { type: 'boolean', description: 'web only: single-author game, no swarm tracker/SWARM.md/PLAYBOOK (guide.check treats swarm gaps as info)' } }, ['dir']),
     outputSchema: out,
@@ -75,18 +77,22 @@ export const capabilities = [
         return ok({ dir, title, kind: lang, log: `created ${lang} game ${dir}` }, [`project.run {project:"${dir}", task:"test"}`, `guide.check {project:"${dir}"}`]);
       }
       const web = lang === 'js';
-      if ((i.solo || i.with || i.kits || i.libs || i.menu) && !web) return fail('BAD_INPUT', 'solo/with/kits/libs/menu apply to web games only (lang js)');
+      if ((i.solo || i.with || i.kits || i.libs || i.menu || i.genre) && !web) return fail('BAD_INPUT', 'solo/with/kits/libs/menu/genre apply to web games only (lang js)');
       try {
         if (web) {
-          const withKits = [...(i.kits || [])], withLibs = [...(i.libs || [])];
+          if (i.genre && !GENRES[i.genre]) return fail('BAD_INPUT', `unknown genre "${i.genre}"; valid: ${GENRE_IDS.join(', ')}`, { valid: GENRE_IDS });
+          const G = i.genre ? GENRES[i.genre] : null;
+          const withKits = [...(i.kits || []), ...(G?.kits || [])], withLibs = [...(i.libs || []), ...(G?.libs || [])];
           for (const part of i.with ? String(i.with).split(/\s+/) : []) {
             if (/^libs=/.test(part)) withLibs.push(part.slice(5));
             else withKits.push(part.replace(/^kits=/, ''));
           }
           // Validate before creating the dir (BAD_INPUT must leave no partial tree).
           const sel = resolveSelection({ kits: withKits, libs: withLibs });
-          const r = scaffoldWeb({ dir, title, kits: sel.kits, libs: sel.libs, solo: !!i.solo, menu: i.menu || 'default' });
-          return ok({ dir, title, kind: 'web', log: r.log }, [`project.run {project:"${dir}", task:"test"}`, `styles.recommend {idea}`, `guide.check {project:"${dir}"}`]);
+          const r = scaffoldWeb({ dir, title, kits: sel.kits, libs: sel.libs, solo: !!i.solo, menu: i.menu || 'default', genre: i.genre || null });
+          let styleNote = '';
+          if (G) { const st = applyStyle({ project: dir, style: G.style, yes: true }); styleNote = st.ok ? `, style ${G.style} applied` : `, style ${G.style} NOT applied: ${st.error?.message}`; }
+          return ok({ dir, title, kind: 'web', genre: i.genre || null, log: r.log + (i.genre ? ` (genre ${i.genre}${styleNote})` : '') }, [...(G ? [`cd ${dir} && npm run verify`, 'read docs/GENRE.md in the game (skill brawler-25d)'] : []), `project.run {project:"${dir}", task:"test"}`, `styles.recommend {idea}`, `guide.check {project:"${dir}"}`]);
         }
         const r = scaffoldGodot({ dir, title });
         return ok({ dir, title, kind: 'godot', log: r.log }, [`guide.check {project:"${dir}"}`]);

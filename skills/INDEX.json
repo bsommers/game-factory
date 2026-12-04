@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "count": 31,
+  "count": 32,
   "skills": [
     {
       "name": "add-fx",
@@ -317,6 +317,76 @@
         "schema",
         "size",
         "texture"
+      ]
+    },
+    {
+      "name": "brawler-25d",
+      "description": "Build a side-scrolling 2.5D beat-em-up (lane/depth brawler) from the brawler-2.5d genre overlay and the brawler25d, view25d, vec-toon and biped-rig libs: sim, bot, waves, camera lock, renderer, levels, tuning, pixel16.",
+      "triggers": [
+        "brawler",
+        "beat em up",
+        "beat-em-up",
+        "side scroller",
+        "sidescroller",
+        "side-scrolling",
+        "2.5d",
+        "double dragon",
+        "streets of rage",
+        "final fight",
+        "lane combat",
+        "wave fight",
+        "brawler-2.5d"
+      ],
+      "needs": [
+        "src/lib/brawler25d.js",
+        "src/lib/view25d.js",
+        "tools/botplay.mjs"
+      ],
+      "outputs": [
+        "a playable brawler game",
+        "docs/GENRE.md"
+      ],
+      "model": "sonnet",
+      "cost": "medium",
+      "capabilities": [
+        "project.new",
+        "styles.apply"
+      ],
+      "kits": [
+        "art",
+        "character",
+        "audio",
+        "fx"
+      ],
+      "file": "brawler-25d.md",
+      "commands": [],
+      "steps": [
+        "Scaffold: `factory new <dir> \"<Title>\" --web --genre brawler-2.5d` (add `--solo` for one author). It copies the overlay (sim, bot, renderer, one level), the libs `brawler25d view25d vec-toon biped-rig`, and applies the `toon-2.5d-brawler` style. `cd <dir> && npm run verify` must pass before you change anything.",
+        "Read `docs/GENRE.md` in the game (the contracts) and the header of `src/lib/brawler25d.js` (the engine API).",
+        "Make it yours in this order, running `npm run verify` after each: foes (`FOES` in `src/core/defs.js`, a `LOOKS` entry, `spawns` type) -> hero feel (`TUNING.hero`) -> level JSON (waves, props, pickups) -> characters (replace `drawBiped` per id; keep `bipedPose` names) -> stage art (parallax with `screenXAt`) -> more levels (each is a JSON; botplay discovers it) -> audio on bus events -> pixel16 art if wanted.",
+        "Tune with `node tools/botplay.mjs --level <id> --seeds 1,2,3,4,5` (skill 1 >= 80 %, skill 0 must lose) and `node tools/balance.mjs`; keep each level under about 150 s of the 180 s bot limit.",
+        "Look at it: `node tools/shot.mjs --url \"/index.html?autostart=1&bot=1&seed=2\" --out out/shots/a.png --wait 7000 --gpu swiftshader --strict` (and `&style=pixel16`). Use `tools/vector-sheet.mjs` for a contact sheet of all characters."
+      ],
+      "keywords": [
+        "2.5d",
+        "25d",
+        "beat",
+        "brawler",
+        "combat",
+        "double",
+        "dragon",
+        "em",
+        "fight",
+        "final",
+        "lane",
+        "rage",
+        "scroll",
+        "scroller",
+        "side",
+        "sidescroller",
+        "street",
+        "up",
+        "wave"
       ]
     },
     {

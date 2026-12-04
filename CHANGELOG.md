@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- `factory new --web --genre brawler-2.5d` (`project.new` input `genre`, CLI help, OpenAPI/MCP schema): a template overlay `templates/genres/brawler-2.5d/` that scaffolds a small PLAYABLE 2.5D brawler (sim on `brawler25d`, snapshot-only bot that clears its level, vector placeholder renderer with a `?style=pixel16` 384x216 nearest-upscaled path, start menu, one level with three waves and a boss) and applies the `toon-2.5d-brawler` style plus its kits. Docs: `docs/GENRE-BRAWLER-25D.md`, `docs/LEARNINGS-CLUBPHARMACY.md`; skill `brawler-25d` (file name must equal the skill name, which cannot contain a dot).
+- New opt-in libs in `src/lib`: `brawler25d` (generic beat-em-up engine kit), `view25d` (lane/depth projection), `vec-toon` (toon Canvas2D helpers), `biped-rig` (16-pose humanoid rig), with tests; registered in `src/lib/index.js` and the lib README.
+- `tools/remote/ragent.sh`: run a headless Claude Code agent on the build host with a tool allowlist, pulling back only owned paths (host from `REXEC_HOST` or `factory.config.json`); shipped next to `rexec.sh` in web scaffolds, documented in `docs/REMOTE.md`.
 - `--web` scaffolds ship `tools/menu-smoke.mjs` (generic click-through of the start/pause menu in headless Chrome, strict on console errors; skips when there is no menu or no Chrome; run by `scripts/verify.mjs`) and `src/ui/touch.js` (multi-touch floating stick + hold zone + optional one-shot DOM buttons, wired into the template `input()`; unit-tested in `test/ui/touch.test.mjs`).
 - `web.validate-level`, `web.botplay`, `web.sheet`, `web.verify`, `web.serve` capabilities (registry, HTTP, MCP, Go/Rust/Python clients).
 - `--web` scaffolds ship generic `tools/validate-level.mjs`, `tools/botplay.mjs` and `scripts/verify.sh` (levels discovered from `src/levels/*.json`); package.json gains `verify` and `lint:imports`.
