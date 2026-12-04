@@ -118,3 +118,22 @@ test('factory sync keeps a customised src/ui/startmenu.js', async () => {
   const s = await reg.call('project.sync', { dir }); assert.equal(s.ok, true, JSON.stringify(s.error));
   assert.equal(readFileSync(f, 'utf8'), '// custom menu\nexport const x = 1;\n');
 });
+
+import { mkdirSync } from 'node:fs';
+test('project.new scaffolds into an existing dir holding only dot-entries; ships rexec', async () => {
+  const dir = join(root, 'dots'); mkdirSync(join(dir, '.claude/skills'), { recursive: true }); writeFileSync(join(dir, '.claude/skills/x.md'), 'keep');
+  const r = await reg.call('project.new', { dir, title: 'Dots', web: true }); assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.equal(readFileSync(join(dir, '.claude/skills/x.md'), 'utf8'), 'keep');
+  assert.ok(existsSync(join(dir, 'src/sim/game.js')) && existsSync(join(dir, 'tools/remote/rexec.sh')));
+});
+test('project.new still refuses non-dot content, committed .git, existing .gitignore', async () => {
+  const a = join(root, 'full'); mkdirSync(a); writeFileSync(join(a, 'README.md'), 'x');
+  assert.equal((await reg.call('project.new', { dir: a, title: 'A', web: true })).error.code, 'EXISTS');
+  const b = join(root, 'committed'); mkdirSync(b);
+  spawnSync('git', ['init', '-q'], { cwd: b }); spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 'x'], { cwd: b });
+  assert.equal((await reg.call('project.new', { dir: b, title: 'B', web: true })).error.code, 'EXISTS');
+  const c = join(root, 'gi'); mkdirSync(c); writeFileSync(join(c, '.gitignore'), 'x');
+  assert.equal((await reg.call('project.new', { dir: c, title: 'C', web: true })).error.code, 'EXISTS');
+  const d = join(root, 'emptygit'); mkdirSync(d); spawnSync('git', ['init', '-q'], { cwd: d });
+  assert.equal((await reg.call('project.new', { dir: d, title: 'D', web: true })).ok, true);
+});

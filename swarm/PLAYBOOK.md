@@ -76,3 +76,6 @@ all-in-one render exceeded its timeout, and a too-short cap read as a broken lev
 
 ## 12. Trust, then verify (from cheesefantasy)
 Re-run the whole test suite yourself before committing; an agent's "tests pass" is a claim, not evidence. Mutation-check new guard tests (reintroduce the bug, see the test fail). Smoke-test the SHIPPED artifact (`smoke_web.sh`, `smoke_linux.sh`, `smoke_windows.sh`), never the build dir. Shot harnesses take absolute output paths. Pin cross-agent conventions (orientation, axes, units) in the contract AND in a test.
+
+## 13. Offloading heavy commands (optional)
+If a build host exists (`docs/REMOTE.md`), add the optional rexec rule from `templates/SWARM.md` to the preamble: each agent runs tests, renders and sweeps via `tools/remote/rexec.sh --slot <id> -- <cmd>`, so parallel agents never share a remote tree or load the orchestrator's machine.

@@ -19,4 +19,8 @@ export * as boss3d from './boss3d.js';
 export * as limb3d from './limb3d.js';
 export * as vfx3d from './vfx3d.js';
 export * as level3d from './level3d.js';
+export * as brawler25d from './brawler25d.js';
+export * as view25d from './view25d.js';
+export * as vecToon from './vec-toon.js';
+export * as bipedRig from './biped-rig.js';
 export * as voxelCraft from './voxel-craft.js';

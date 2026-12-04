@@ -19,6 +19,7 @@ A **style preset** is a declarative bundle (`styles/presets/<id>/style.json`, va
 | `raytraced-3d` | first-person | shader-raymarch | 960x540 | free (4096) | procedural-webaudio | high | 5/5 | 5-9 | duum |
 | `retro-16bit` | side-scroller | canvas2d-pixel | 384x216 | ramps (256) | fm | low | 3/5 | 10-18 | KÄSEKRIEG, PawFall |
 | `retro-8bit-sidescroller` | side-scroller | canvas2d-pixel | 320x180 | locked (32) | chip-pulse | low | 2/5 | 8-14 | PawFall*, catxzzon |
+| `toon-2.5d-brawler` | parallax-2.5d | canvas2d-vector | 1280x720 | free (4096) | procedural-webaudio | mid | 3/5 | 12-16 | Mams Club* |
 | `top-down-arcade` | top-down | canvas2d-pixel | 320x240 | locked (48) | chip-pulse | low | 2/5 | 8-13 | catxzzon* |
 
 3D presets (`cel-shaded-toon-3d`, `lowpoly-3d`, `raytraced-3d`) use a small own WebGL2 renderer, or a vendored (never CDN) copy of three.js, and each names a performance fallback tier (render-scale ladder; `raytraced-3d` ends in a switch to `lowpoly-3d`). Nothing needs an install step. Their limits are stated in each preset's `tech.limits`.

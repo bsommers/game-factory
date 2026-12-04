@@ -109,6 +109,11 @@ function copyWebTools(dir, { fact = FACT } = {}) {
   }
   // 3D helpers (GLB inspect/export/preview, three.js-in-Node loader): tools/web/3d -> <game>/tools/3d
   if (existsSync(join(web, '3d'))) cpSync(join(web, '3d'), join(tools, '3d'), { recursive: true });
+  // remote exec helper (docs/REMOTE.md): tools/remote/rexec.sh -> <game>/tools/remote/rexec.sh
+  for (const n of ['rexec.sh', 'ragent.sh']) {
+    const f = join(fact, 'tools/remote', n);
+    if (existsSync(f)) { mkdirSync(join(tools, 'remote'), { recursive: true }); cpSync(f, join(tools, 'remote', n)); chmodSync(join(tools, 'remote', n), 0o755); }
+  }
 }
 
 function pruneFactoryOnlyTests(testDir) {
@@ -210,7 +215,17 @@ export function stripMenu(text) {
   return out.join('\n');
 }
 
-export function scaffoldWeb({ dir, title, kits = [], libs = CORE_LIBS, solo = false, menu = 'default', fact = FACT }) {
+/** Genre overlays for web games: a template tree copied over the base web-project, plus the libs/kits and style it needs. */
+export const GENRES = Object.freeze({
+  'brawler-2.5d': {
+    summary: 'playable 2.5D beat-em-up: brawler25d sim + bot, vector placeholder characters, one level, toon-2.5d-brawler style (docs/GENRE-BRAWLER-25D.md)',
+    libs: ['brawler25d', 'view25d', 'vec-toon', 'biped-rig'], kits: ['art', 'character', 'audio', 'fx'], style: 'toon-2.5d-brawler', doc: 'docs/GENRE-BRAWLER-25D.md',
+  },
+});
+export const GENRE_IDS = Object.keys(GENRES);
+
+export function scaffoldWeb({ dir, title, kits = [], libs = CORE_LIBS, solo = false, menu = 'default', genre = null, fact = FACT }) {
+  if (genre && !GENRES[genre]) throw Object.assign(new Error(`unknown genre "${genre}"; valid: ${GENRE_IDS.join(', ')}`), { code: 'BAD_INPUT' });
   if (!['default', 'none'].includes(menu)) throw Object.assign(new Error(`unknown menu "${menu}"; valid: default, none`), { code: 'BAD_INPUT' });
   const tpl = join(fact, 'templates/web-project');
   const fill = { name: title, slug: slugify(title), factory: fact };
@@ -254,6 +269,13 @@ export function scaffoldWeb({ dir, title, kits = [], libs = CORE_LIBS, solo = fa
   { // lore/v1 stub: world.title is the project title
     const lp = join(dir, 'src/lore/lore.json'), lore = JSON.parse(readFileSync(lp, 'utf8'));
     lore.world.title = title; writeFileSync(lp, JSON.stringify(lore, null, 2) + '\n');
+  }
+  if (genre) { // overlay AFTER the base tree so its files win; before menu stripping so --menu none still works
+    cpSync(join(fact, 'templates/genres', genre), dir, { recursive: true, force: true });
+    fillFiles([join(dir, 'src/main.js')], fill);
+    const pj = join(dir, 'package.json'), pkg = JSON.parse(readFileSync(pj, 'utf8'));
+    pkg.game = { ...(pkg.game || {}), genre }; writeFileSync(pj, JSON.stringify(pkg, null, 2) + '\n');
+    const gdoc = join(fact, GENRES[genre].doc); if (existsSync(gdoc)) cpSync(gdoc, join(dir, 'docs/GENRE.md'));
   }
   fillGlobJs(join(dir, 'src/core'), fill);
   fillGlobJs(join(dir, 'src/ui'), fill);
