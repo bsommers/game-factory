@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { buildRegistry } from '../factory-core/index.mjs';
 
@@ -14,7 +15,7 @@ test('project.new schema lists genre brawler-2.5d; CLI help mentions it', () => 
   const cap = reg.list ? reg.list().find((c) => c.name === 'project.new') : null;
   const schema = (cap || buildRegistry().capabilities?.find?.((c) => c.name === 'project.new'))?.inputSchema;
   assert.ok(schema?.properties.genre?.enum.includes('brawler-2.5d'));
-  const help = spawnSync(process.execPath, [new URL('../bin/factory.mjs', import.meta.url).pathname, '--help'], { encoding: 'utf8' });
+  const help = spawnSync(process.execPath, [fileURLToPath(new URL('../bin/factory.mjs', import.meta.url)), '--help'], { encoding: 'utf8' });
   assert.match(help.stdout, /--genre brawler-2\.5d/);
 });
 
