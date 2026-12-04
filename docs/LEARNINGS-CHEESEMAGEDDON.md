@@ -60,3 +60,13 @@ First native Rust/Bevy 3D game built with the factory: photoreal post-apocalypti
   - A far haze ring hid the world edge better than raising fog density.
   - Arc-length (y / sin theta) UVs on steep triangles fix cliff stretching; flat triangles keep shared vertices so the mesh stays small.
   - The coarse heightfield must sink slightly (`under_offset`) under fine bank strips, and builders should auto-orient winding to +Y instead of reasoning about it per call.
+
+## Visual polish and performance lessons (levels 1-5 final passes)
+- **Far terrain wrong colour: check `DistanceFog` first.** Desert ridges looked lavender-white because cold fog (density 0.0007) covered 40-85% of anything past 800 m. Warmer fog colour, lower density (0.00052) and a terracotta rock tint fixed it; re-baking vertex haze and refining the mesh barely changed anything.
+- Vertex colour multiplies albedo and texture: on a near-black base it does nothing visible. Raise albedo and add a small emissive (volcano ground) instead.
+- A mesh with only top/bottom vertices (frustum beams) interpolates alpha linearly; do not add per-height fades, they zero a vertex and the mesh vanishes. Nest 3-4 shafts with falloff for soft volumetric-looking beams.
+- Flat emissive slabs (neon signs) blow out to a pale mint after AgX; add an emissive LED-matrix texture (metric UVs, `uv_transform` scale for tile size) and lower the intensity.
+- Voronoi crack textures read as straight polygons: domain-warp the cell coordinates and jitter the edge distance.
+- `tools/shot.sh` style scripts run a specific binary (debug); building release changes nothing in the shots. Check which binary a screenshot tool launches.
+- **Perf on a shared box:** under Xvfb software WSI with other GPU users, fps is bimodal (12/17/26/45-60) regardless of config, so fps cannot attribute cost. Add debug toggles (`NOSHADOW`, `NOSSAO`, `MAXLIGHTS=N`, `MESHDIV=K`, `--res WxH`) and A/B alternating binaries with medians (`ab_bench.sh`). Findings for the city: post effects (DoF, volumetric fog, bloom) dominate when the GPU is free; shadows ~+1 fps, light count, resolution and mesh count made no difference in the slow mode. Env toggles must carry the game prefix (`CHEESE_NOSSAO`): bare names do nothing and silently invalidate a sweep. Never `pgrep -f` inside a wait loop on its own pattern.
+- Next perf step would be GPU timestamp queries per pass or an idle machine / real window.

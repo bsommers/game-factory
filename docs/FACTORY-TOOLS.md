@@ -7,6 +7,7 @@ Reusable pieces, born from real problems. Add to this list whenever a bug or man
 | `tools/godot.sh` | project-local Godot 4.7.2 wrapper | setup |
 | `tools/shot.sh <scene\|model:id> out.png` | real GPU frame in a private Xvfb, never the desktop; prints mean/std (std<0.01 = blank) | agents verifying visuals |
 | `tools/shot_bevy.sh <level> out.png` | Bevy/wgpu game screenshot in a private Xvfb (X11 forced, Vulkan, `GAME_BIN`), needs `--level/--shot` in the game | Cheesemageddon DeviceLost under Wayland/Xvfb |
+| `tools/bench.sh <level\|all>` / `tools/ab_bench.sh <level> <binA> <binB> [runs]` | frame-time benchmark under private Xvfb (software WSI, `GAME_BIN`) printing a `BENCH` line (fps, p50/p95/p99, mesh/light counts); the A/B script alternates binaries and reports medians. Needs `render/bench.rs` (`--bench`, `--bench-frames N`) | Cheesemageddon city perf hunt |
 | `tools/fetch_textures.mjs [--config sets.json] [--res 1k\|2k]` | zero-dep Poly Haven CC0 PBR (color/normal/rough) + HDRI fetcher with slug fallbacks, writes MANIFEST.json + INDEX.md | Cheesemageddon photoreal levels |
 | `tools/gen_audio.py [--out dir] [--only a,b]` | numpy-only procedural sfx/ambience/music WAV synth (FPS example set) | Cheesemageddon audio |
 | `tools/build_fatniss.py` | example: procedural Blender character to rigged, animated glb (Idle/Run/Shoot) + `--verify` previews; run `blender --background --python` | Cheesemageddon Fatniss |
