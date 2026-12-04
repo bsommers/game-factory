@@ -1,0 +1,216 @@
+{
+  "id": "hires-voxel-open-world",
+  "name": "Hi-res Voxel Open World",
+  "description": "Minecraft-like third-person sandbox with tiny 0.125 m voxels: mine, craft and place blocks in a seeded chunked world, drawn by a Canvas2D software voxel renderer.",
+  "genre": [
+    "adventure",
+    "building",
+    "sandbox",
+    "exploration",
+    "survival"
+  ],
+  "camera": "third-person-3d",
+  "render": {
+    "tech": "canvas2d-pixel",
+    "dimension": "3d",
+    "resolution": {
+      "width": 320,
+      "height": 180,
+      "scaling": "integer-nearest",
+      "integerOnly": true,
+      "renderScaleTiers": [
+        1,
+        0.75,
+        0.5
+      ]
+    },
+    "notes": "Software voxel ray-march or column projection into a 320x180 buffer, upscaled with nearest neighbour; chunks are 16x16x16 Uint8Arrays and a voxel is 0.125 m."
+  },
+  "palette": {
+    "policy": "ramps",
+    "maxColors": 64,
+    "rampSize": 4,
+    "notes": "One BLOCK_COLOR per block id plus 3 shade steps for face lighting."
+  },
+  "art": {
+    "kit": "art-kit",
+    "outline": "none",
+    "settings": {
+      "voxelMeters": 0.125,
+      "blockColors": "voxel-craft BLOCK_COLOR"
+    }
+  },
+  "character": {
+    "kit": "character-kit",
+    "rig": "param-rig",
+    "animFps": 12
+  },
+  "audio": {
+    "engine": "chip-pulse",
+    "channels": 4,
+    "bitDepth": 8,
+    "sampleRate": 22050,
+    "mood": "calm"
+  },
+  "fx": [
+    {
+      "id": "particles",
+      "default": true
+    },
+    {
+      "id": "screen-shake",
+      "default": false,
+      "strength": 0.2
+    },
+    {
+      "id": "scanlines",
+      "default": false,
+      "strength": 0.1
+    }
+  ],
+  "physics": {
+    "model": "AABB vs solid voxels with gravity, jump and axis-separated sliding",
+    "fixedStep": 0.016666666666666666
+  },
+  "worldgen": {
+    "method": "seeded value-noise heightmap in 16^3 chunks generated on read, with ore veins, trees and crops",
+    "seeded": true
+  },
+  "input": {
+    "scheme": "WASD move + mouse look, click to mine, right click to place, number keys for hotbar",
+    "devices": [
+      "keyboard",
+      "mouse",
+      "gamepad"
+    ]
+  },
+  "performance": {
+    "targetFps": 60,
+    "frameBudgetMs": 12,
+    "minDevice": "mid",
+    "drawCalls": 1,
+    "memoryMB": 128,
+    "fallbackTier": "top-down-arcade"
+  },
+  "swarm": {
+    "shape": "contract-first; voxel lib and session agents first, then renderer, characters, HUD and QA bot",
+    "agentCount": [
+      8,
+      12
+    ],
+    "roles": [
+      {
+        "role": "architect (ARCHITECTURE.md contract)",
+        "model": "opus"
+      },
+      {
+        "role": "art agents (sprites, tiles, scenery)",
+        "model": "sonnet"
+      },
+      {
+        "role": "sim/gameplay agents",
+        "model": "sonnet"
+      },
+      {
+        "role": "audio agents",
+        "model": "sonnet"
+      },
+      {
+        "role": "render/UI shell",
+        "model": "sonnet"
+      },
+      {
+        "role": "QA bot + verification",
+        "model": "sonnet"
+      },
+      {
+        "role": "boilerplate, lint, docs",
+        "model": "haiku"
+      }
+    ]
+  },
+  "verification": [
+    "node --test passes",
+    "columnHeight is stable for a seed",
+    "mine and place rules covered by unit tests",
+    "craft and stamp recipes covered by unit tests",
+    "FPS >= 55 at 320x180 on mid device",
+    "screenshots readable at 1x"
+  ],
+  "pitfalls": [
+    "chunk generation hitches: generate on read, cap per frame",
+    "mesh or ray cost grows with view radius: cap sample radius",
+    "floating placement: require a solid neighbour",
+    "tunnelling through thin voxels at 0.125 m: sub-step physics"
+  ],
+  "examples": [
+    {
+      "game": "Microblocks",
+      "role": "reference"
+    }
+  ],
+  "tags": [
+    "voxel",
+    "pixel",
+    "3d",
+    "sandbox",
+    "crafting"
+  ],
+  "requires": {
+    "kits": [
+      "art-kit",
+      "character-kit",
+      "audio-kit"
+    ],
+    "libs": [
+      "voxel-craft"
+    ],
+    "skills": [
+      "hires-voxel-open-world"
+    ]
+  },
+  "tech": {
+    "dependencies": "none",
+    "choices": [
+      "Canvas2D software renderer",
+      "16x16x16 Uint8Array chunks",
+      "seeded value noise"
+    ],
+    "limits": [
+      "view radius of a few hundred voxels at 60 fps on mid tier",
+      "no real-time lighting beyond per-face shade steps"
+    ]
+  },
+  "recommend": {
+    "keywords": {
+      "voxel": 8,
+      "minecraft": 8,
+      "sandbox": 4,
+      "open world": 4,
+      "craft": 3,
+      "mining": 3,
+      "mine": 3,
+      "blocks": 2
+    },
+    "anti": {
+      "platformer": 3,
+      "fps": 4,
+      "isometric": 3
+    },
+    "cost": 3,
+    "platforms": [
+      "web",
+      "desktop"
+    ],
+    "pros": [
+      "mine-craft-build loop is a strong hook",
+      "pure testable voxel lib"
+    ],
+    "cons": [
+      "software renderer limits view distance",
+      "needs a hotbar and crafting UI"
+    ]
+  },
+  "themingGuide": "THEMING.md",
+  "version": "1.0.0"
+}

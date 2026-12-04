@@ -32,3 +32,6 @@ Deterministic, browser-safe. Mesh = `{positions, indices, normals?, uvs?, colors
 
 ## gltf-anim.js (animated .glb)
 Browser-safe. `parseAnimGLB(bytes)` -> `{nodes, meshes, skins, animations, materials, images, warnings}`; `AnimPlayer` (play/setState/crossfade/update, `skinned()` CPU skinning, `jointMatrices()` for GPU), lower-level `poseAt`, `worldMatrices`, `jointMatrices`, `skinPrimitive`, `posedBounds`, `guessStates`, `mergeAnimGLB(base, [{data, name, prefix?, clips?, rename?}])`. glTF = metres, Y up. Draco/meshopt rejected with `UnsupportedError`. Factory side: `anim.inspect|import|merge|sample`, skill `animated-models`.
+
+## voxel-craft.js (optional, opt in with `--libs voxel-craft`)
+Pure ESM, no imports, no DOM. Seeded chunked voxel world (0.125 m voxels, 16x16x16 `Uint8Array` chunks generated on read): `BLOCKS`, `BLOCK_COLOR`, `createWorld`, `getBlock`/`setBlock`, `columnHeight`, `createInventory`, `tryMine`/`tryPlace` (`{ok, reason}`), `recipes`/`tryCraft`, `stampCost`/`tryStamp` (Microcenter and pizza-place buildings). Contract: `microblocks/ARCHITECTURE.md`, Voxel library. Preset: `hires-voxel-open-world`. Tests: `test/lib/voxel-craft.test.mjs`.

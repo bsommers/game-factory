@@ -19,3 +19,4 @@ export * as boss3d from './boss3d.js';
 export * as limb3d from './limb3d.js';
 export * as vfx3d from './vfx3d.js';
 export * as level3d from './level3d.js';
+export * as voxelCraft from './voxel-craft.js';

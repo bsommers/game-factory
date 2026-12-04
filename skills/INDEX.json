@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "count": 30,
+  "count": 31,
   "skills": [
     {
       "name": "add-fx",
@@ -912,6 +912,53 @@
         "shot.sh",
         "visual",
         "xvfb"
+      ]
+    },
+    {
+      "name": "hires-voxel-open-world",
+      "description": "Build a Minecraft-like high-resolution voxel open world (small voxels, mine, craft, build) with the voxel-craft lib and the hires-voxel-open-world style.",
+      "triggers": [
+        "voxel",
+        "minecraft",
+        "mine",
+        "craft",
+        "build",
+        "sandbox",
+        "open world",
+        "blocks",
+        "0.125"
+      ],
+      "needs": [],
+      "outputs": [
+        "src/lib/voxel-craft.js",
+        "config/style.json"
+      ],
+      "model": "sonnet",
+      "cost": "medium",
+      "capabilities": [
+        "styles.recommend",
+        "styles.apply"
+      ],
+      "kits": [],
+      "file": "hires-voxel-open-world.md",
+      "commands": [],
+      "steps": [
+        "Style preset id: `hires-voxel-open-world` (`styles.apply {project, style:\"hires-voxel-open-world\"}`). Fallback tier: `top-down-arcade`.",
+        "Lib: `voxel-craft.js` (optional lib; add with `--libs voxel-craft`). Pure ESM, no DOM.",
+        "In the game, write an `ARCHITECTURE.md` with a \"Voxel library\" section that uses the same API: `BLOCKS`, `createWorld`, `getBlock`/`setBlock`, `columnHeight`, `tryMine`/`tryPlace`, `recipes`/`tryCraft`, `stampCost`/`tryStamp`. The reference is `microblocks/ARCHITECTURE.md`.",
+        "Put the session (player, physics, mine/place rays) in `src/sim/`; keep the lib free of game state."
+      ],
+      "keywords": [
+        "0.125",
+        "block",
+        "craft",
+        "hire",
+        "mine",
+        "minecraft",
+        "open",
+        "sandbox",
+        "voxel",
+        "world"
       ]
     },
     {
