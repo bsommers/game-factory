@@ -10,6 +10,10 @@ JS stays the reference implementation (`templates/web-project/src/lib/`). Rust/G
 | `world-gen.md` | `world-gen.js` (+ fairness validator) | `vectors/world-gen.json` | `reference/world-gen.mjs` |
 | `autopilot.md` | `autopilot-kit.js` | `vectors/autopilot.json` | `reference/autopilot.mjs` |
 
+v4 engine contracts (3D action and genre engines) live in `v4/` with JSON schemas in `v4/schemas/` and examples in `v4/examples/`:
+`combat3d`, `ai3d`, `boss3d`, `camera3d`, `locomotion3d`, `anim-graph`, `vfx3d`, `limb3d`, `level3d`, and `fighter2d` (2.5D versus
+fighter: motions, frame data, rules, snapshot, events; capabilities `fighter.validate` / `fighter.simulate`).
+
 ## Vector file schema
 ```json
 { "engine": "hazard-kit", "version": 1,

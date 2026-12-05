@@ -82,6 +82,14 @@ class Capabilities:
         """docs.learnings: Return docs/LEARNINGS*.md (mistakes and fixes from past games), optionally one game."""
         return self.call("docs.learnings", {"game": game})
 
+    def fighter_simulate(self, *, bar: float | None = None, cpu: list[int] | None = None, cpuLevel: int | None = None, events: int | None = None, fighters: list | None = None, frames: int | None = None, input: str | None = None, maxSeconds: float | None = None, project: str | None = None, roundTime: int | None = None, rounds: int | None = None, script: dict | None = None, seeds: Any | None = None):
+        """fighter.simulate: Run the deterministic fighter2d engine headless: a scripted duel between two fighters (script of held inputs per frame, optional CPU on the other side), or a CPU-vs-CPU round robin over N seeds (sides alternate) returning a win matrix, overall win rates and outliers beyond a bar; always returns a frame-data table per fighter."""
+        return self.call("fighter.simulate", {"bar": bar, "cpu": cpu, "cpuLevel": cpuLevel, "events": events, "fighters": fighters, "frames": frames, "input": input, "maxSeconds": maxSeconds, "project": project, "roundTime": roundTime, "rounds": rounds, "script": script, "seeds": seeds})
+
+    def fighter_validate(self, *, fighters: list | None = None, input: str | None = None, poses: list[str] | None = None, project: str | None = None):
+        """fighter.validate: Validate 2.5D versus-fighter definitions for the fighter2d engine: JSON-schema shape (spec/v4/schemas/fighter2d.schema.json) plus validateFighterDef semantics (pose vocabulary, motion commands, hitbox rules, hits <= active, duplicate move/fighter ids). Files may hold one fighter, an array, or a roster object."""
+        return self.call("fighter.validate", {"fighters": fighters, "input": input, "poses": poses, "project": project})
+
     def godot_detect(self, *, godot: str | None = None):
         """godot.detect: Find a Godot 4 binary (GODOT_BIN, PATH, $GODOT_TOOLS/*, ~/.local/share/godot) and report version, path, and whether xvfb-run / a display exist for screenshots."""
         return self.call("godot.detect", {"godot": godot})
@@ -365,6 +373,14 @@ class Capabilities:
     def registry_show(self, *, id: str, home: str | None = None, library: str | None = None):
         """registry.show: Show one catalogue asset in full (descriptor, library, preview path, conflicts). id is "asset-id" or "library:asset-id"."""
         return self.call("registry.show", {"id": id, "home": home, "library": library})
+
+    def remote_doctor(self, *, hosts: list[str] | None = None, hostsFile: str | None = None):
+        """remote.doctor: Check each configured build host: ssh reachability, OS, cores, node/npm/git/rsync/chrome/ffmpeg/godot/blender versions, and install suggestions. Installs nothing."""
+        return self.call("remote.doctor", {"hosts": hosts, "hostsFile": hostsFile})
+
+    def remote_run(self, *, command: list[str], hosts: list[str], env: list[str] | None = None, fetch: list[str] | None = None, hostsFile: str | None = None, parallel: bool | None = None, project: str | None = None, slot: str | None = None, timeoutSec: int | None = None):
+        """remote.run: Sync a project to build hosts (rsync over ssh, BatchMode), run a command there, fetch outputs back. Unreachable hosts are skipped (code 75), never retried. Output tail per host in data.results."""
+        return self.call("remote.run", {"command": command, "hosts": hosts, "env": env, "fetch": fetch, "hostsFile": hostsFile, "parallel": parallel, "project": project, "slot": slot, "timeoutSec": timeoutSec})
 
     def render_info(self):
         """render.info: Probe rendering support: cores, default thread count, Node version, WebGPU note."""

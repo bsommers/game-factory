@@ -6,7 +6,7 @@ needs: [a --web scaffold, Node 22+]
 outputs: [out/botplay.json, out/sheet.png]
 model: sonnet
 cost: low
-capabilities: [web.verify, web.botplay, web.validate-level, web.sheet, web.serve, project.run]
+capabilities: [web.verify, web.botplay, web.validate-level, web.sheet, web.serve, project.run, remote.run, remote.doctor]
 ---
 # Verify a web build
 
@@ -19,9 +19,11 @@ After any change to levels, sim or art in a `--web` project, and before a build 
 3. `web.sheet {project}` builds the sprite sheet when art changed.
 4. `web.serve {project}` serves the game locally for a manual look.
 5. `web.verify {project}` runs the whole gate; `project.run {project, task}` runs the project's own `test`, `build` or `check-imports`.
+6. Heavy runs (verify, screenshot sweeps, packaging) can go to a build host: `remote.doctor {}`, then `remote.run {project, hosts, command, fetch}` (docs/REMOTE-BUILDS.md).
 
 ## Gotchas
 - `project.run` executes the project's scripts, so only run it on projects you trust.
+- `remote.run` executes a command on another machine; hosts come only from the untracked `~/.config/game-factory/hosts.json`.
 - Never weaken a gate to get green; fix the level or the sim.
 - Load level data with static imports, not `fetch(new URL(..., import.meta.url))`; that breaks in the single-file build.
 

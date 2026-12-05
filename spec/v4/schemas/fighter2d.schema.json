@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fighter2d.schema.json",
+  "title": "fighter2d fighter definition",
+  "description": "A 2.5D versus fighter for templates/web-project/src/lib/fighter2d.js: movement, pushbox, hurtboxes, 18 normals, motion-input specials, an optional super and a throw. Units cm and frames (60 Hz), y up, rects relative to the feet along facing. Validate with fighter.validate (this schema + validateFighterDef semantic checks). Extra presentation keys (title, bio, color, model, height, ...) are allowed and ignored by the engine.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["id", "name", "health", "walkF", "walkB", "jumpV", "jumpH", "gravity", "weight", "pushbox", "hurtbox", "normals", "specials", "throw"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "style": { "type": "string", "description": "CPU hint: rushdown, zoner, archer, charge, grappler, aerial, unpredictable, ..." },
+    "health": { "type": "number", "minimum": 1 },
+    "walkF": { "type": "number", "minimum": 0.01, "description": "forward walk speed, cm/frame" },
+    "walkB": { "type": "number", "minimum": 0.01, "description": "back walk speed, cm/frame" },
+    "jumpV": { "type": "number", "minimum": 0.01, "description": "jump take-off vertical speed, cm/frame" },
+    "jumpH": { "type": "number", "minimum": 0.01, "description": "jump horizontal speed, cm/frame" },
+    "gravity": { "type": "number", "minimum": 0.01, "description": "cm/frame^2" },
+    "weight": { "type": "number", "minimum": 0.01, "description": "launch/knockback divisor" },
+    "stunMax": { "type": "number", "minimum": 1, "description": "dizzy threshold (default TUNE.stunMax 500)" },
+    "pushbox": {
+      "type": "object", "additionalProperties": false, "required": ["w", "h", "crouchH"],
+      "properties": { "w": { "type": "number", "minimum": 1 }, "h": { "type": "number", "minimum": 1 }, "crouchH": { "type": "number", "minimum": 1 } }
+    },
+    "hurtbox": {
+      "type": "object", "additionalProperties": false, "required": ["stand", "crouch", "air"],
+      "properties": {
+        "stand": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/rect" } },
+        "crouch": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/rect" } },
+        "air": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/rect" } }
+      }
+    },
+    "normals": {
+      "type": "object", "additionalProperties": false, "required": ["stand", "crouch", "air"],
+      "properties": { "stand": { "$ref": "#/$defs/buttons" }, "crouch": { "$ref": "#/$defs/buttons" }, "air": { "$ref": "#/$defs/buttons" } }
+    },
+    "specials": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["command", "move"],
+        "properties": { "command": { "$ref": "#/$defs/command" }, "move": { "$ref": "#/$defs/move" } }
+      }
+    },
+    "super": {
+      "type": "object", "additionalProperties": false, "required": ["command", "move"],
+      "properties": { "command": { "$ref": "#/$defs/command" }, "move": { "$ref": "#/$defs/move" } }
+    },
+    "throw": {
+      "type": "object", "additionalProperties": false, "required": ["range", "damage", "pose"],
+      "properties": { "range": { "type": "number", "minimum": 0 }, "damage": { "type": "number", "minimum": 0 }, "pose": { "type": "string" } }
+    }
+  },
+  "$defs": {
+    "rect": {
+      "type": "object", "additionalProperties": false, "required": ["x", "y", "w", "h"],
+      "description": "(x, y) = near-bottom corner relative to the feet, x along facing; w, h > 0",
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "w": { "type": "number", "minimum": 0.001 }, "h": { "type": "number", "minimum": 0.001 } }
+    },
+    "command": {
+      "type": "string",
+      "pattern": "^(\\[4\\]6|\\[2\\]8|236236|41236|63214|623|236|214|22)(P|K|LP|MP|HP|LK|MK|HK)$",
+      "description": "motion (numpad, relative to facing) + button; P / K = any punch / kick"
+    },
+    "buttons": {
+      "type": "object", "additionalProperties": false, "required": ["lp", "mp", "hp", "lk", "mk", "hk"],
+      "properties": { "lp": { "$ref": "#/$defs/move" }, "mp": { "$ref": "#/$defs/move" }, "hp": { "$ref": "#/$defs/move" }, "lk": { "$ref": "#/$defs/move" }, "mk": { "$ref": "#/$defs/move" }, "hk": { "$ref": "#/$defs/move" } }
+    },
+    "move": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "pose", "startup", "active", "recovery", "damage", "chip", "hitstun", "blockstun", "level", "pushback", "meterGain"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "pose": { "type": "string", "description": "pose vocabulary name (fighter2d POSES); unknown poses are a validateFighterDef error" },
+        "startup": { "type": "integer", "minimum": 1 },
+        "active": { "type": "integer", "minimum": 1 },
+        "recovery": { "type": "integer", "minimum": 0 },
+        "damage": { "type": "number", "minimum": 0 },
+        "chip": { "type": "number", "minimum": 0 },
+        "hitstun": { "type": "number", "minimum": 0 },
+        "blockstun": { "type": "number", "minimum": 0 },
+        "hitstop": { "type": "integer", "minimum": 0 },
+        "level": { "enum": ["high", "mid", "low", "overhead"] },
+        "pushback": { "type": "number", "minimum": 0 },
+        "cancel": { "enum": ["special", "super", null] },
+        "meterGain": { "type": "number", "minimum": 0 },
+        "strength": { "enum": ["light", "medium", "heavy", "super"] },
+        "stun": { "type": "number", "minimum": 0 },
+        "variance": { "type": "number", "minimum": 0, "maximum": 1 },
+        "hits": { "type": "integer", "minimum": 1 },
+        "knockdown": { "type": "boolean" },
+        "air": { "type": "boolean", "description": "air-only special" },
+        "hitbox": { "$ref": "#/$defs/rect" },
+        "launch": { "type": "object", "additionalProperties": false, "required": ["vx", "vy"], "properties": { "vx": { "type": "number" }, "vy": { "type": "number" } } },
+        "invuln": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 0 } },
+        "motion": {
+          "type": "array",
+          "items": { "type": "object", "additionalProperties": false, "required": ["from", "to"], "properties": { "from": { "type": "integer", "minimum": 1 }, "to": { "type": "integer", "minimum": 1 }, "vx": { "type": "number" }, "vy": { "type": "number" } } }
+        },
+        "projectile": {
+          "type": "object", "additionalProperties": false, "required": ["speed", "life", "w", "h", "y", "kind"],
+          "properties": { "speed": { "type": "number" }, "life": { "type": "integer", "minimum": 1 }, "w": { "type": "number", "minimum": 1 }, "h": { "type": "number", "minimum": 1 }, "y": { "type": "number" }, "x": { "type": "number", "description": "spawn offset along facing (default 50)" }, "vy": { "type": "number" }, "hits": { "type": "integer", "minimum": 1 }, "gravity": { "type": "number" }, "kind": { "type": "string", "minLength": 1 } }
+        },
+        "grab": {
+          "type": "object", "additionalProperties": false, "required": ["range", "damage"],
+          "properties": { "range": { "type": "number", "minimum": 0 }, "damage": { "type": "number", "minimum": 0 }, "hold": { "type": "integer", "minimum": 0 } }
+        }
+      }
+    }
+  }
+}

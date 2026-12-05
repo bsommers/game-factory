@@ -50,6 +50,29 @@ export function resolveSelection({ kits = [], libs = [] } = {}, template = TEMPL
   return { kits: KIT_NAMES.filter((x) => k.has(x)), libs: libNames.filter((x) => l.has(x)) };
 }
 
+/**
+ * Parse a `--with` string into {kits, libs}. Accepts several keys separated by spaces, `;` or `,`:
+ * "kits=all,libs=3d", "kits=all;libs=3d", "kits=art,audio libs=bvh", "audio,fx" (no key = kits). A comma continues the
+ * current key until the next `key=`. Unknown keys throw {code:'BAD_INPUT'}.
+ */
+export function parseWith(str) {
+  const out = { kits: [], libs: [] };
+  for (const part of String(str ?? '').split(/[\s;]+/).filter(Boolean)) {
+    let key = 'kits';
+    for (const tok of part.split(',').map((t) => t.trim()).filter(Boolean)) {
+      const m = /^([a-z]+)=(.*)$/i.exec(tok);
+      let v = tok;
+      if (m) {
+        key = m[1].toLowerCase();
+        if (!(key in out)) throw Object.assign(new Error(`unknown --with key "${m[1]}"; valid: kits=..., libs=...`), { code: 'BAD_INPUT' });
+        v = m[2];
+      }
+      if (v) out[key].push(v);
+    }
+  }
+  return out;
+}
+
 /** What a project currently has (so add is additive). */
 export function installedModules(project) {
   const kdir = join(project, 'src/kits'), ldir = LIBDIR(project);

@@ -11,7 +11,7 @@
     "description": {"type":"string","minLength":20},
     "version": {"type":"string","pattern":"^\\d+\\.\\d+\\.\\d+$"},
     "genre": {"type":"array","minItems":1,"items":{"type":"string"}},
-    "camera": {"type":"string","enum":["side-scroller","top-down","parallax-2.5d","isometric","first-person","third-person-3d","text-grid"]},
+    "camera": {"type":"string","enum":["side-scroller","top-down","parallax-2.5d","side-on-2.5d","isometric","first-person","third-person-3d","text-grid"]},
     "render": {"type":"object","additionalProperties":false,"required":["tech","resolution"],"properties":{
       "tech": {"type":"string","enum":["canvas2d-pixel","canvas2d-vector","webgl2-custom","webgl2-vendored-three","raycaster-canvas","shader-raymarch","terminal-text"]},
       "dimension": {"type":"string","enum":["2d","2.5d","3d","text"]},

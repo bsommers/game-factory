@@ -259,6 +259,41 @@ func (c *Client) DocsLearnings(ctx context.Context, in DocsLearningsInput) (*Env
 	return c.Call(ctx, "docs.learnings", in)
 }
 
+// FighterSimulateInput is the input of fighter.simulate.
+type FighterSimulateInput struct {
+	Bar        *float64       `json:"bar,omitempty"`        // flag pairings beyond bar/(1-bar) (default 0.75)
+	Cpu        []int64        `json:"cpu,omitempty"`        // script mode: CPU level per side for unscripted frames (null = idle)
+	CpuLevel   *int64         `json:"cpuLevel,omitempty"`   // matrix mode: both CPUs at this level (default 6)
+	Events     *int64         `json:"events,omitempty"`     // script mode: max events returned (default 200; hash covers all)
+	Fighters   []any          `json:"fighters,omitempty"`   // fighter objects or JSON paths (override input.fighters); 2+ for a matrix, exactly 2 for a script
+	Frames     *int64         `json:"frames,omitempty"`     // script mode: max fight frames (default 600)
+	Input      *string        `json:"input,omitempty"`      // sim JSON ({fighters:[paths], seeds, cpuLevel, maxSeconds, script, ...}); fighter paths resolve next to it
+	MaxSeconds *float64       `json:"maxSeconds,omitempty"` // matrix mode: per-match cap (default 300; unfinished = draw)
+	Project    *string        `json:"project,omitempty"`
+	RoundTime  *int64         `json:"roundTime,omitempty"`
+	Rounds     *int64         `json:"rounds,omitempty"`
+	Script     map[string]any `json:"script,omitempty"` // { A|B|<fighterId>: [{at, to?, input:{x,y,lp,mp,hp,lk,mk,hk}}] }, 1-based fight frames; turns on scripted-duel mode
+	Seeds      any            `json:"seeds,omitempty"`  // matrix mode: seed count (1..N) or explicit seeds (default 4); script mode uses the first
+}
+
+// FighterSimulate calls fighter.simulate: Run the deterministic fighter2d engine headless: a scripted duel between two fighters (script of held inputs per frame, optional CPU on the other side), or a CPU-vs-CPU round robin over N seeds (sides alternate) returning a win matrix, overall win rates and outliers beyond a bar; always returns a frame-data table per fighter.
+func (c *Client) FighterSimulate(ctx context.Context, in FighterSimulateInput) (*Envelope, error) {
+	return c.Call(ctx, "fighter.simulate", in)
+}
+
+// FighterValidateInput is the input of fighter.validate.
+type FighterValidateInput struct {
+	Fighters []any    `json:"fighters,omitempty"` // fighter objects or JSON paths
+	Input    *string  `json:"input,omitempty"`    // path to a fighter (or roster) JSON file, relative to project
+	Poses    []string `json:"poses,omitempty"`    // allowed move pose names (default: the fighter2d POSES vocabulary)
+	Project  *string  `json:"project,omitempty"`
+}
+
+// FighterValidate calls fighter.validate: Validate 2.5D versus-fighter definitions for the fighter2d engine: JSON-schema shape (spec/v4/schemas/fighter2d.schema.json) plus validateFighterDef semantics (pose vocabulary, motion commands, hitbox rules, hits <= active, duplicate move/fighter ids). Files may hold one fighter, an array, or a roster object.
+func (c *Client) FighterValidate(ctx context.Context, in FighterValidateInput) (*Envelope, error) {
+	return c.Call(ctx, "fighter.validate", in)
+}
+
 // GodotDetectInput is the input of godot.detect.
 type GodotDetectInput struct {
 	Godot *string `json:"godot,omitempty"` // explicit binary path to probe
@@ -1152,7 +1187,7 @@ type ProjectNewInput struct {
 	Solo  *bool    `json:"solo,omitempty"`  // web only: single-author game, no swarm tracker/SWARM.md/PLAYBOOK (guide.check treats swarm gaps as info)
 	Title *string  `json:"title,omitempty"` // game title
 	Web   *bool    `json:"web,omitempty"`   // browser (Canvas/ES-module) game instead of Godot (alias for lang js)
-	With  *string  `json:"with,omitempty"`  // web only: opt-in extras, e.g. "kits=art,audio" or "libs=collision3d,bvh" (kits: art,character,audio,fx,docs,raytrace,all; libs: any src/lib module, 3d, all; default: no kits and the 2D lib core only)
+	With  *string  `json:"with,omitempty"`  // web only: opt-in extras, e.g. "kits=art,audio", "libs=collision3d,bvh" or several keys "kits=all,libs=3d" / "kits=all;libs=fighter2d" (kits: art,character,audio,fx,docs,raytrace,all; libs: any src/lib module, 3d, all; default: no kits and the 2D lib core only)
 }
 
 // ProjectNew calls project.new: Scaffold a new game repo (web = zero-dep browser game with kits and tracker; otherwise a Godot project). Same as `factory new`.
@@ -1277,6 +1312,35 @@ type RegistryShowInput struct {
 // RegistryShow calls registry.show: Show one catalogue asset in full (descriptor, library, preview path, conflicts). id is "asset-id" or "library:asset-id".
 func (c *Client) RegistryShow(ctx context.Context, in RegistryShowInput) (*Envelope, error) {
 	return c.Call(ctx, "registry.show", in)
+}
+
+// RemoteDoctorInput is the input of remote.doctor.
+type RemoteDoctorInput struct {
+	Hosts     []string `json:"hosts,omitempty"`     // host names from the hosts config, or ["all"]
+	HostsFile *string  `json:"hostsFile,omitempty"` // hosts config path (default $GAME_FACTORY_HOSTS or ~/.config/game-factory/hosts.json)
+}
+
+// RemoteDoctor calls remote.doctor: Check each configured build host: ssh reachability, OS, cores, node/npm/git/rsync/chrome/ffmpeg/godot/blender versions, and install suggestions. Installs nothing.
+func (c *Client) RemoteDoctor(ctx context.Context, in RemoteDoctorInput) (*Envelope, error) {
+	return c.Call(ctx, "remote.doctor", in)
+}
+
+// RemoteRunInput is the input of remote.run.
+type RemoteRunInput struct {
+	Command    []string `json:"command"`             // argv to run in the synced copy; a single item is a shell line
+	Hosts      []string `json:"hosts"`               // host names from the hosts config, or ["all"]
+	Env        []string `json:"env,omitempty"`       // KEY=value pairs exported on the host
+	Fetch      []string `json:"fetch,omitempty"`     // project-relative paths to copy back (multi-host: out/remote/<host>/<path>)
+	HostsFile  *string  `json:"hostsFile,omitempty"` // hosts config path (default $GAME_FACTORY_HOSTS or ~/.config/game-factory/hosts.json)
+	Parallel   *bool    `json:"parallel,omitempty"`
+	Project    *string  `json:"project,omitempty"` // project directory to sync (default .)
+	Slot       *string  `json:"slot,omitempty"`    // separate work dir for concurrent jobs on one host
+	TimeoutSec *int64   `json:"timeoutSec,omitempty"`
+}
+
+// RemoteRun calls remote.run: Sync a project to build hosts (rsync over ssh, BatchMode), run a command there, fetch outputs back. Unreachable hosts are skipped (code 75), never retried. Output tail per host in data.results.
+func (c *Client) RemoteRun(ctx context.Context, in RemoteRunInput) (*Envelope, error) {
+	return c.Call(ctx, "remote.run", in)
 }
 
 // RenderInfoInput is the input of render.info.

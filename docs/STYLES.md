@@ -11,6 +11,7 @@ A **style preset** is a declarative bundle (`styles/presets/<id>/style.json`, va
 | `ascii-terminal` | text-grid | terminal-text | 80x24 | locked (16) | terminal-bell | low | 1/5 | 3-6 | KÄSEKRIEG |
 | `cartoon-vector` | side-scroller | canvas2d-vector | 1280x720 | free (4096) | procedural-webaudio | mid | 3/5 | 8-14 | KÄSEKRIEG |
 | `cel-shaded-toon-3d` | third-person-3d | webgl2-custom | 1280x720 | ramps (64) | procedural-webaudio | mid | 5/5 | 10-16 | PawFall |
+| `fighter-2.5d` | side-on-2.5d | webgl2-vendored-three | 1280x720 | free (4096) | procedural-webaudio | mid | 4/5 | 5-7 | super-mamsclub-fighter* |
 | `hires-voxel-open-world` | third-person-3d | canvas2d-pixel | 320x180 | ramps (64) | chip-pulse | mid | 3/5 | 8-12 | Microblocks* |
 | `isometric-tactics` | isometric | canvas2d-pixel | 480x270 | ramps (96) | fm | low | 3/5 | 9-15 | KÄSEKRIEG* |
 | `lowpoly-3d` | third-person-3d | webgl2-custom | 1280x720 | ramps (96) | procedural-webaudio | mid | 4/5 | 9-15 | catxzzon |
@@ -21,7 +22,7 @@ A **style preset** is a declarative bundle (`styles/presets/<id>/style.json`, va
 | `retro-8bit-sidescroller` | side-scroller | canvas2d-pixel | 320x180 | locked (32) | chip-pulse | low | 2/5 | 8-14 | PawFall*, catxzzon |
 | `top-down-arcade` | top-down | canvas2d-pixel | 320x240 | locked (48) | chip-pulse | low | 2/5 | 8-13 | catxzzon* |
 
-3D presets (`cel-shaded-toon-3d`, `lowpoly-3d`, `raytraced-3d`) use a small own WebGL2 renderer, or a vendored (never CDN) copy of three.js, and each names a performance fallback tier (render-scale ladder; `raytraced-3d` ends in a switch to `lowpoly-3d`). Nothing needs an install step. Their limits are stated in each preset's `tech.limits`.
+3D presets (`cel-shaded-toon-3d`, `lowpoly-3d`, `raytraced-3d`) use a small own WebGL2 renderer, or a vendored (never CDN) copy of three.js, and each names a performance fallback tier (render-scale ladder; `raytraced-3d` ends in a switch to `lowpoly-3d`). Nothing needs an install step. Their limits are stated in each preset's `tech.limits`. `fighter-2.5d` (2.5D versus fighter) renders rigged GLBs with vendored three.js on one side-on plane over the `fighter2d` engine; skill `make-versus-fighter`.
 
 ## Capabilities
 

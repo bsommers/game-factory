@@ -588,6 +588,91 @@ impl Client {
     }
 }
 
+/// Input of `fighter.simulate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct FighterSimulateInput {
+    /// flag pairings beyond bar/(1-bar) (default 0.75)
+    pub bar: Option<f64>,
+    /// script mode: CPU level per side for unscripted frames (null = idle)
+    pub cpu: Option<Vec<i64>>,
+    /// matrix mode: both CPUs at this level (default 6)
+    pub cpu_level: Option<i64>,
+    /// script mode: max events returned (default 200; hash covers all)
+    pub events: Option<i64>,
+    /// fighter objects or JSON paths (override input.fighters); 2+ for a matrix, exactly 2 for a script
+    pub fighters: Option<Vec<serde_json::Value>>,
+    /// script mode: max fight frames (default 600)
+    pub frames: Option<i64>,
+    /// sim JSON ({fighters:[paths], seeds, cpuLevel, maxSeconds, script, ...}); fighter paths resolve next to it
+    pub input: Option<String>,
+    /// matrix mode: per-match cap (default 300; unfinished = draw)
+    pub max_seconds: Option<f64>,
+    pub project: Option<String>,
+    pub round_time: Option<i64>,
+    pub rounds: Option<i64>,
+    /// { A|B|<fighterId>: [{at, to?, input:{x,y,lp,mp,hp,lk,mk,hk}}] }, 1-based fight frames; turns on scripted-duel mode
+    pub script: Option<serde_json::Value>,
+    /// matrix mode: seed count (1..N) or explicit seeds (default 4); script mode uses the first
+    pub seeds: Option<serde_json::Value>,
+}
+
+impl FighterSimulateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.bar { m.insert("bar".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.cpu { m.insert("cpu".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.cpu_level { m.insert("cpuLevel".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.events { m.insert("events".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.fighters { m.insert("fighters".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.frames { m.insert("frames".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.input { m.insert("input".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.max_seconds { m.insert("maxSeconds".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.round_time { m.insert("roundTime".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.rounds { m.insert("rounds".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.script { m.insert("script".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.seeds { m.insert("seeds".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// fighter.simulate: Run the deterministic fighter2d engine headless: a scripted duel between two fighters (script of held inputs per frame, optional CPU on the other side), or a CPU-vs-CPU round robin over N seeds (sides alternate) returning a win matrix, overall win rates and outliers beyond a bar; always returns a frame-data table per fighter.
+    pub fn fighter_simulate(&self, input: &FighterSimulateInput) -> Result<Envelope, Error> {
+        self.call("fighter.simulate", &input.to_json())
+    }
+}
+
+/// Input of `fighter.validate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct FighterValidateInput {
+    /// fighter objects or JSON paths
+    pub fighters: Option<Vec<serde_json::Value>>,
+    /// path to a fighter (or roster) JSON file, relative to project
+    pub input: Option<String>,
+    /// allowed move pose names (default: the fighter2d POSES vocabulary)
+    pub poses: Option<Vec<String>>,
+    pub project: Option<String>,
+}
+
+impl FighterValidateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.fighters { m.insert("fighters".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.input { m.insert("input".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.poses { m.insert("poses".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// fighter.validate: Validate 2.5D versus-fighter definitions for the fighter2d engine: JSON-schema shape (spec/v4/schemas/fighter2d.schema.json) plus validateFighterDef semantics (pose vocabulary, motion commands, hitbox rules, hits <= active, duplicate move/fighter ids). Files may hold one fighter, an array, or a roster object.
+    pub fn fighter_validate(&self, input: &FighterValidateInput) -> Result<Envelope, Error> {
+        self.call("fighter.validate", &input.to_json())
+    }
+}
+
 /// Input of `godot.detect`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct GodotDetectInput {
@@ -2658,7 +2743,7 @@ pub struct ProjectNewInput {
     pub title: Option<String>,
     /// browser (Canvas/ES-module) game instead of Godot (alias for lang js)
     pub web: Option<bool>,
-    /// web only: opt-in extras, e.g. "kits=art,audio" or "libs=collision3d,bvh" (kits: art,character,audio,fx,docs,raytrace,all; libs: any src/lib module, 3d, all; default: no kits and the 2D lib core only)
+    /// web only: opt-in extras, e.g. "kits=art,audio", "libs=collision3d,bvh" or several keys "kits=all,libs=3d" / "kits=all;libs=fighter2d" (kits: art,character,audio,fx,docs,raytrace,all; libs: any src/lib module, 3d, all; default: no kits and the 2D lib core only)
     pub with: Option<String>,
 }
 
@@ -2953,6 +3038,75 @@ impl Client {
     /// registry.show: Show one catalogue asset in full (descriptor, library, preview path, conflicts). id is "asset-id" or "library:asset-id".
     pub fn registry_show(&self, input: &RegistryShowInput) -> Result<Envelope, Error> {
         self.call("registry.show", &input.to_json())
+    }
+}
+
+/// Input of `remote.doctor`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct RemoteDoctorInput {
+    /// host names from the hosts config, or ["all"]
+    pub hosts: Option<Vec<String>>,
+    /// hosts config path (default $GAME_FACTORY_HOSTS or ~/.config/game-factory/hosts.json)
+    pub hosts_file: Option<String>,
+}
+
+impl RemoteDoctorInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.hosts { m.insert("hosts".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.hosts_file { m.insert("hostsFile".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// remote.doctor: Check each configured build host: ssh reachability, OS, cores, node/npm/git/rsync/chrome/ffmpeg/godot/blender versions, and install suggestions. Installs nothing.
+    pub fn remote_doctor(&self, input: &RemoteDoctorInput) -> Result<Envelope, Error> {
+        self.call("remote.doctor", &input.to_json())
+    }
+}
+
+/// Input of `remote.run`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct RemoteRunInput {
+    /// argv to run in the synced copy; a single item is a shell line
+    pub command: Vec<String>,
+    /// host names from the hosts config, or ["all"]
+    pub hosts: Vec<String>,
+    /// KEY=value pairs exported on the host
+    pub env: Option<Vec<String>>,
+    /// project-relative paths to copy back (multi-host: out/remote/<host>/<path>)
+    pub fetch: Option<Vec<String>>,
+    /// hosts config path (default $GAME_FACTORY_HOSTS or ~/.config/game-factory/hosts.json)
+    pub hosts_file: Option<String>,
+    pub parallel: Option<bool>,
+    /// project directory to sync (default .)
+    pub project: Option<String>,
+    /// separate work dir for concurrent jobs on one host
+    pub slot: Option<String>,
+    pub timeout_sec: Option<i64>,
+}
+
+impl RemoteRunInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("command".to_string(), serde_json::to_value(&self.command).unwrap_or(Value::Null));
+        m.insert("hosts".to_string(), serde_json::to_value(&self.hosts).unwrap_or(Value::Null));
+        if let Some(v) = &self.env { m.insert("env".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.fetch { m.insert("fetch".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.hosts_file { m.insert("hostsFile".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.parallel { m.insert("parallel".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.slot { m.insert("slot".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.timeout_sec { m.insert("timeoutSec".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// remote.run: Sync a project to build hosts (rsync over ssh, BatchMode), run a command there, fetch outputs back. Unreachable hosts are skipped (code 75), never retried. Output tail per host in data.results.
+    pub fn remote_run(&self, input: &RemoteRunInput) -> Result<Envelope, Error> {
+        self.call("remote.run", &input.to_json())
     }
 }
 

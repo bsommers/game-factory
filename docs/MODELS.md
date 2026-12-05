@@ -51,3 +51,37 @@ Paths are relative to `project` (default `.`); outputs must stay inside it. Exis
 `tools/models/blender_roundtrip.py` (run by `models.blender-check`) imports each file with Blender's own importers and reports triangles, bounds, volume and manifold status (after merging doubles). Verified on Blender 5.3: obj, stl, ply, glb and gltf import natively with identical triangle counts and watertight meshes; glb/gltf bounds are in metres. Blender has no built-in 3MF importer, so 3MF is checked through a zip + XML fallback parser (flagged `nativeImport:false`). Blender is found via `blender` arg, `$BLENDER`, `PATH`, then `/snap/bin/blender`.
 
 Tests: `node --test test/models.test.mjs templates/web-project/test/lib/mesh.test.mjs` (Blender cases skip when it is absent). See also `docs/PRINTING.md`.
+
+## Procedural rigged characters (`tools/web/3d/build-character-glb.mjs`) and rig maps (`glb-rig-map.mjs`)
+`build-character-glb.mjs` turns a character spec JSON into a **skinned** GLB: smooth lofted/ellipsoid primitives, flat toon-friendly PBR
+materials (patterns such as `tabby`, `brindle`, `stripes`, two-tone suit `sides`/`below`/`front` become COLOR_0 vertex colours),
+distance-blended skin weights, and clips `idle` (guard bounce), `walk`, `win`. Output: metres, Y up, faces +Z, character's left = +X,
+feet on y=0, identity rest rotations (pose with parent-space Euler angles), canonical bones `hips spine chest neck head upperArm.L/R
+forearm.L/R hand.L/R thigh.L/R shin.L/R foot.L/R` plus `tail tail.001 tail.002` and `cape cape.001` when present, and a `headfront`
+marker. Species heads `human|dog|cat|rabbit`; ears `floppy|pointy|long|round`; snout, jowls, fangs, whiskers, brows (`angry`),
+glowing eyes; accessories cape (two-sided, own bones), collar (spikes, tag), domino mask, gloves, boots, belt, emblem
+(`ring|star|bolt|diamond|paw`, emissive), hat (`toilet|cap`) and a held prop (`plunger|staff`). The full spec is in the file header.
+Three.js comes from a game's vendored copy through `three-node-loader.mjs` (it uses no addons).
+```bash
+THREE_VENDOR=~/src/fun/<game>/vendor/three node --import tools/web/3d/three-node-loader.mjs \
+  tools/web/3d/build-character-glb.mjs spec.json out/cujo.glb           # -> out/cujo.glb: 1.3 MB, 34k tris, 22 bones, idle/walk/win
+```
+```json
+{ "name": "Cujo", "height": 1.9, "species": "dog",
+  "proportions": { "legLength": 0.41, "headRadius": 0.118, "shoulderWidth": 0.3, "chest": 1.35, "armThickness": 1.45 },
+  "materials": { "fur": { "color": "#d49a4f", "pattern": [{ "type": "front", "color": "#f0d29c", "width": 0.38 }] },
+                 "muzzle": { "color": "#2a1d17" }, "cape": { "color": "#d01820" }, "capeLining": { "color": "#8e0f14" } },
+  "body": { "torso": "fur", "arms": "fur", "legs": "fur", "hands": "fur", "feet": "fur", "head": "fur", "neck": "fur", "tail": "fur" },
+  "head": { "snout": { "length": 0.062, "width": 0.066, "height": 0.054, "material": "muzzle" }, "jowls": true, "ears": { "type": "floppy", "length": 0.13 } },
+  "tail": { "type": "short", "length": 0.2 }, "cape": { "material": "cape", "lining": "capeLining", "length": 0.62 },
+  "collar": { "material": "#6b3f1f", "tag": "#e3bd45" } }
+```
+Worked examples (Cujo, Kujo, Tripper Dipper, Toilet Hat): `super-mamsclub-fighter/tools/assets/specs/`. Check the result with
+`glb-roundtrip-check.mjs` and look at it with a posed preview (`super-mamsclub-fighter/tools/assets/preview.mjs --clip idle`).
+
+`glb-rig-map.mjs model.glb [--json]` maps any rigged or part GLB onto those canonical keys (`hips ... rFoot, tail`): Mixamo
+(`mixamorig:LeftArm`), Meshy/Blender rigify-basic (`upper_arm.L`, `spine.003`; chest = parent of the shoulder chain, hips = parent of
+the thighs), custom quadruped rigs (`FrontL_Upper`, `HindUpper.L`: front legs -> arms) and unskinned part models (mesh node names).
+It also reports rig type, bind-pose height, forward axis (from a `headfront` node, or head vs hips for quadrupeds) and a guessed
+`{idle, walk, run, win, special, intro}` clip map; pass overrides as `rigMap(bytes, {bones, clips, forward})`. It needs the factory's
+`gltf-anim.js` (found next to the factory templates or a game's `src/lib`, or set `GLTF_ANIM`).

@@ -1,0 +1,241 @@
+{
+  "id": "fighter-2.5d",
+  "name": "2.5D versus fighter",
+  "description": "One-on-one versus fighting game: rigged 3D GLB characters fight on a single 2D plane seen side-on (vendored three.js), driven by the deterministic 60 Hz fighter2d frame-data engine with procedural rig-neutral poses.",
+  "genre": [
+    "versus fighter",
+    "fighting",
+    "1v1",
+    "arcade"
+  ],
+  "camera": "side-on-2.5d",
+  "render": {
+    "tech": "webgl2-vendored-three",
+    "dimension": "2.5d",
+    "resolution": {
+      "width": 1280,
+      "height": 720,
+      "scaling": "dpr-adaptive",
+      "integerOnly": false,
+      "renderScaleTiers": [
+        1,
+        0.75,
+        0.5
+      ]
+    },
+    "notes": "Side-on perspective camera (looks along -Z, FOV ~30 deg) framing the fighters' midpoint and zooming with their gap, clamped to the stage; fight plane z = 0, sim x/100 -> metres. Toon/PBR-lite stage, soft shadows, DOM HUD over the canvas."
+  },
+  "palette": {
+    "policy": "free",
+    "maxColors": 4096,
+    "notes": "Characters keep their model textures; per-fighter accent colour for HUD, sparks and select screen; stage palettes per venue."
+  },
+  "art": {
+    "kit": "art-kit",
+    "outline": "none",
+    "settings": {
+      "characters": "rigged GLB (Mixamo, rigify, custom, or part-pivot meshes) normalised to a play height",
+      "poses": "tools/3d/pose-lib (rig-neutral procedural poses for the fighter2d pose vocabulary)",
+      "stages": "procedural three.js geometry per stage plus a background crowd"
+    }
+  },
+  "character": {
+    "kit": "character-kit",
+    "rig": "skinned-3d",
+    "animFps": 60,
+    "settings": {
+      "boneMap": "canonical humanoid set (hips, spine, chest, neck, head, arms, legs, tail) in assets/models/manifest.json",
+      "clips": "optional walk/run/idle/win clips as a base under procedural move poses"
+    }
+  },
+  "audio": {
+    "engine": "procedural-webaudio",
+    "channels": 16,
+    "bitDepth": 16,
+    "sampleRate": 44100,
+    "mood": "punchy hits by strength, announcer stingers as synth jingles, short loop per stage"
+  },
+  "fx": [
+    {
+      "id": "particles",
+      "default": true,
+      "note": "hit sparks sized and coloured by strength; distinct block sparks; dust on land"
+    },
+    {
+      "id": "screen-shake",
+      "default": true,
+      "strength": 0.4,
+      "note": "heavy hits and supers only; hitstop itself comes from the sim (snapshot.hitstop)"
+    },
+    {
+      "id": "vignette",
+      "default": true,
+      "strength": 0.25,
+      "note": "also used to darken the stage for the super flash"
+    },
+    {
+      "id": "bloom",
+      "default": false,
+      "strength": 0.2
+    },
+    {
+      "id": "motion-blur",
+      "default": false,
+      "strength": 0.2,
+      "note": "KO slow-mo only"
+    }
+  ],
+  "physics": {
+    "model": "fighter2d: pushboxes, hitbox/hurtbox rects, frame data (startup/active/recovery), blockstun/hitstun, projectiles, juggles",
+    "fixedStep": 0.016666666666666666
+  },
+  "worldgen": {
+    "method": "none: hand-built stages (one builder per stage id, procedural geometry)",
+    "seeded": true
+  },
+  "input": {
+    "scheme": "two players: stick/WASD + six buttons (LP MP HP LK MK HK); numpad motions (236, 623, [4]6 ...); remappable",
+    "devices": [
+      "keyboard",
+      "gamepad",
+      "touch"
+    ]
+  },
+  "performance": {
+    "targetFps": 60,
+    "frameBudgetMs": 12,
+    "minDevice": "mid",
+    "drawCalls": 300,
+    "triangles": 400000,
+    "memoryMB": 384,
+    "fallbackTier": "render-scale 0.5, shadows off, crowd off"
+  },
+  "swarm": {
+    "shape": "contract-first: ARCHITECTURE.md fixes roster ids, fighter def, snapshot, bus events and the asset manifest; then sim, assets, view, shell (+ infra) in parallel with disjoint ownership",
+    "agentCount": [
+      5,
+      7
+    ],
+    "roles": [
+      {
+        "role": "architect (contract, ownership, integration)",
+        "model": "sonnet"
+      },
+      {
+        "role": "sim agent (fighter2d, roster, CPU, ladder, frame data)",
+        "model": "sonnet"
+      },
+      {
+        "role": "assets agent (GLB intake, clip merges, texture shrink, manifest bones)",
+        "model": "sonnet"
+      },
+      {
+        "role": "view agent (three.js scene, poses, camera, fx, gallery)",
+        "model": "sonnet"
+      },
+      {
+        "role": "shell agent (menus, select screens, HUD, input, audio)",
+        "model": "sonnet"
+      },
+      {
+        "role": "searches, mechanical edits",
+        "model": "haiku"
+      }
+    ]
+  },
+  "verification": [
+    "fighter.validate passes for every roster def",
+    "fighter2d unit tests: motion parser, frame data, block/throw/combo rules, determinism + clone",
+    "fighter.simulate / tools/fighter-balance.mjs: no CPU-vs-CPU pairing beyond 75/25",
+    "botplay: a level-8 CPU wins >= 80% of seeds against each ladder opponent",
+    "docs/FRAME-DATA.md up to date (tools/fighter-frame-data.mjs --check)",
+    "headless screenshot shows a fight frame with both models loaded; pose gallery contact sheet has no broken limbs"
+  ],
+  "pitfalls": [
+    "per-rig euler pose tables break on the next rig: measure the rig and aim bones (pose-lib)",
+    "Meshy exports one clip per file: merge clips that share a rig",
+    "40+ MB GLBs: shrink embedded textures before Pages",
+    "motion inputs typed by a CPU must go through the same parser as a human",
+    "sim must stay pure: no DOM, three.js, Date or Math.random"
+  ],
+  "examples": [
+    {
+      "game": "super-mamsclub-fighter",
+      "role": "reference"
+    }
+  ],
+  "tags": [
+    "3d",
+    "2.5d",
+    "fighting",
+    "versus",
+    "three.js",
+    "frame-data"
+  ],
+  "requires": {
+    "kits": [
+      "audio-kit",
+      "fx-kit"
+    ],
+    "libs": [
+      "fighter2d",
+      "fighter-cpu"
+    ],
+    "skills": [
+      "make-versus-fighter",
+      "animated-models"
+    ]
+  },
+  "tech": {
+    "dependencies": "vendored-only",
+    "choices": [
+      "fighter2d deterministic engine + fighter-cpu",
+      "tools/3d/pose-lib procedural poses over optional clips",
+      "DOM HUD over the WebGL canvas"
+    ],
+    "limits": [
+      "two fighters on one plane",
+      "about 400k triangles on screen",
+      "one shadow-casting light"
+    ]
+  },
+  "recommend": {
+    "keywords": {
+      "fighting game": 9,
+      "fighter": 7,
+      "versus": 7,
+      "vs": 3,
+      "1v1": 6,
+      "one-on-one": 6,
+      "combo": 4,
+      "special move": 6,
+      "frame data": 6,
+      "street fighter": 6,
+      "2.5d": 4,
+      "arcade": 2,
+      "tournament": 3
+    },
+    "anti": {
+      "platformer": 4,
+      "open world": 5,
+      "shooter": 4,
+      "racing": 5,
+      "terminal": 6
+    },
+    "cost": 4,
+    "platforms": [
+      "web",
+      "desktop"
+    ],
+    "pros": [
+      "deterministic sim, tests and bots prove balance",
+      "reuses rigged characters from sibling games"
+    ],
+    "cons": [
+      "needs rigged models and pose QA",
+      "balance takes many simulated matches"
+    ]
+  },
+  "themingGuide": "THEMING.md",
+  "version": "1.0.0"
+}

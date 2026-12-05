@@ -14,7 +14,7 @@ const ALIASES = { new: 'project.new', sync: 'project.sync', run: 'project.run', 
 
 const USAGE = `factory <command> [args] [--json] [--yes]
   new <dir> "<Title>" [--web]     scaffold a game repo           sync <dir>   refresh its tooling
-      web options: --with kits=art,audio,fx,character,docs,raytrace|all (default none)  --solo (no swarm tooling)
+      web options: --with kits=art,audio,fx,character,docs,raytrace|all[,libs=<lib>,..|3d|all] (or ';' / repeat --with)  --libs a,b  --solo
                   --menu default|none (start/pause menu; default on, see docs/MENU.md in the game)
   test|shot|build [project]       run a project task             run <task> [--project dir]
   kits list|show <name>           content kits and engines       swarm plan|next|track|status
@@ -43,7 +43,7 @@ function parse(cap, rest, pre = {}) {
     if (t === 'integer' || t === 'number') val = Number(val);
     else if (t === 'array') val = String(val).split(',');
     else if (t === 'object') { try { val = JSON.parse(val); } catch { throw new Error(`--${key} must be JSON`); } }
-    input[key] = val;
+    input[key] = key === 'with' && input.with !== undefined ? `${input.with} ${val}` : val; // --with repeats accumulate
   }
   const slots = [...(cap.inputSchema.required || []), ...Object.keys(props).filter((p) => !(cap.inputSchema.required || []).includes(p) && (props[p].type === 'string'))];
   slots.filter((s) => input[s] === undefined && props[s]?.type !== 'boolean').forEach((s, k) => { if (pos[k] !== undefined) input[s] = pos[k]; });
