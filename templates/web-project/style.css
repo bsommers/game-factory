@@ -1,6 +1,27 @@
-html,body{margin:0;height:100%;background:#000;color:#e8e6f0;font-family:monospace,ui-monospace,"Courier New",Courier;overflow:hidden}
-#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-#game{max-width:100vw;max-height:100vh;aspect-ratio:16/9;width:100%;image-rendering:pixelated;background:#000}
+html,body{margin:0;width:100%;height:100%;background:#000;color:#e8e6f0;font-family:monospace,ui-monospace,"Courier New",Courier;overflow:hidden;
+  overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{position:fixed;inset:0}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+/* size is set by src/ui/fit.js (fitCanvas); the min() is the no-JS fallback */
+#game{width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;height:auto;flex:none;image-rendering:auto;background:#000;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none}
+#game.pixelated{image-rendering:pixelated}
+button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.hud-btn{position:fixed;z-index:9;top:calc(env(safe-area-inset-top) + 8px);left:calc(env(safe-area-inset-left) + 8px);width:48px;height:48px;font-size:22px;line-height:1;
+  color:#e8e6f0;background:rgba(10,8,16,.5);border:1px solid #9b91ad;cursor:pointer;touch-action:manipulation;opacity:.7}
+.hud-btn:hover,.hud-btn:focus-visible{opacity:1}
+.hud-btn[hidden],body.touch-mode .hud-btn{display:none}
+/* portrait-phone hint, toggled by fit.js */
+#rotate-hint{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(5,4,10,.88);text-align:center;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#rotate-hint[hidden]{display:none}
+.rotate-card{max-width:80vw;display:flex;flex-direction:column;align-items:center;gap:12px;font-size:18px}
+.rotate-icon{font-size:64px;animation:rot 2.4s ease-in-out infinite}
+.rotate-card p{margin:0}
+@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){.rotate-icon{animation:none}}
 /* ---- Start / pause menu (src/ui/startmenu.js, docs/MENU.md). Re-theme by overriding these variables. ---- */
 :root {
   --menu-bg: rgba(10, 8, 16, 0.86);
@@ -70,10 +91,22 @@ body.crt #stage::after {
   background: repeating-linear-gradient(to bottom, rgba(0,0,0,0.18) 0, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px);
 }
 
-/* on-screen action buttons (created by src/ui/touch.js on touch devices only) */
+/* On-screen action buttons (created by src/ui/touch.js, sized/placed there via layoutTouchButtons; shown only while body.touch-mode, set by src/ui/fit.js).
+   fit.js sets body.touch-gutter when the right letterbox gutter is >= 90 CSS px (plus --gutter-l / --gutter-r): the buttons then sit in that gutter, fully opaque.
+   Otherwise they float over the playfield at 0.55 opacity. */
 .touch-btn {
-  position: fixed; right: 4vmin; z-index: 5; width: 22vmin; height: 22vmin; max-width: 120px; max-height: 120px; border-radius: 50%;
-  font: bold 14px monospace; color: #fff; background: rgba(255, 160, 0, 0.55); border: 2px solid #fff8;
-  touch-action: none; user-select: none; -webkit-user-select: none;
+  display: none; position: fixed; z-index: 5; width: 64px; height: 64px; min-width: 40px; min-height: 40px; padding: 0; border-radius: 50%;
+  font: bold clamp(11px, 2.4vmin, 15px) monospace; color: #fff; background: rgba(255, 160, 0, 0.45); border: 2px solid rgba(255, 255, 255, 0.55);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
 }
+body.touch-mode .touch-btn { display: block; }
 .touch-btn:active { background: rgba(255, 160, 0, 0.85); }
+body:not(.touch-gutter) .touch-btn { opacity: 0.55; }
+body:not(.touch-gutter) .touch-btn:active { opacity: 0.9; }
+body.touch-gutter .touch-btn { opacity: 1; }
+/* Left-gutter move zone (touch.js): only when the left gutter is also wide enough. */
+.touch-zone { display: none; position: fixed; z-index: 4; top: 0; bottom: 0; left: env(safe-area-inset-left); width: var(--gutter-l, 0px); touch-action: none;
+  align-items: center; justify-content: center; color: rgba(255, 255, 255, 0.3); font: bold 12px monospace; letter-spacing: 2px;
+  background: radial-gradient(circle at 50% 70%, rgba(255, 255, 255, 0.10) 0, rgba(255, 255, 255, 0.10) 34px, transparent 36px); }
+body.touch-mode.touch-gutter-left .touch-zone { display: flex; }
+@media (pointer: coarse) { .mbtn { min-height: 48px; font-size: 16px; } #startmenu .panel { touch-action: pan-y; } }

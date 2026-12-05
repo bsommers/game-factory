@@ -14,6 +14,8 @@
 //              assignSurround(foes,center,{rx,dz,zMin,zMax}) -> Map uid -> {x,z}
 //   Camera     cameraCreate({length,viewW}) · cameraFollow(cam,targetX,dt) · cameraLock(cam,lo,hi) · cameraUnlock(cam) (starts GO) ·
 //              cameraClampX(cam,x,margin) · cameraNoteMove(cam) (clears GO once the camera has advanced)
+//   Boss frame (opt-in) bossCameraStep(cam,{heroX,bossX,entered},dt,{range,speed}) slides the LOCKED window toward the hero/boss midpoint ·
+//              bossKeepInFrame(cam,x,{margin}) keeps a boss a margin inside the frame (skip it while the boss is still entering)
 //   Waves      waveCreate(waves) · waveTrigger(wd,camX) -> wave|null (starts it) · waveDue(wd,dt) -> spawn entries now due ·
 //              waveCleared(wd,aliveFoes) -> true once (advances) · waveAllDone(wd)
 //   Dialogue   dlgCreate(secondsPerLine) · dlgPush(q,lines) · dlgStep(q,dt,skip) · dlgCurrent(q) -> {who,text,t}|null
@@ -149,6 +151,29 @@ export function cameraClampX(cam, x, margin = 40) {
   const lo = cam.x + margin;
   const hi = (cam.locked ? cam.lockHi : cam.x + cam.viewW) - margin;
   return clamp(x, lo, Math.max(lo, hi));
+}
+
+// ---------------------------------------------------------------- boss framing (opt-in, pure, deterministic)
+export const BOSS_CAM = Object.freeze({ range: 260, speed: 260, margin: 110 });
+/**
+ * Boss-fight framing. While the camera is locked (cameraLock), slide the window up to `range` px to the right of lockLo toward the
+ * hero/boss midpoint, at most `speed` px/s (smoothed), never past cam.maxX. Not locked: offset resets to 0 and the camera is untouched.
+ * target = {heroX, bossX = null (no boss alive), entered = true}. A boss that has not entered yet pulls the view toward the entrance (the right edge).
+ * Call it right after cameraFollow(). Mutates cam.x, cam.lockHi and cam.bossOff (plain data, survives structuredClone). Returns the offset.
+ */
+export function bossCameraStep(cam, { heroX = 0, bossX = null, entered = true } = {}, dt = 1 / 60, { range = BOSS_CAM.range, speed = BOSS_CAM.speed } = {}) {
+  if (!cam.locked) { cam.bossOff = 0; return 0; }
+  const maxOff = Math.max(0, Math.min(range, cam.maxX - cam.lockLo));
+  let target = 0;
+  if (bossX !== null && bossX !== undefined) target = entered ? clamp((heroX + bossX) / 2 - cam.viewW / 2 - cam.lockLo, 0, maxOff) : maxOff;
+  const off = cam.bossOff ?? 0, step = speed * dt;
+  cam.bossOff = off + clamp(target - off, -step, step);
+  cam.x = cam.lockLo + cam.bossOff; cam.lockHi = cam.x + cam.viewW;
+  return cam.bossOff;
+}
+/** Clamp a boss x to [cam.x + margin, cam.x + viewW - margin] so knockdowns never fling it out of frame. Do not call during its entrance. */
+export function bossKeepInFrame(cam, x, { margin = BOSS_CAM.margin } = {}) {
+  return clamp(x, cam.x + margin, Math.max(cam.x + margin, cam.x + cam.viewW - margin));
 }
 
 // ---------------------------------------------------------------- wave director

@@ -103,10 +103,16 @@ export function drawScene(ctx, s, t) {
   drawHud(ctx, s, t);
 }
 
-/** createRenderer(canvas, {style}) -> { render(snapshot, t), style }. style: 'toon' (1280x720) or 'pixel16' (384x216 nearest-upscaled). */
+/**
+ * createRenderer(canvas, {style}) -> { render(snapshot, t), style, setBacking(w, h), backing }.
+ * style: 'toon' (1280x720 logical units) or 'pixel16' (384x216 nearest-upscaled).
+ * setBacking(backW, backH) takes the device-pixel size from src/ui/fit.js (fit.backW x fit.backH); every draw then runs under
+ * ctx.setTransform(backW / 1280, 0, 0, backH / 720, 0, 0), so the draw code keeps logical units whatever the screen or DPR.
+ */
 export function createRenderer(canvas, { style = 'toon' } = {}) {
   canvas.width = VIEW.w; canvas.height = VIEW.h;
   const ctx = canvas.getContext('2d');
+  let backW = VIEW.w, backH = VIEW.h;
   let low = null, lctx = null;
   if (style === 'pixel16' && typeof document !== 'undefined' && document.createElement) {
     low = document.createElement('canvas'); low.width = PIXEL.w; low.height = PIXEL.h; lctx = low.getContext?.('2d') ?? null;
@@ -114,10 +120,18 @@ export function createRenderer(canvas, { style = 'toon' } = {}) {
   if (!lctx) { low = null; style = 'toon'; }
   return {
     style,
+    get backing() { return { w: backW, h: backH }; },
+    /** Resize the backing store (device px, capped at 3840x2160). Takes effect on the next render; tiny / non-finite values are ignored. */
+    setBacking(w, h) {
+      w = Math.round(Number(w)); h = Math.round(Number(h));
+      if (!(w >= 16 && h >= 9)) return;
+      backW = Math.min(w, 3840); backH = Math.min(h, 2160);
+    },
     render(snap, t = snap.t) {
-      if (!low) { drawScene(ctx, snap, t); return; }
+      if (canvas.width !== backW || canvas.height !== backH) { canvas.width = backW; canvas.height = backH; }
+      if (!low) { ctx.setTransform(backW / VIEW.w, 0, 0, backH / VIEW.h, 0, 0); drawScene(ctx, snap, t); return; }
       lctx.setTransform(PIXEL.k, 0, 0, PIXEL.k, 0, 0); drawScene(lctx, snap, t);
-      ctx.imageSmoothingEnabled = false; ctx.drawImage(low, 0, 0, PIXEL.w, PIXEL.h, 0, 0, VIEW.w, VIEW.h);
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(low, 0, 0, PIXEL.w, PIXEL.h, 0, 0, backW, backH);
     },
   };
 }

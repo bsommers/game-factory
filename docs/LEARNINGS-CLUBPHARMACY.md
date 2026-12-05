@@ -55,3 +55,26 @@ A 2.5D brawler built by a parallel agent swarm (11 modules: sim, render-ui, audi
 - Skills: after adding one, regenerate `skills/INDEX.json` (`writeGenerated()`); over-broad trigger words steal other skills' routes.
 - Several agents committing to one repo: give each its own branch/worktree and never touch the main checkout.
 - Re-screenshot after every visual fix: three agents shipped fixes they never looked at again.
+
+## Second harvest
+Four more pieces came out of the shipped game. They are now in the factory: `src/ui/fit.js`, the upgraded `src/ui/touch.js`, `bossCameraStep` in `brawler25d.js`, `tools/record-demo.mjs`, and `--stamps` / `--supersample` in `tools/model-to-sheet.mjs` (docs/GENRE-BRAWLER-25D.md).
+
+### Responsive
+- Fit the canvas from the visual viewport minus the safe-area insets, not from `innerWidth`: phones with notches and dynamic toolbars lie about both. Coalesce resize, orientationchange and visualViewport events through one rAF.
+- Keep logical units in the draw code and let the renderer own the backing store (`setTransform(backW/logical.w, ...)`). Letting CSS stretch a fixed 1280x720 canvas is blurry on 4K and wasteful on phones; capping the store at 3840x2160 keeps big screens affordable.
+- Touch buttons need to be shown by input history (touch last = show, keyboard or mouse last = hide), not by `'ontouchstart' in window`: iPads with keyboards and laptops with touchscreens both break that test.
+- A letterbox gutter of 90 CSS px or more is free real estate for the thumbs: put the action column there, opaque. Without it, overlay buttons need ~0.55 opacity or they hide the playfield.
+- Portrait phones get a "turn your phone" hint with a "Play anyway" escape; menus scale with the frame (`menuFit`) and only scroll as a last resort.
+
+### Boss framing
+- A locked arena that never moves makes a boss fight feel cramped: slide the locked window toward the hero/boss midpoint, bounded (about 260 px), speed-limited and clamped to the level bounds. It stays deterministic, so botplay and the bot's look-ahead clones are unaffected.
+- Keep the boss a margin (about 110 px) inside the frame so knockdowns never fling it off screen, but not during its entrance, or it pops in at the edge. A boss that has not entered yet should pull the view toward the entrance.
+
+### Demo video
+- Games run on rAF with no frame-step hook, so capture is realtime. Skip boring lead-ins with `@start` offsets (waited on the game's own clock `window.__game.t`, not wall time) instead of recording and cutting.
+- Record segments in parallel with `--jobs N`, one Chrome (own profile) per job; a 10-segment reel drops from the sum of the segments to roughly the longest.
+- Temp frames and profiles go under the project's `out/`, never `/tmp`; remove them in a `finally`.
+
+### Badge lettering and small details
+- Render sprite sheets at 2x, then halve (`--supersample 2`): single-pass renders alias thin lines and 1-2 px features.
+- Small text does not survive downscaling. Paint it as a pixel-snapped bitmap stamp on the final sheet pixels after the downscale (`--stamps`), at least 6 px tall, with a limited palette and 1 px outline; never let a resampler touch it.
