@@ -5,7 +5,7 @@ import {
   rmSync, unlinkSync, chmodSync, statSync,
 } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { syncModules, CORE_LIBS } from '../webtools/modules.mjs';
 
@@ -218,11 +218,18 @@ export function stripMenu(text) {
   return out.join('\n');
 }
 
-/** Genre overlays for web games: a template tree copied over the base web-project, plus the libs/kits and style it needs. */
+/** Genre overlays for web games: a template tree copied over the base web-project, plus the libs/kits and style it needs.
+ *  Optional: `copy` [[factoryPath, gamePath]] files shared with factory tools (copied after the overlay), `scripts` extra npm scripts. */
 export const GENRES = Object.freeze({
   'brawler-2.5d': {
     summary: 'playable 2.5D beat-em-up: brawler25d sim + bot, vector placeholder characters, one level, toon-2.5d-brawler style (docs/GENRE-BRAWLER-25D.md)',
-    libs: ['brawler25d', 'view25d', 'vec-toon', 'biped-rig'], kits: ['art', 'character', 'audio', 'fx'], style: 'toon-2.5d-brawler', doc: 'docs/GENRE-BRAWLER-25D.md',
+    libs: ['brawler25d', 'view25d', 'vec-toon', 'biped-rig'], kits: ['art', 'character', 'audio', 'fx'], style: 'toon-2.5d-brawler', doc: 'docs/GENRE-BRAWLER-25D.md', skill: 'brawler-25d',
+  },
+  'fighter-2.5d': {
+    summary: 'playable 2.5D versus fighter: fighter2d sim + fighter-cpu opponent + bot, two procedural GLB mannequins posed by pose-lib on vendored three.js, a 2-match ladder, fighter-2.5d style (docs/GENRE-FIGHTER-25D.md)',
+    libs: ['fighter2d', 'fighter-cpu'], kits: ['audio', 'fx'], style: 'fighter-2.5d', doc: 'docs/GENRE-FIGHTER-25D.md', skill: 'make-versus-fighter',
+    copy: [...['bones.js', 'library.js', 'poser.js'].map((f) => [`tools/web/3d/pose-lib/${f}`, `src/render/pose/${f}`]), ['docs/screens/genre-fighter-25d.png', 'docs/screens/genre-fighter-25d.png']],
+    scripts: { models: 'node scripts/build-models.mjs' },
   },
 });
 export const GENRE_IDS = Object.keys(GENRES);
@@ -275,16 +282,19 @@ export function scaffoldWeb({ dir, title, kits = [], libs = CORE_LIBS, solo = fa
   }
   if (genre) { // overlay AFTER the base tree so its files win; before menu stripping so --menu none still works
     cpSync(join(fact, 'templates/genres', genre), dir, { recursive: true, force: true });
-    fillFiles([join(dir, 'src/main.js')], fill);
+    for (const [from, to] of GENRES[genre].copy ?? []) { mkdirSync(dirname(join(dir, to)), { recursive: true }); cpSync(join(fact, from), join(dir, to)); }
+    fillFiles([join(dir, 'src/main.js'), join(dir, 'index.html')], fill);
     const pj = join(dir, 'package.json'), pkg = JSON.parse(readFileSync(pj, 'utf8'));
-    pkg.game = { ...(pkg.game || {}), genre }; writeFileSync(pj, JSON.stringify(pkg, null, 2) + '\n');
+    pkg.game = { ...(pkg.game || {}), genre }; if (GENRES[genre].scripts) pkg.scripts = { ...pkg.scripts, ...GENRES[genre].scripts };
+    writeFileSync(pj, JSON.stringify(pkg, null, 2) + '\n');
     const gdoc = join(fact, GENRES[genre].doc); if (existsSync(gdoc)) cpSync(gdoc, join(dir, 'docs/GENRE.md'));
   }
   fillGlobJs(join(dir, 'src/core'), fill);
   fillGlobJs(join(dir, 'src/ui'), fill);
   if (menu === 'none') {
-    rmSync(join(dir, 'src/ui'), { recursive: true, force: true });
-    rmSync(join(dir, 'test/ui'), { recursive: true, force: true });
+    // only the menu goes: main.js still imports src/ui/touch.js / fit.js (and a genre's HUD)
+    rmSync(join(dir, 'src/ui/startmenu.js'), { force: true });
+    rmSync(join(dir, 'test/ui/startmenu.test.mjs'), { force: true });
     const mj = join(dir, 'src/main.js');
     writeFileSync(mj, stripMenu(readFileSync(mj, 'utf8')));
   } else if (existsSync(join(tpl, 'docs/MENU.md'))) cpSync(join(tpl, 'docs/MENU.md'), join(dir, 'docs/MENU.md'));

@@ -2,6 +2,13 @@
 
 Games and asset libraries next to `game-factory` in `/home/bill/src/fun`, grouped by family. Family comes from each project's README (first 30 lines); an entry is `other` when the README does not say enough to place it. "Closest style" names a preset in [STYLES.md](STYLES.md) only where the comparison table or a README ties them; `-` means unknown.
 
+Genre starters: `factory new <dir> "<Title>" --web --genre <id>` scaffolds a small playable game of a family, with its libs, kits and style preset.
+
+| `--genre` | Family | What you get | Doc |
+|---|---|---|---|
+| `brawler-2.5d` | brawler | side-scrolling beat-em-up: `brawler25d` sim + bot, vector placeholder characters, one level with three waves and a boss, style `toon-2.5d-brawler` | [GENRE-BRAWLER-25D.md](GENRE-BRAWLER-25D.md) |
+| `fighter-2.5d` | versus fighter | one-on-one fighter: `fighter2d` + `fighter-cpu`, two procedural GLB mannequins (rushdown Red, zoner Blue) posed by pose-lib on vendored three.js, 2-match ladder, versus mode, HUD, style `fighter-2.5d` | [GENRE-FIGHTER-25D.md](GENRE-FIGHTER-25D.md) |
+
 Families: side-scroller, brawler, versus fighter, top-down pixel, 3d, first-person shooter, voxel block, photoreal, asset-library, demo, other.
 
 | Directory | Family | Notes |

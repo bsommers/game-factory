@@ -1180,7 +1180,7 @@ func (c *Client) ParityRun(ctx context.Context, in ParityRunInput) (*Envelope, e
 // ProjectNewInput is the input of project.new.
 type ProjectNewInput struct {
 	Dir   string   `json:"dir"`             // target directory (must not exist)
-	Genre *string  `json:"genre,omitempty"` // web only: genre overlay that makes the scaffold a small PLAYABLE game of that genre and applies its style: brawler-2.5d (playable 2.5D beat-em-up: brawler25d sim + bot, vector placeholder characters, one level, toon-2.5d-brawler style (docs/GENRE-BRAWLER-25D.md))
+	Genre *string  `json:"genre,omitempty"` // web only: genre overlay that makes the scaffold a small PLAYABLE game of that genre and applies its style: brawler-2.5d (playable 2.5D beat-em-up: brawler25d sim + bot, vector placeholder characters, one level, toon-2.5d-brawler style (docs/GENRE-BRAWLER-25D.md)); fighter-2.5d (playable 2.5D versus fighter: fighter2d sim + fighter-cpu opponent + bot, two procedural GLB mannequins posed by pose-lib on vendored three.js, a 2-match ladder, fighter-2.5d style (docs/GENRE-FIGHTER-25D.md))
 	Kits  []string `json:"kits,omitempty"`  // web only: kit names to copy (same as with "kits=a,b")
 	Lang  *string  `json:"lang,omitempty"`  // language: gdscript|js|go|rust|python (default gdscript)
 	Libs  []string `json:"libs,omitempty"`  // web only: extra engine libs beyond the 2D core, e.g. ["collision3d","bvh"], "3d" or "all" (same as with "libs=a,b")

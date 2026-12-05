@@ -1,0 +1,64 @@
+{
+  "red": {
+    "file": "assets/models/red.glb",
+    "rig": "skinned",
+    "forward": "+Z",
+    "bones": {
+      "hips": "hips",
+      "spine": "spine",
+      "chest": "chest",
+      "neck": "neck",
+      "head": "head",
+      "lUpperArm": "upperArm.L",
+      "lForearm": "forearm.L",
+      "lHand": "hand.L",
+      "rUpperArm": "upperArm.R",
+      "rForearm": "forearm.R",
+      "rHand": "hand.R",
+      "lThigh": "thigh.L",
+      "lShin": "shin.L",
+      "lFoot": "foot.L",
+      "rThigh": "thigh.R",
+      "rShin": "shin.R",
+      "rFoot": "foot.R"
+    },
+    "clips": {
+      "idle": "idle",
+      "walk": "walk",
+      "win": "win"
+    },
+    "tint": "#c8352b",
+    "source": "Procedural placeholder built by tools/3d/build-character-glb.mjs from assets/models/specs/red.json (npm run models). Original, CC0."
+  },
+  "blue": {
+    "file": "assets/models/blue.glb",
+    "rig": "skinned",
+    "forward": "+Z",
+    "bones": {
+      "hips": "hips",
+      "spine": "spine",
+      "chest": "chest",
+      "neck": "neck",
+      "head": "head",
+      "lUpperArm": "upperArm.L",
+      "lForearm": "forearm.L",
+      "lHand": "hand.L",
+      "rUpperArm": "upperArm.R",
+      "rForearm": "forearm.R",
+      "rHand": "hand.R",
+      "lThigh": "thigh.L",
+      "lShin": "shin.L",
+      "lFoot": "foot.L",
+      "rThigh": "thigh.R",
+      "rShin": "shin.R",
+      "rFoot": "foot.R"
+    },
+    "clips": {
+      "idle": "idle",
+      "walk": "walk",
+      "win": "win"
+    },
+    "tint": "#2f5fd0",
+    "source": "Procedural placeholder built by tools/3d/build-character-glb.mjs from assets/models/specs/blue.json (npm run models). Original, CC0."
+  }
+}

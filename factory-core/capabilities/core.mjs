@@ -89,7 +89,7 @@ export const capabilities = [
           const r = scaffoldWeb({ dir, title, kits: sel.kits, libs: sel.libs, solo: !!i.solo, menu: i.menu || 'default', genre: i.genre || null });
           let styleNote = '';
           if (G) { const st = applyStyle({ project: dir, style: G.style, yes: true }); styleNote = st.ok ? `, style ${G.style} applied` : `, style ${G.style} NOT applied: ${st.error?.message}`; }
-          return ok({ dir, title, kind: 'web', genre: i.genre || null, log: r.log + (i.genre ? ` (genre ${i.genre}${styleNote})` : '') }, [...(G ? [`cd ${dir} && npm run verify`, 'read docs/GENRE.md in the game (skill brawler-25d)'] : []), `project.run {project:"${dir}", task:"test"}`, `styles.recommend {idea}`, `guide.check {project:"${dir}"}`]);
+          return ok({ dir, title, kind: 'web', genre: i.genre || null, log: r.log + (i.genre ? ` (genre ${i.genre}${styleNote})` : '') }, [...(G ? [`cd ${dir} && npm run verify`, `read docs/GENRE.md in the game (skill ${G.skill})`] : []), `project.run {project:"${dir}", task:"test"}`, `styles.recommend {idea}`, `guide.check {project:"${dir}"}`]);
         }
         const r = scaffoldGodot({ dir, title });
         return ok({ dir, title, kind: 'godot', log: r.log }, [`guide.check {project:"${dir}"}`]);

@@ -103,7 +103,9 @@ test('default scaffold ships the menu (src/ui, test, MENU.md, pause button wirin
 
 test('--menu none: no menu files, main.js starts the game directly, tests pass', async () => {
   const { r, dir } = await mk('menu-none', { menu: 'none' }); assert.equal(r.ok, true, JSON.stringify(r.error));
-  assert.equal(existsSync(join(dir, 'src/ui')), false); assert.equal(existsSync(join(dir, 'test/ui')), false); assert.equal(existsSync(join(dir, 'docs/MENU.md')), false);
+  assert.equal(existsSync(join(dir, 'src/ui/startmenu.js')), false); assert.equal(existsSync(join(dir, 'test/ui/startmenu.test.mjs')), false); assert.equal(existsSync(join(dir, 'docs/MENU.md')), false);
+  assert.ok(existsSync(join(dir, 'src/ui/touch.js')), 'main.js still imports the touch controls');
+  const ci = spawnSync(process.execPath, ['tools/check-imports.mjs'], { cwd: dir, encoding: 'utf8' }); assert.equal(ci.status, 0, ci.stdout);
   const main = readFileSync(join(dir, 'src/main.js'), 'utf8');
   assert.doesNotMatch(main, /startmenu|createStartMenu|menu:begin|menu:end|\/\/! /);
   assert.match(main, /\n {2}startGame\(\);/);

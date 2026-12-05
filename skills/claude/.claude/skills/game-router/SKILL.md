@@ -31,15 +31,18 @@ of `ARCHITECTURE.md` as the pitch plus an "original content" note.
 ### 2. Survey (parallel, haiku/Explore)
 - Genre: `factory guide route "<goal>"` and `docs/GENRES.md`. If no family fits, this is a **new genre**: plan step 8.
   Versus fighting games: `make-versus-fighter` (fighter2d engine, `fighter.validate` / `fighter.simulate`, style `fighter-2.5d`).
+  Families with a genre starter (`--genre brawler-2.5d|fighter-2.5d`, table in `docs/GENRES.md`) scaffold playable from step 3.
 - Models: `find <games root> -iname '*.glb'`, then `factory anim.inspect --input <glb>` for rig, joints and clips; group files
   that share a rig (`anim.merge` later). Note missing characters: they get new models (step 4).
 - Looks and lore: sibling `ARCHITECTURE.md` character sections, `character-library/*/bible.json`, `STORY.md`.
 - Reusable code: sibling games' sims, renderers and pose systems (e.g. procedural bone overlays on Mixamo rigs).
 
 ### 3. Scaffold and contract (orchestrator)
-1. `factory styles recommend "<idea>"`, then `factory new <dir> "<Title>" --web --with "kits=all,libs=3d"` (3D) or plain `--web`.
+1. `factory styles recommend "<idea>"`, then `factory new <dir> "<Title>" --web --genre <id>` when a genre starter fits (versus fighter:
+   `--genre fighter-2.5d`, brawler: `--genre brawler-2.5d`; playable, with libs, kits, style and vendored engines), else
+   `factory new <dir> "<Title>" --web --with "kits=all,libs=3d"` (3D) or plain `--web`.
    `--with` takes several keys (`kits=..,libs=..`, `;`-separated, or repeat `--with`); `--libs a,b` still works.
-2. Vendor engines the game needs (three.js: copy a sibling's `vendor/three` and add the import map).
+2. Vendor engines the game needs (three.js: `--genre fighter-2.5d` ships `vendor/three` + the import map; otherwise copy a sibling's).
 3. Write `ARCHITECTURE.md`: roster/content ids table, units and world mapping, the pure deterministic sim API, the snapshot and bus
    events, the asset manifest format, the view API, the shell (screens, input, audio), gates, and an ownership table.
 4. Commit the scaffold so agents start from a clean base.
