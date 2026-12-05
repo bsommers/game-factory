@@ -4,6 +4,7 @@
 // Close contract: close(resumed) is idempotent — if the menu is already closed or a close is in
 // progress, onResume is not invoked again. onResume may call close(true); that re-entry is ignored.
 import { loadScores, clearScores } from '../core/scores.js';
+import { menuFit, LOGICAL } from './fit.js';
 
 /** @param {{ open: boolean, closing?: boolean }} state */
 export function safeClose(state, resumed, onResume) {
@@ -83,6 +84,21 @@ export function createStartMenu(opts = {}) {
 
   const root = el('div', { id: 'startmenu', hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-label': `${TITLE} menu` });
   document.body.appendChild(root);
+  // Scale with the game frame: the menu is laid out at 1280x720 units and transformed by menuFit() (1x..3.2x) into the canvas rect.
+  function fitRoot() {
+    const st = root.style;
+    if (!st) return;
+    const cv = opts.canvas ?? document.getElementById?.('game');
+    const r = cv?.getBoundingClientRect?.();
+    const w = r?.width || globalThis.innerWidth, h = r?.height || globalThis.innerHeight;
+    if (!(w > 0 && h > 0)) return;
+    const f = menuFit(w, h);
+    st.transform = `translate(${(f.left + (r?.left || 0)).toFixed(1)}px, ${(f.top + (r?.top || 0)).toFixed(1)}px) scale(${f.scale.toFixed(4)})`;
+    st.setProperty?.('--menu-w', String(Math.min(LOGICAL.w, w / f.scale)));
+    st.setProperty?.('--menu-h', String(Math.min(LOGICAL.h, h / f.scale)));
+  }
+  for (const t of ['gamefit', 'resize']) globalThis.addEventListener?.(t, fitRoot);
+  fitRoot();
   // On-screen pause button (touch devices have no Esc). Shown only in-game while the menu is closed. opts.pauseButton: false disables.
   const pauseBtn = opts.pauseButton === false ? null : el('button', {
     id: 'menu-pause', class: 'menu-pause', type: 'button', hidden: true, textContent: '\u23F8', 'aria-label': 'Pause',
@@ -212,6 +228,7 @@ export function createStartMenu(opts = {}) {
     menuState.closing = false;
     view = v;
     root.hidden = false;
+    fitRoot();
     syncPause();
     render();
   }

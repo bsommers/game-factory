@@ -43,6 +43,33 @@ const mk = (o = {}) => {
   return { body, menu, calls, get settings() { return settings; }, setInGame: (v) => { inGame = v; menu.refresh(); } };
 };
 
+test('menu root gets a menuFit transform from the canvas rect on open and on gamefit', () => {
+  const body = setup();
+  let rect = { left: 100, top: 50, width: 1920, height: 1080 };
+  const props = {};
+  const canvas = { getBoundingClientRect: () => rect };
+  const origGet = globalThis.document.getElementById;
+  globalThis.document.getElementById = (id) => (id === 'game' ? canvas : null);
+  const listeners = {};
+  const hadAdd = Object.getOwnPropertyDescriptor(globalThis, 'addEventListener');
+  globalThis.addEventListener = (t, f) => { (listeners[t] ??= []).push(f); };
+  try {
+    const menu = createStartMenu({ title: 'T' });
+    const root = body.children[0];
+    root.style = { setProperty: (k, v) => { props[k] = v; } };
+    menu.open('main');
+    assert.match(root.style.transform, /translate\(100\.0px, 50\.0px\) scale\(1\.5000\)/);
+    assert.equal(props['--menu-w'], '1280');
+    rect = { left: 0, top: 0, width: 844, height: 390 };
+    for (const f of listeners.gamefit) f();
+    assert.match(root.style.transform, /scale\(1\.0000\)/);
+    assert.equal(props['--menu-h'], '390');
+  } finally {
+    if (hadAdd) Object.defineProperty(globalThis, 'addEventListener', hadAdd); else delete globalThis.addEventListener;
+    globalThis.document.getElementById = origGet;
+  }
+});
+
 test('safeClose is idempotent and ignores onResume re-entry', () => {
   const state = { open: true, closing: false };
   let n = 0;
