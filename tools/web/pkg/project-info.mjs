@@ -1,7 +1,7 @@
 // Project identity for build/package tools: slug (binary + archive names), title (window, .app, shortcuts), appId, version.
 // Source of truth: package.json (name, version) and <title> in index.html. Override with a "game" block in package.json:
 //   "game": { "slug": "lantern-run", "title": "Lantern Run", "appId": "dev.example.lantern-run", "icon": "assets/icon.png" }
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 
 const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'game';
@@ -24,7 +24,9 @@ export function projectInfo(root) {
 // CLI for shell scripts: eval "$(node tools/project-info.mjs --sh)" -> SLUG, TITLE, APPID, VERSION
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url) && process.argv.includes('--sh')) {
+// realpath both sides: argv[1] keeps symlinks (macOS /var -> /private/var) while import.meta.url is resolved.
+const real = (p) => { try { return realpathSync(p); } catch { return resolve(p); } };
+if (process.argv[1] && real(process.argv[1]) === real(fileURLToPath(import.meta.url)) && process.argv.includes('--sh')) {
   const i = projectInfo(resolve(dirname(fileURLToPath(import.meta.url)), '..'));
   const q = (v) => `'${String(v).replace(/'/g, `'\\''`)}'`;
   console.log(`SLUG=${q(i.slug)}; TITLE=${q(i.title)}; APPID=${q(i.appId)}; VERSION=${q(i.version)}`);

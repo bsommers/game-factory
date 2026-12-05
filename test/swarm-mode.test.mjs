@@ -55,7 +55,7 @@ test('a fresh solo scaffold has no swarm advice and has no warnings once a style
   const c = await reg.call('guide.check', { project: d });
   assert.deepEqual([c.data.counts.error, c.data.counts.warn], [0, 0], c.data.text);
   assert.ok(c.data.findings.every((f) => !/tracker|swarm|manifest|contract/i.test(f.id + f.message)), c.data.text);
-  assert.equal(spawnSync('npm', ['test'], { cwd: d, encoding: 'utf8' }).status, 0);
+  assert.equal(spawnSync('npm', ['test'], { cwd: d, encoding: 'utf8', shell: process.platform === 'win32' }).status, 0);
 });
 
 test('swarmify/solo reject non-web directories', async () => {

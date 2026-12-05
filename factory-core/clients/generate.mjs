@@ -116,7 +116,7 @@ export function generate(doc, lang) {
   const dir = join(TEMPLATES, lang);
   for (const f of walk(dir)) {
     const rel = relative(dir, f).replace(/\.tmpl$/, '');
-    files[rel] = readFileSync(f, 'utf8').replaceAll('@@ERROR_CODES@@', codesFor(lang)).replaceAll('@@VERSION@@', version).replaceAll('@@COUNT@@', String(caps.length));
+    files[rel] = readFileSync(f, 'utf8').replace(/\r\n/g, '\n').replaceAll('@@ERROR_CODES@@', codesFor(lang)).replaceAll('@@VERSION@@', version).replaceAll('@@COUNT@@', String(caps.length));
   }
   if (lang === 'go') files['capabilities.go'] = goCaps(caps);
   if (lang === 'rust') files['src/capabilities.rs'] = rustCaps(caps);

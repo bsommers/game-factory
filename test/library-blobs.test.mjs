@@ -51,7 +51,7 @@ test('real publish uses injected gh runner: release create + upload sha-named fi
   const r = blobsPublish({ library: d, repo: 'me/x', tag: 'blobs-t', dryRun: false }, run);
   assert.equal(r.ok, true); assert.equal(calls.length, 3);
   assert.deepEqual(calls[1].slice(0, 3), ['gh', 'release', 'create']);
-  assert.ok(calls[2].some((a) => /^[0-9a-f]{64}$/.test(a.split('/').pop())));
+  assert.ok(calls[2].some((a) => /^[0-9a-f]{64}$/.test(a.split(/[\\/]/).pop())));
   writeFileSync(join(d, readManifest(d)[0].path), 'changed');
   assert.equal(blobsPublish({ library: d, repo: 'me/x', dryRun: false }, run).error.code, 'INVALID'); // damaged binary: library no longer validates
 });
