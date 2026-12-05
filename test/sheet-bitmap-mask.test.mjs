@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildRegistry } from '../factory-core/index.mjs';
 import { parseStamps, stampBitmaps } from '../tools/web/model-to-sheet.mjs';
+import { findChrome } from '../tools/web/find-chrome.mjs';
 
 const TOOL = fileURLToPath(new URL('../tools/web/model-to-sheet.mjs', import.meta.url));
 const blank = (w, h) => ({ w, h, data: new Uint8ClampedArray(w * h * 4) });
@@ -77,9 +78,9 @@ test('stampBitmaps is self-contained: the render page gets it via Function.proto
 
 // ---- live render: real three.js in headless Chrome, a models.generate glb, --supersample 2 + --stamps ------------------------------------
 // Skips (with the reason) when no Chrome/Chromium is installed or three.js is not vendored (THREE_VENDOR=<dir with build/three.module.js>).
-const chromeBin = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'].flatMap((n) => ['/usr/bin/', '/usr/local/bin/'].map((d) => d + n)).find((p) => existsSync(p));
+const chromeBin = findChrome();
 const vendor = [process.env.THREE_VENDOR, join(dirname(TOOL), '../vendor/three'), join(process.cwd(), 'vendor/three')].filter(Boolean).find((v) => existsSync(join(v, 'build/three.module.js')));
-const liveSkip = !chromeBin ? 'Chrome/Chromium not found in /usr/bin or /usr/local/bin' : !vendor ? 'three.js not vendored (set THREE_VENDOR=<dir containing build/three.module.js>)' : false;
+const liveSkip = !chromeBin ? 'Chrome/Chromium not found (set CHROME=<path>)' : !vendor ? 'three.js not vendored (set THREE_VENDOR=<dir containing build/three.module.js>)' : false;
 
 /** Minimal PNG decoder (8-bit RGBA/RGB, non-interlaced) so the test needs no dependency. -> {w, h, data: RGBA} */
 function decodePng(buf) {

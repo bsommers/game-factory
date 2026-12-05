@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, parseSegments, segmentUrl, HELP } from '../tools/web/record-demo.mjs';
+import { findChrome } from '../tools/web/find-chrome.mjs';
 
 test('parseSegments parses level:style:seconds', () => {
   assert.deepEqual(parseSegments('stage-1:toon:14,stage-7:pixel16:12'), [
@@ -78,11 +79,11 @@ test('the tool is game-agnostic and keeps its temp files under the project out/,
 });
 
 // ---- opt-in end-to-end: real headless Chrome + ffmpeg against a freshly scaffolded brawler game -----------------------------
-// Run with RECORD_DEMO_E2E=1 (needs Chrome/Chromium in /usr/bin or /usr/local/bin, and ffmpeg on PATH). ~15 s.
+// Run with RECORD_DEMO_E2E=1 (needs Chrome/Chromium, found by tools/web/find-chrome.mjs, and ffmpeg on PATH). ~15 s.
 const hasBin = (bin) => spawnSync(bin, ['-version'], { stdio: 'ignore' }).status === 0;
-const chromeBin = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'].flatMap((n) => ['/usr/bin/', '/usr/local/bin/'].map((d) => d + n)).find((p) => existsSync(p));
+const chromeBin = findChrome();
 const e2eSkip = process.env.RECORD_DEMO_E2E !== '1' ? 'opt-in: set RECORD_DEMO_E2E=1 to run'
-  : !chromeBin ? 'Chrome/Chromium not found in /usr/bin or /usr/local/bin'
+  : !chromeBin ? 'Chrome/Chromium not found (set CHROME=<path>)'
     : !hasBin('ffmpeg') ? 'ffmpeg not found on PATH' : false;
 
 test('record-demo end to end: 2 segments, @start offset, --jobs 2, poster, on a scaffolded brawler game', { skip: e2eSkip, timeout: 240000 }, () => {

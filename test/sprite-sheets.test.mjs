@@ -6,9 +6,10 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { buildRegistry } from '../factory-core/index.mjs';
+import { findChrome } from '../tools/web/find-chrome.mjs';
 
 const W = fileURLToPath(new URL('../tools/web/', import.meta.url));
-const chrome = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'].some((n) => ['/usr/bin/', '/usr/local/bin/'].some((d) => existsSync(d + n)));
+const chrome = !!findChrome();
 const root = mkdtempSync(join(tmpdir(), 'vsheet-'));
 process.on('exit', () => rmSync(root, { recursive: true, force: true }));
 const run = (tool, ...args) => spawnSync(process.execPath, [W + tool, ...args], { encoding: 'utf8', timeout: 120000 });
