@@ -2,7 +2,7 @@
 name: make-versus-fighter
 description: Build a 2.5D one-on-one versus fighting game (rigged 3D characters on a side-on plane) on the deterministic fighter2d engine, with CPU opponents, rig-neutral procedural poses, frame-data docs and balance simulation.
 triggers: [fighting game, versus fighter, vs fighter, 1v1 fighter, 2.5d fighter, street fighter like, special moves, frame data, combo, arcade fighter, fighter roster, versus mode]
-needs: [Node 22+, rigged GLB characters (or the model builders), vendored three.js]
+needs: [Node 22+, rigged GLB characters (or the model builders), vendored three.js (shipped by --genre fighter-2.5d)]
 outputs: [game repo with src/lib/fighter2d.js + fighter-cpu.js, roster defs, docs/FRAME-DATA.md, balance report, pose gallery shots]
 model: sonnet
 cost: high
@@ -17,9 +17,12 @@ dragon punch, charge), a super meter, CPU opponents and an arcade ladder. Refere
 Run `game-router` first when the request also covers assets, repos and Pages; this skill is the genre-specific part.
 
 ## Steps
-1. **Scaffold** with the fighter libs and kits in one go: `factory new <dir> "<Title>" --web --with "kits=all,libs=3d"` (3d includes
-   `fighter2d` + `fighter-cpu`), or the minimum `--with "kits=audio,fx;libs=fighter-cpu"`. Existing game: `kits.add {project, libs:["fighter-cpu"]}`.
-   Apply the style: `factory styles apply fighter-2.5d`. Vendor three.js (`vendor/three`, import map in `index.html`).
+1. **Scaffold** a playable starter: `factory new <dir> "<Title>" --web --genre fighter-2.5d` (fighter2d + fighter-cpu, audio/fx kits, style
+   `fighter-2.5d`, vendored three.js + import map, pose-lib in `src/render/pose/`, two procedural GLB mannequins, CPU, bot, 2-match ladder, HUD,
+   versus mode). `cd <dir> && npm run verify`, then read the game's `docs/GENRE.md` (= factory docs/GENRE-FIGHTER-25D.md): it says how to add
+   fighters, moves, stages and how to swap in real rigged GLBs via the manifest. Grow from there instead of from an empty scaffold.
+   Without the overlay: `--with "kits=all,libs=3d"` (3d includes `fighter2d` + `fighter-cpu`) or `--with "kits=audio,fx;libs=fighter-cpu"`;
+   existing game: `kits.add {project, libs:["fighter-cpu"]}`, `factory styles apply fighter-2.5d`, vendor three.js (`vendor/three`, import map).
 2. **Contract first** (`ARCHITECTURE.md`): roster id table, units (cm, frames, y up), the fighter def shape (`spec/v4/fighter2d.md`,
    schema `spec/v4/schemas/fighter2d.schema.json`), the snapshot and bus events (copy them from the spec), the asset manifest
    (`{id: {file, rig, height, forward, bones:{canonical: nodeName}, clips}}`), the view API, shell screens, gates and disjoint ownership.

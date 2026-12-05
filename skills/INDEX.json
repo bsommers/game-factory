@@ -860,8 +860,8 @@
       "file": "game-router.md",
       "commands": [],
       "steps": [
-        "`factory styles recommend \"<idea>\"`, then `factory new <dir> \"<Title>\" --web --with \"kits=all,libs=3d\"` (3D) or plain `--web`.",
-        "Vendor engines the game needs (three.js: copy a sibling's `vendor/three` and add the import map).",
+        "`factory styles recommend \"<idea>\"`, then `factory new <dir> \"<Title>\" --web --genre <id>` when a genre starter fits (versus fighter:",
+        "Vendor engines the game needs (three.js: `--genre fighter-2.5d` ships `vendor/three` + the import map; otherwise copy a sibling's).",
         "Write `ARCHITECTURE.md`: roster/content ids table, units and world mapping, the pure deterministic sim API, the snapshot and bus",
         "Commit the scaffold so agents start from a clean base."
       ],
@@ -1315,7 +1315,7 @@
       "needs": [
         "Node 22+",
         "rigged GLB characters (or the model builders)",
-        "vendored three.js"
+        "vendored three.js (shipped by --genre fighter-2.5d)"
       ],
       "outputs": [
         "game repo with src/lib/fighter2d.js + fighter-cpu.js",
@@ -1342,7 +1342,7 @@
       "file": "make-versus-fighter.md",
       "commands": [],
       "steps": [
-        "**Scaffold** with the fighter libs and kits in one go: `factory new <dir> \"<Title>\" --web --with \"kits=all,libs=3d\"` (3d includes",
+        "**Scaffold** a playable starter: `factory new <dir> \"<Title>\" --web --genre fighter-2.5d` (fighter2d + fighter-cpu, audio/fx kits, style",
         "**Contract first** (`ARCHITECTURE.md`): roster id table, units (cm, frames, y up), the fighter def shape (`spec/v4/fighter2d.md`,",
         "**Roster data** (sim agent): one def per fighter in `src/data/roster.js` (a normals template with speed/reach/power knobs plus hand-tuned",
         "**Game wrapper**: `createMatch` from `src/lib/fighter2d.js`; P2 (and attract mode) from `createCpu({level, seed, roster: ROSTER})` in",

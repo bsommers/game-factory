@@ -1,0 +1,10 @@
+{
+  "id": "level01",
+  "title": "Match 1: vs Blue",
+  "p1": "red",
+  "p2": "blue",
+  "stage": "arena",
+  "cpuLevel": 3,
+  "rounds": 2,
+  "roundTime": 60
+}

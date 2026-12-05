@@ -2729,7 +2729,7 @@ impl Client {
 pub struct ProjectNewInput {
     /// target directory (must not exist)
     pub dir: String,
-    /// web only: genre overlay that makes the scaffold a small PLAYABLE game of that genre and applies its style: brawler-2.5d (playable 2.5D beat-em-up: brawler25d sim + bot, vector placeholder characters, one level, toon-2.5d-brawler style (docs/GENRE-BRAWLER-25D.md))
+    /// web only: genre overlay that makes the scaffold a small PLAYABLE game of that genre and applies its style: brawler-2.5d (playable 2.5D beat-em-up: brawler25d sim + bot, vector placeholder characters, one level, toon-2.5d-brawler style (docs/GENRE-BRAWLER-25D.md)); fighter-2.5d (playable 2.5D versus fighter: fighter2d sim + fighter-cpu opponent + bot, two procedural GLB mannequins posed by pose-lib on vendored three.js, a 2-match ladder, fighter-2.5d style (docs/GENRE-FIGHTER-25D.md))
     pub genre: Option<String>,
     /// web only: kit names to copy (same as with "kits=a,b")
     pub kits: Option<Vec<String>>,

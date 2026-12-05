@@ -1,0 +1,66 @@
+{
+  "id": "blue",
+  "name": "Blue",
+  "description": "Tall blue mannequin fighter: keep-away zoner with an energy orb. Original placeholder (CC0), rebuild with npm run models.",
+  "height": 1.65,
+  "species": "human",
+  "proportions": {
+    "legLength": 0.47,
+    "torsoLength": 0.29,
+    "headRadius": 0.098,
+    "shoulderWidth": 0.23,
+    "chest": 0.95,
+    "waist": 0.9,
+    "armThickness": 0.95,
+    "legThickness": 0.95,
+    "armLength": 0.42,
+    "armAngle": 12
+  },
+  "materials": {
+    "shell": {
+      "color": "#2f5fd0",
+      "roughness": 0.5
+    },
+    "trim": {
+      "color": "#e8edf5",
+      "roughness": 0.6
+    },
+    "face": {
+      "color": "#cfa587",
+      "roughness": 0.8
+    },
+    "glow": {
+      "color": "#7fe7ff",
+      "emissive": "#5fdcff",
+      "glow": 1.2
+    }
+  },
+  "body": {
+    "torso": "shell",
+    "arms": "shell",
+    "legs": "shell",
+    "hands": "trim",
+    "feet": "trim",
+    "neck": "face",
+    "head": "face"
+  },
+  "head": {
+    "brows": "neutral",
+    "hair": "shell",
+    "mouth": true
+  },
+  "gloves": {
+    "material": "trim",
+    "cuff": true
+  },
+  "boots": {
+    "material": "trim",
+    "height": 0.12
+  },
+  "emblem": {
+    "shape": "ring",
+    "material": "glow",
+    "size": 1
+  },
+  "detail": 0.45
+}

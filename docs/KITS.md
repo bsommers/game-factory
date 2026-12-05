@@ -2,6 +2,8 @@
 
 Engine libs (`src/lib/`): the 2D core (platformer-physics, hazard-kit, world-gen, autopilot-kit, collision2d, physics2d) always ships. Everything else (collision3d, bvh, mesh, fighter2d, fighter-cpu, ...) is opt-in with `--with libs=a,b|3d|all` (several keys at once: `--with "kits=all,libs=3d"`) or `kits.add {project, libs}`; dependencies are resolved (`fighter-cpu` pulls `fighter2d`). The 3D lib tests read factory-root `spec/`, so they are not shipped into games.
 
+Genre overlays (`--genre brawler-2.5d|fighter-2.5d`, docs/GENRES.md) pick their libs and kits for you: `fighter-2.5d` = libs `fighter2d`, `fighter-cpu` + kits `audio`, `fx` (plus vendored three.js and the pose-lib copied to `src/render/pose/`).
+
 Zero-dependency, Node-safe, tested ES modules extracted from PawFall (and its sibling games). Each kit works in Node (tests, tools) and the browser. `src/kits/index.js` re-exports all of them as namespaces (`art`, `character`, `audio`, `fx`, `docs`). Tests: `node --test test/kits/*.test.mjs`. Examples live in `src/kits/examples/` and write to `out/`.
 
 | Kit | Folder | Gives you |
