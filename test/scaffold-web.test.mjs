@@ -118,3 +118,16 @@ test('factory sync keeps a customised src/ui/startmenu.js', async () => {
   const s = await reg.call('project.sync', { dir }); assert.equal(s.ok, true, JSON.stringify(s.error));
   assert.equal(readFileSync(f, 'utf8'), '// custom menu\nexport const x = 1;\n');
 });
+
+test('scaffolded docs never contain the absolute factory path', async () => {
+  const { mkdtempSync, readFileSync, rmSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { scaffoldWeb } = await import('../factory-core/languages/scaffold.mjs');
+  const base = mkdtempSync(join(process.cwd(), 'out-reltest-'));
+  try {
+    const dir = join(base, 'g');
+    scaffoldWeb({ dir, title: 'Rel Test' });
+    const fact = join(import.meta.dirname, '..');
+    for (const f of ['AGENTS.md', 'README.md']) assert.ok(!readFileSync(join(dir, f), 'utf8').includes(fact), `${f} leaks ${fact}`);
+  } finally { rmSync(base, { recursive: true, force: true }); }
+});

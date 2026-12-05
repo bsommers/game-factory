@@ -5,11 +5,13 @@ import {
   rmSync, unlinkSync, chmodSync, statSync,
 } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { syncModules, CORE_LIBS } from '../webtools/modules.mjs';
 
 const FACT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
+// Docs written into a game repo name the factory relative to the game, never by absolute path (games get published).
+export const factRef = (dir, fact) => relative(resolve(dir), resolve(fact)) || '.';
 export const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'game';
 const isText = (buf) => !buf.subarray(0, 8000).includes(0);
 const KIT_NAMES = ['art', 'character', 'audio', 'fx', 'docs', 'raytrace'];
@@ -170,11 +172,12 @@ function finishPkg(dir, { title, solo }) {
 function writeAgents(dir, { fact, title, solo }) {
   const tmpl = join(fact, 'templates/AGENTS.game.md');
   writeFileSync(join(dir, 'AGENTS.md'), fillText(readFileSync(tmpl, 'utf8'), {
-    name: title, slug: slugify(title), factory: fact, agents: true, solo,
+    name: title, slug: slugify(title), factory: factRef(dir, fact), agents: true, solo,
   }));
 }
 
-function writeWebReadme(dir, { title, fact, solo, kits }) {
+function writeWebReadme(dir, { title, fact: factAbs, solo, kits }) {
+  const fact = factRef(dir, factAbs);
   const kitline = kits.length
     ? kits.join(',')
     : `none (opt-in: re-scaffold with \`--with kits=art,audio,fx,character,docs\` or copy from \`${fact}/templates/web-project/src/kits/\`)`;
@@ -213,7 +216,7 @@ export function stripMenu(text) {
 export function scaffoldWeb({ dir, title, kits = [], libs = CORE_LIBS, solo = false, menu = 'default', fact = FACT }) {
   if (!['default', 'none'].includes(menu)) throw Object.assign(new Error(`unknown menu "${menu}"; valid: default, none`), { code: 'BAD_INPUT' });
   const tpl = join(fact, 'templates/web-project');
-  const fill = { name: title, slug: slugify(title), factory: fact };
+  const fill = { name: title, slug: slugify(title), factory: factRef(dir, fact) };
   mkdirSync(join(dir, 'src'), { recursive: true });
   mkdirSync(join(dir, 'test'), { recursive: true });
   mkdirSync(join(dir, 'docs'), { recursive: true });
@@ -293,7 +296,7 @@ export function scaffoldWeb({ dir, title, kits = [], libs = CORE_LIBS, solo = fa
 
 /** Scaffold a Godot game project. */
 export function scaffoldGodot({ dir, title, fact = FACT }) {
-  const fill = { name: title, slug: slugify(title), factory: fact };
+  const fill = { name: title, slug: slugify(title), factory: factRef(dir, fact) };
   mkdirSync(join(dir, 'game/autoload'), { recursive: true });
   mkdirSync(join(dir, 'game/tests'), { recursive: true });
   mkdirSync(join(dir, 'docs/swarm'), { recursive: true });
