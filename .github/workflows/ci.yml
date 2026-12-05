@@ -40,7 +40,7 @@ jobs:
         run: npm test
       - name: Fresh web scaffold passes its own tests
         run: |
-          d="$RUNNER_TEMP/ci-game"
+          d="${RUNNER_TEMP//\\//}/ci-game"  # forward slashes: a Windows D:\ path is invalid inside the JSON below
           node bin/factory.mjs call project.new "{\"dir\":\"$d\",\"title\":\"CI Game\",\"web\":true,\"solo\":true}" --json
           cd "$d" && npm test
 
