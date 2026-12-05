@@ -12,7 +12,7 @@
 // (stripes, brindle, tabby, two-tone suits) use COLOR_0 vertex colours with a white base colour.
 //
 // Spec (all optional except name; colours are "#rrggbb" or a key of spec.materials):
-// { "name": "Cujo", "height": 1.9, "species": "human|dog|cat|rabbit",
+// { "name": "Cujo", "height": 1.9, "species": "human|dog|cat|rabbit", "detail": 1 (0.3..1, scales segment counts: smaller GLBs),
 //   "proportions": { legLength .45, torsoLength .30, neckLength .03, headRadius .10, shoulderWidth .24, hipWidth .12,
 //                    armLength .40, chest 1, waist 1, belly 1, hips 1, armThickness 1, legThickness 1, handSize 1, footSize 1,
 //                    headWidth 1, armAngle 14 },
@@ -67,27 +67,35 @@ function patternMask(pt, p, part, ctx) {
 }
 
 // ---------------------------------------------------------------- primitives (unit space, world rest pose)
+// spec.detail (0.3..1, default 1) scales every primitive's segment count: 0.5 gives about a third of the triangles (small web GLBs).
+let DETAIL = 1;
+const D = (seg, min = 6) => (DETAIL === 1 ? seg : Math.max(min, Math.round(seg * DETAIL)));
 const xform = (geo, m) => { geo.applyMatrix4(m); return geo; };
 const clean = (geo) => { for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal') geo.deleteAttribute(k); if (!geo.index) { const n = geo.attributes.position.count; geo.setIndex([...Array(n).keys()]); } return geo; };
 function ell(c, r, rot = [0, 0, 0], seg = 24) {
+  seg = D(seg, 8);
   const g = new THREE.SphereGeometry(1, seg, Math.max(8, Math.round(seg * 0.7)));
   return clean(xform(g, new THREE.Matrix4().compose(c, new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), V(...r))));
 }
 const orient = (a, b) => new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
 function cyl(a, b, r1, r2 = r1, seg = 16, open = false) {
+  seg = D(seg);
   const h = a.distanceTo(b), g = new THREE.CylinderGeometry(r2, r1, h, seg, 1, open);
   return clean(xform(g, new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), orient(a, b), V(1, 1, 1))));
 }
 function cone(base, tip, r, seg = 12, squash = 1, roll = 0) {
+  seg = D(seg, 5);
   const h = base.distanceTo(tip), g = new THREE.ConeGeometry(r, h, seg);
   g.applyMatrix4(new THREE.Matrix4().makeScale(1, 1, squash)); g.applyMatrix4(new THREE.Matrix4().makeRotationY(roll));
   return clean(xform(g, new THREE.Matrix4().compose(base.clone().add(tip).multiplyScalar(0.5), orient(base, tip), V(1, 1, 1))));
 }
 function torus(c, R, r, rot = [Math.PI / 2, 0, 0], scale = [1, 1, 1], seg = 32) {
+  seg = D(seg, 8);
   const g = new THREE.TorusGeometry(R, r, 10, seg);
   return clean(xform(g, new THREE.Matrix4().compose(c, new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), V(...scale))));
 }
 function lathe(profile, c, seg = 28, scale = [1, 1, 1]) {
+  seg = D(seg, 8);
   const g = new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(Math.max(x, 1e-4), y)), seg);
   return clean(xform(g, new THREE.Matrix4().compose(c, new THREE.Quaternion(), V(...scale))));
 }
@@ -100,6 +108,7 @@ function rbox(c, size, radius, rot = [0, 0, 0]) {
 }
 /** Smooth lofted tube through centers with elliptical rings [rx, rz] (rz = the axis closest to world Z / Y), capped ends. */
 function loft(centers, radii, { seg = 24, capA = true, capB = true, capRings = 5, ref = null } = {}) {
+  seg = D(seg, 8); capRings = D(capRings, 2);
   const pos = [], idx = [], rings = [];
   const frames = centers.map((c, i) => {
     const t = (i === 0 ? centers[1].clone().sub(c) : i === centers.length - 1 ? c.clone().sub(centers[i - 1]) : centers[i + 1].clone().sub(centers[i - 1])).normalize();
@@ -157,6 +166,7 @@ const SPECIES = {
 };
 
 export function buildCharacter(spec) {
+  DETAIL = Math.min(1, Math.max(0.3, Number(spec.detail) || 1));
   const sp = SPECIES[spec.species] || SPECIES.human;
   const P = { ...DEFAULT_P, ...(spec.proportions || {}) };
   const mats = new Map();

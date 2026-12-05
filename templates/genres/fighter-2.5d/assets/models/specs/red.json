@@ -1,0 +1,59 @@
+{
+  "id": "red",
+  "name": "Red",
+  "description": "Stocky red mannequin brawler: rushdown, rising anti-air. Original placeholder (CC0), rebuild with npm run models.",
+  "height": 1.5,
+  "species": "human",
+  "proportions": {
+    "legLength": 0.44,
+    "torsoLength": 0.31,
+    "headRadius": 0.105,
+    "shoulderWidth": 0.27,
+    "chest": 1.2,
+    "waist": 1.05,
+    "armThickness": 1.3,
+    "legThickness": 1.2,
+    "handSize": 1.25,
+    "armAngle": 14
+  },
+  "materials": {
+    "shell": {
+      "color": "#c8352b",
+      "roughness": 0.55
+    },
+    "trim": {
+      "color": "#2b2020",
+      "roughness": 0.6
+    },
+    "face": {
+      "color": "#e8c9a8",
+      "roughness": 0.8
+    }
+  },
+  "body": {
+    "torso": "shell",
+    "arms": "shell",
+    "legs": "trim",
+    "hands": "trim",
+    "feet": "trim",
+    "neck": "face",
+    "head": "face"
+  },
+  "head": {
+    "brows": "angry",
+    "hair": "trim",
+    "mouth": true
+  },
+  "gloves": {
+    "material": "trim",
+    "cuff": true
+  },
+  "boots": {
+    "material": "trim",
+    "height": 0.1
+  },
+  "belt": {
+    "material": "trim"
+  },
+  "detail": 0.45
+}
