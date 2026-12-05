@@ -27,7 +27,7 @@ export function swarmify(project) {
   if (pkg.game) { delete pkg.game.solo; if (!Object.keys(pkg.game).length) delete pkg.game; }
   writePkg(project, pkg); done.push('package.json: plan/tracker scripts, game.solo removed');
   const tr = join(project, 'tools/swarm-tracker');
-  if (!existsSync(tr)) { mkdirSync(tr, { recursive: true }); for (const d of ['bin', 'dashboard']) cpSync(join(FACT, 'swarm', d), join(tr, d), { recursive: true }); done.push('tools/swarm-tracker'); }
+  if (!existsSync(tr)) { mkdirSync(tr, { recursive: true }); for (const d of ['bin', 'dashboard', 'lib']) cpSync(join(FACT, 'swarm', d), join(tr, d), { recursive: true }); done.push('tools/swarm-tracker'); }
   mkdirSync(join(project, 'docs/swarm'), { recursive: true });
   for (const [src, dst] of [['swarm/templates/SWARM.md', 'docs/swarm/SWARM.md'], ['swarm/templates/CHECKPOINT.md', 'docs/CHECKPOINT.md'], ['swarm/PLAYBOOK.md', 'docs/PLAYBOOK.md']]) {
     if (!existsSync(join(project, dst))) { cpSync(join(FACT, src), join(project, dst)); done.push(dst); }

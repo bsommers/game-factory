@@ -8,7 +8,7 @@ export const STYLES_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 export const styleSchema = () => readJson(join(STYLES_ROOT, 'style.schema.json'));
 export const themeSchema = () => readJson(join(STYLES_ROOT, 'theme.schema.json'));
-export const KNOWN_GAMES = ['PawFall', 'catxzzon', 'KÄSEKRIEG', 'duum', 'Microblocks', 'super-mamsclub-fighter'];
+export const KNOWN_GAMES = ['PawFall', 'catxzzon', 'KÄSEKRIEG', 'duum', 'Mams Club', 'Microblocks', 'super-mamsclub-fighter'];
 const DEVICE_RANK = { low: 0, mid: 1, high: 2 };
 
 export const ok = (data, next = []) => ({ ok: true, data, error: null, next });

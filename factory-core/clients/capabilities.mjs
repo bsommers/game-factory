@@ -28,7 +28,7 @@ export const capabilities = (registry) => [{
     const files = await buildFiles(registry, langs);
     if (i.check) {
       const missing = [], changed = [];
-      for (const [p, c] of Object.entries(files)) { const f = join(out, p); if (!existsSync(f)) missing.push(p); else if (readFileSync(f, 'utf8') !== c) changed.push(p); }
+      for (const [p, c] of Object.entries(files)) { const f = join(out, p); if (!existsSync(f)) missing.push(p); else if (readFileSync(f, 'utf8').replace(/\r\n/g, '\n') !== c) changed.push(p); }
       const data = { out, checked: Object.keys(files).length, missing, changed };
       return missing.length || changed.length ? { ok: false, data, error: { code: 'CONFLICT', message: `clients drifted from the registry: ${missing.length} missing, ${changed.length} changed`, details: { missing, changed } }, next: [`clients.generate {lang:"${lang}", out:"${out}"}`] } : ok(data);
     }

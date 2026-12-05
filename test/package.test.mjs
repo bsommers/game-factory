@@ -71,7 +71,7 @@ test('electron plan-only without network, warns about size', async () => {
   assert.equal(r.data.plan.status, 'SKIP'); assert.match(r.data.plan.skip, /network/); assert.ok(r.data.plan.warnings.some((x) => /85-110 MB/.test(x)));
 });
 
-test('go: cross-compile env, ldflags and archive + SHA256SUMS', async () => {
+test('go: cross-compile env, ldflags and archive + SHA256SUMS', { skip: process.platform === 'win32' && 'archiving uses GNU tar flags (--sort); bsdtar lacks them' }, async () => {
   const d = tmp(); w(d, 'go.mod', 'module x\n'); w(d, 'main.go', 'package main');
   const o = join(tmp(), 'o');
   const { reg, calls } = stubReg({ onBuild: (cmd, args) => { if (cmd === 'go' && args[0] === 'build') { const f = args[args.indexOf('-o') + 1]; mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, 'bin'); } } });

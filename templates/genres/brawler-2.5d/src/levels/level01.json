@@ -1,0 +1,14 @@
+{
+  "id": "level01",
+  "title": "Back Alley",
+  "length": 3400,
+  "playerHp": 100,
+  "player": { "x": 140, "z": 160 },
+  "props": [{ "kind": "crate", "x": 700, "z": 120 }, { "kind": "crate", "x": 1650, "z": 220 }],
+  "pickups": [{ "kind": "health", "x": 1100, "z": 150 }, { "kind": "health", "x": 2000, "z": 190 }],
+  "waves": [
+    { "at": 450,  "spawns": [{ "type": "thug", "count": 2, "side": "right", "delay": 0.3 }] },
+    { "at": 1300, "spawns": [{ "type": "thug", "count": 2, "side": "both", "delay": 0.3 }, { "type": "brute", "count": 1, "side": "right", "delay": 1 }] },
+    { "at": 2000, "boss": true, "spawns": [{ "type": "thug", "count": 1, "side": "left", "delay": 0.5 }, { "type": "boss", "count": 1, "side": "right", "delay": 1 }] }
+  ]
+}

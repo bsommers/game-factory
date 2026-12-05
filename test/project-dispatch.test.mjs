@@ -28,8 +28,9 @@ for (const lang of ['rust', 'go', 'python']) {
         const r = await reg.call('project.run', { project: dir, task });
         // Narrow environment skip: Ebitengine's cgo link needs X11 dev libs. Only a Go `build` whose linker output
         // names a missing X11/GL library is skipped; any other failure still fails the test.
-        if (lang === 'go' && task === 'build' && !r.ok && /cannot find -l(X11|Xrandr|Xcursor|Xinerama|Xi|Xxf86vm|GL)\b/.test(`${JSON.stringify(r.error)} ${r.data?.stderr ?? ''}`)) {
-          t.diagnostic('go build skipped: missing X11/GL dev libraries (environment, not dispatch)');
+        // Also covers missing X11/GL headers at compile time (X11/Xlib.h, GL/gl.h) for both `test` and `build`.
+        if (lang === 'go' && (task === 'build' || task === 'test') && !r.ok && /cannot find -l(X11|Xrandr|Xcursor|Xinerama|Xi|Xxf86vm|GL)\b|X11\/Xlib\.h: No such file|GL\/gl\.h/.test(`${JSON.stringify(r.error)} ${r.data?.stderr ?? ''}`)) {
+          t.diagnostic(`go ${task} skipped: missing X11/GL dev libraries/headers (environment, not dispatch)`);
           continue;
         }
         assert.equal(r.ok, true, `${lang} ${task}: ${JSON.stringify(r.error)} ${r.data?.stderr}`);

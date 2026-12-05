@@ -12,7 +12,7 @@ const root = mkdtempSync(join(tmpdir(), 'kits-add-'));
 process.on('exit', () => rmSync(root, { recursive: true, force: true }));
 const mk = async (name, input = {}) => { const dir = join(root, name); const r = await reg.call('project.new', { dir, title: 'Mod Test', web: true, solo: true, ...input }); assert.equal(r.ok, true, JSON.stringify(r.error)); return dir; };
 const libs = (d) => readdirSync(join(d, 'src/lib')).filter((f) => f.endsWith('.js') && f !== 'index.js').map((f) => f.slice(0, -3)).sort();
-const npmTest = (d) => { const t = spawnSync('npm', ['test'], { cwd: d, encoding: 'utf8' }); return t; };
+const npmTest = (d) => { const t = spawnSync('npm', ['test'], { cwd: d, encoding: 'utf8', shell: process.platform === 'win32' }); return t; };
 
 test('resolveSelection: core libs always, dependencies resolved, unknown names rejected', () => {
   assert.deepEqual(resolveSelection({}).libs.sort(), [...CORE_LIBS].sort());

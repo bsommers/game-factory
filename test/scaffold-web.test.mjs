@@ -37,7 +37,7 @@ test('--with kits=audio copies only audio-kit (plus its test/examples)', async (
   assert.match(readFileSync(join(dir, 'src/kits/index.js'), 'utf8'), /audio/);
   assert.doesNotMatch(readFileSync(join(dir, 'src/kits/index.js'), 'utf8'), /art-kit|fx-kit/);
   assert.match(pkg(dir).scripts.test, /node scripts\/test\.mjs/);
-  const t = spawnSync('npm', ['test'], { cwd: dir, encoding: 'utf8' }); assert.equal(t.status, 0, t.stdout.slice(-800));
+  const t = spawnSync('npm', ['test'], { cwd: dir, encoding: 'utf8', shell: process.platform === 'win32' }); assert.equal(t.status, 0, t.stdout.slice(-800));
   // scripts/test.mjs must see root-level and nested tests (shell ** would skip root)
   const listed = spawnSync('node', ['scripts/test.mjs'], { cwd: dir, encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: '' } });
   assert.equal(listed.status, 0, listed.stderr?.slice(-400));
@@ -98,7 +98,7 @@ test('default scaffold ships the menu (src/ui, test, MENU.md, pause button wirin
   assert.match(readFileSync(join(dir, 'src/main.js'), 'utf8'), /createStartMenu/);
   assert.match(readFileSync(join(dir, 'style.css'), 'utf8'), /--menu-accent/);
   assert.match(readFileSync(join(dir, 'index.html'), 'utf8'), /viewport-fit=cover/);
-  const t = spawnSync('npm', ['test'], { cwd: dir, encoding: 'utf8' }); assert.equal(t.status, 0, t.stdout.slice(-800));
+  const t = spawnSync('npm', ['test'], { cwd: dir, encoding: 'utf8', shell: process.platform === 'win32' }); assert.equal(t.status, 0, t.stdout.slice(-800));
 });
 
 test('--menu none: no menu files, main.js starts the game directly, tests pass', async () => {
@@ -107,7 +107,7 @@ test('--menu none: no menu files, main.js starts the game directly, tests pass',
   const main = readFileSync(join(dir, 'src/main.js'), 'utf8');
   assert.doesNotMatch(main, /startmenu|createStartMenu|menu:begin|menu:end|\/\/! /);
   assert.match(main, /\n {2}startGame\(\);/);
-  const t = spawnSync('npm', ['test'], { cwd: dir, encoding: 'utf8' }); assert.equal(t.status, 0, t.stdout.slice(-800));
+  const t = spawnSync('npm', ['test'], { cwd: dir, encoding: 'utf8', shell: process.platform === 'win32' }); assert.equal(t.status, 0, t.stdout.slice(-800));
   const bad = await reg.call('project.new', { dir: join(root, 'menu-bad'), title: 'X', web: true, menu: 'fancy' });
   assert.equal(bad.ok, false);
 });
@@ -130,4 +130,22 @@ test('scaffolded docs never contain the absolute factory path', async () => {
     const fact = join(import.meta.dirname, '..');
     for (const f of ['AGENTS.md', 'README.md']) assert.ok(!readFileSync(join(dir, f), 'utf8').includes(fact), `${f} leaks ${fact}`);
   } finally { rmSync(base, { recursive: true, force: true }); }
+});
+import { mkdirSync } from 'node:fs';
+test('project.new scaffolds into an existing dir holding only dot-entries; ships rexec', async () => {
+  const dir = join(root, 'dots'); mkdirSync(join(dir, '.claude/skills'), { recursive: true }); writeFileSync(join(dir, '.claude/skills/x.md'), 'keep');
+  const r = await reg.call('project.new', { dir, title: 'Dots', web: true }); assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.equal(readFileSync(join(dir, '.claude/skills/x.md'), 'utf8'), 'keep');
+  assert.ok(existsSync(join(dir, 'src/sim/game.js')) && existsSync(join(dir, 'tools/remote/rexec.sh')));
+});
+test('project.new still refuses non-dot content, committed .git, existing .gitignore', async () => {
+  const a = join(root, 'full'); mkdirSync(a); writeFileSync(join(a, 'README.md'), 'x');
+  assert.equal((await reg.call('project.new', { dir: a, title: 'A', web: true })).error.code, 'EXISTS');
+  const b = join(root, 'committed'); mkdirSync(b);
+  spawnSync('git', ['init', '-q'], { cwd: b }); spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 'x'], { cwd: b });
+  assert.equal((await reg.call('project.new', { dir: b, title: 'B', web: true })).error.code, 'EXISTS');
+  const c = join(root, 'gi'); mkdirSync(c); writeFileSync(join(c, '.gitignore'), 'x');
+  assert.equal((await reg.call('project.new', { dir: c, title: 'C', web: true })).error.code, 'EXISTS');
+  const d = join(root, 'emptygit'); mkdirSync(d); spawnSync('git', ['init', '-q'], { cwd: d });
+  assert.equal((await reg.call('project.new', { dir: d, title: 'D', web: true })).ok, true);
 });

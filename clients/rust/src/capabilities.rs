@@ -2729,6 +2729,8 @@ impl Client {
 pub struct ProjectNewInput {
     /// target directory (must not exist)
     pub dir: String,
+    /// web only: genre overlay that makes the scaffold a small PLAYABLE game of that genre and applies its style: brawler-2.5d (playable 2.5D beat-em-up: brawler25d sim + bot, vector placeholder characters, one level, toon-2.5d-brawler style (docs/GENRE-BRAWLER-25D.md))
+    pub genre: Option<String>,
     /// web only: kit names to copy (same as with "kits=a,b")
     pub kits: Option<Vec<String>>,
     /// language: gdscript|js|go|rust|python (default gdscript)
@@ -2751,6 +2753,7 @@ impl ProjectNewInput {
     pub fn to_json(&self) -> Value {
         let mut m = Map::new();
         m.insert("dir".to_string(), serde_json::to_value(&self.dir).unwrap_or(Value::Null));
+        if let Some(v) = &self.genre { m.insert("genre".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.kits { m.insert("kits".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.lang { m.insert("lang".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.libs { m.insert("libs".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }

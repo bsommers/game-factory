@@ -2,13 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
 <title>__NAME__</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="stage"><canvas id="game" width="960" height="540"></canvas></div>
+<button id="fs-btn" class="hud-btn" type="button" aria-label="Fullscreen (F)" hidden>&#x26F6;</button>
+<div id="rotate-hint" hidden role="dialog" aria-label="Rotate your phone">
+  <div class="rotate-card"><div class="rotate-icon" aria-hidden="true">&#x1F4F1;</div>
+    <p>Turn your phone sideways for the best view.</p>
+    <button id="rotate-dismiss" class="mbtn primary" type="button">Play anyway</button></div>
+</div>
 <noscript><p>__NAME__ needs JavaScript (ES modules).</p></noscript>
 <script type="module" src="src/main.js"></script>
 </body>

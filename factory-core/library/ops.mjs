@@ -39,6 +39,8 @@ export function newLibrary(i = {}) {
   copyTpl('');
   for (const f of CORE_FILES) { mkdirSync(join(dir, 'tools', 'library'), { recursive: true }); copyFileSync(join(here, f), join(dir, 'tools', 'library', f)); written.push(`tools/library/${f}`); }
   cpSync(join(here, 'schemas'), join(dir, 'tools', 'library', 'schemas'), { recursive: true }); written.push('tools/library/schemas/');
+  // The copied tool code carries the factory's licence (Apache-2.0); the library's assets keep their own licences.
+  copyFileSync(join(here, '..', '..', 'LICENSE'), join(dir, 'tools', 'library', 'LICENSE')); written.push('tools/library/LICENSE');
   const idx = writeIndex(dir);
   if (!idx.ok) return fail('INVALID', 'scaffold failed validation', { errors: idx.errors });
   return ok({ dir, name, written: written.sort(), index: idx.changed }, [`library.add {library: "${dir}", from: {project: <game dir>}}`, `library.validate {library: "${dir}"}`]);

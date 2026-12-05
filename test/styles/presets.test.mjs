@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { loadPresets, loadThemes, validatePreset, validateTheme, styleSchema, themeSchema } from '../../factory-core/styles/index.mjs';
 import { validateSchema } from '../../factory-core/styles/schema.mjs';
 
-const EXPECTED = ['retro-8bit-sidescroller', 'retro-16bit', 'pixel-2.5d-parallax', 'cartoon-vector', 'cel-shaded-toon-3d', 'lowpoly-3d', 'raycaster-fps', 'raytraced-3d', 'top-down-arcade', 'isometric-tactics', 'ascii-terminal', 'hires-voxel-open-world', 'fighter-2.5d'];
+const EXPECTED = ['retro-8bit-sidescroller', 'retro-16bit', 'pixel-2.5d-parallax', 'cartoon-vector', 'cel-shaded-toon-3d', 'lowpoly-3d', 'raycaster-fps', 'raytraced-3d', 'top-down-arcade', 'isometric-tactics', 'ascii-terminal', 'toon-2.5d-brawler', 'hires-voxel-open-world', 'fighter-2.5d'];
 
-test('all eleven seed presets exist', () => {
+test('all thirteen presets exist', () => {
   assert.deepEqual(loadPresets().map((p) => p.id).sort(), [...EXPECTED].sort());
 });
 test('every preset validates against the schema and semantic rules', () => {

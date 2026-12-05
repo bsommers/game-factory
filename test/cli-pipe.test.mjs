@@ -6,10 +6,10 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
 const FACT = fileURLToPath(new URL('..', import.meta.url));
-const factory = join(FACT, 'bin/factory');
+const factory = join(FACT, 'bin/factory.mjs');
 
 test('guide route --json survives a slow pipe (no 8KB truncate)', async () => {
-  const child = spawn(factory, ['guide', 'route', 'boss fight with hydra in godot 3d', '--json'], { cwd: FACT, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(process.execPath, [factory,'guide', 'route', 'boss fight with hydra in godot 3d', '--json'], { cwd: FACT, stdio: ['ignore', 'pipe', 'pipe'] });
   let out = '', err = '';
   // Slow reader: pause between chunks so a premature process.exit would cut the pipe at ~8KB.
   await new Promise((resolve, reject) => {

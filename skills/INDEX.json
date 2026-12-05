@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "count": 33,
+  "count": 35,
   "skills": [
     {
       "name": "add-fx",
@@ -317,6 +317,77 @@
         "schema",
         "size",
         "texture"
+      ]
+    },
+    {
+      "name": "brawler-25d",
+      "description": "Build a side-scrolling 2.5D beat-em-up (lane/depth brawler) from the brawler-2.5d genre overlay and the brawler25d, view25d, vec-toon and biped-rig libs: sim, bot, waves, camera lock, renderer, levels, tuning, pixel16.",
+      "triggers": [
+        "brawler",
+        "beat em up",
+        "beat-em-up",
+        "side scroller",
+        "sidescroller",
+        "side-scrolling",
+        "2.5d",
+        "double dragon",
+        "streets of rage",
+        "final fight",
+        "lane combat",
+        "wave fight",
+        "brawler-2.5d"
+      ],
+      "needs": [
+        "src/lib/brawler25d.js",
+        "src/lib/view25d.js",
+        "tools/botplay.mjs"
+      ],
+      "outputs": [
+        "a playable brawler game",
+        "docs/GENRE.md"
+      ],
+      "model": "sonnet",
+      "cost": "medium",
+      "capabilities": [
+        "project.new",
+        "styles.apply"
+      ],
+      "kits": [
+        "art",
+        "character",
+        "audio",
+        "fx"
+      ],
+      "file": "brawler-25d.md",
+      "commands": [],
+      "steps": [
+        "Scaffold: `factory new <dir> \"<Title>\" --web --genre brawler-2.5d` (add `--solo` for one author). It copies the overlay (sim, bot, renderer, one level), the libs `brawler25d view25d vec-toon biped-rig`, and applies the `toon-2.5d-brawler` style. `cd <dir> && npm run verify` must pass before you change anything.",
+        "Read `docs/GENRE.md` in the game (the contracts) and the header of `src/lib/brawler25d.js` (the engine API).",
+        "Make it yours in this order, running `npm run verify` after each: foes (`FOES` in `src/core/defs.js`, a `LOOKS` entry, `spawns` type) -> hero feel (`TUNING.hero`) -> level JSON (waves, props, pickups) -> characters (replace `drawBiped` per id; keep `bipedPose` names) -> stage art (parallax with `screenXAt`) -> more levels (each is a JSON; botplay discovers it) -> audio on bus events -> pixel16 art if wanted.",
+        "Tune with `node tools/botplay.mjs --level <id> --seeds 1,2,3,4,5` (skill 1 >= 80 %, skill 0 must lose) and `node tools/balance.mjs`; keep each level under about 150 s of the 180 s bot limit.",
+        "Look at it: `node tools/shot.mjs --url \"/index.html?autostart=1&bot=1&seed=2\" --out out/shots/a.png --wait 7000 --gpu swiftshader --strict` (and `&style=pixel16`). Use `tools/vector-sheet.mjs` for a contact sheet of all characters.",
+        "Ship-quality extras (all in the scaffold): `src/ui/fit.js` + `touch.js` make it fit phones to 4K (safe area, DPR backing store, gutter touch controls, portrait hint; the renderer's `setBacking` keeps logical units); `bossCameraStep` / `bossKeepInFrame` in `brawler25d` frame boss fights (already wired for `boss: true` foes); `node tools/record-demo.mjs --segments \"<level>:<style>:<s>[@start],...\" --jobs 4 --out out/demo.mp4` records a demo reel (`@start` skips lead-ins, `--level-param` names the URL param); `tools/model-to-sheet.mjs --supersample 2 --stamps stamps.json` renders crisp sheets with pixel-snapped lettering."
+      ],
+      "keywords": [
+        "2.5d",
+        "25d",
+        "beat",
+        "brawler",
+        "combat",
+        "double",
+        "dragon",
+        "em",
+        "fight",
+        "final",
+        "lane",
+        "rage",
+        "scroll",
+        "scroller",
+        "side",
+        "sidescroller",
+        "street",
+        "up",
+        "wave"
       ]
     },
     {
@@ -1895,6 +1966,58 @@
         "release",
         "ship",
         "web"
+      ]
+    },
+    {
+      "name": "sprite-sheets-from-vectors-and-models",
+      "description": "Render vector (Canvas2D) CHARS modules or GLB models to sprite sheets plus JSON in the sprite-override format, and contact sheets for art QA.",
+      "triggers": [
+        "vector sheet",
+        "contact sheet",
+        "glb to sprite",
+        "model to sprite",
+        "render 3d to 2d",
+        "sprite override",
+        "bake sprites",
+        "vector-sheet",
+        "model-to-sheet"
+      ],
+      "needs": [
+        "tools/vector-sheet.mjs",
+        "tools/model-to-sheet.mjs",
+        "tools/shot.mjs"
+      ],
+      "outputs": [
+        "<id>.sheet.png",
+        "<id>.sheet.json",
+        "contact.png"
+      ],
+      "model": "haiku",
+      "cost": "low",
+      "capabilities": [],
+      "kits": [],
+      "file": "sprite-sheets-from-vectors-and-models.md",
+      "commands": [],
+      "steps": [
+        "Vector characters: a module exporting `CHARS = [{id, name, height, width, draw(ctx, a)}]` (`a = {pose, phase, t, face, flash, variant, hp01}`; draw facing right, feet at 0,0, up is -y). Run `node tools/vector-sheet.mjs --module src/art/chars/heroes.js --out out/sheets [--poses idle,walk,...] [--poses-module src/art/biped.js] [--frames 8] [--fps 12] [--scale 2] [--ids ned,pete]`.",
+        "Default poses are the 16 brawler poses (idle, walk, attack1-3, jump, jumpAttack, hurt, down, getup, ko, special, throw, taunt, calm, enter); pass `--poses-module` to read a game's own `POSES`.",
+        "Output per character: `<id>.sheet.png` (one row per pose, N frames sampling phase 0..1, transparent) and `<id>.sheet.json` `{frameW, frameH, anchorX, anchorY, poses:{<pose>:{row, frames, fps}}}`; plus `contact.png` (every character, idle). Look at the contact sheet first, then single sheets.",
+        "3D models: `node tools/model-to-sheet.mjs --model assets/ned.glb --out out/sheets --map idle=Idle,walk=Walk,attack1=Punch --frames 8 [--frame-height 256] [--yaw 180]`. Same JSON format; orthographic side camera along +x, so a model facing +z (glTF default) faces screen-right; use `--yaw` if yours faces elsewhere. Without `--map` each clip becomes a pose named after it; with no clips one `idle` rest-pose row is rendered.",
+        "Install the result as the sprite override: copy to `assets/chars/<id>/sheet.png` + `sheet.json`; the renderer draws these frames instead of the vector `draw`.",
+        "Heavy runs on a build host: `tools/remote/rexec.sh --slot art -- node tools/vector-sheet.mjs ... --out out/sheets` (outputs under `out/` come back)."
+      ],
+      "keywords": [
+        "2d",
+        "3d",
+        "bake",
+        "contact",
+        "glb",
+        "model",
+        "override",
+        "render",
+        "sheet",
+        "sprite",
+        "vector"
       ]
     },
     {

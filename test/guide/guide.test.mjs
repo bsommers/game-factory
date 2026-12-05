@@ -37,7 +37,7 @@ test('skill capability references exist in the catalog', () => {
 test('index is deterministic and committed INDEX.json is current', () => {
   assert.equal(indexJson(), indexJson());
   assert.doesNotMatch(indexJson(), /\d{4}-\d{2}-\d{2}T/);
-  assert.equal(readFileSync(join(SKILLS_DIR, 'INDEX.json'), 'utf8'), indexJson());
+  assert.equal(readFileSync(join(SKILLS_DIR, 'INDEX.json'), 'utf8').replace(/\r\n/g, '\n'), indexJson());
   const r = writeGenerated(undefined, { check: true });
   assert.deepEqual(r.changed, []);
 });
