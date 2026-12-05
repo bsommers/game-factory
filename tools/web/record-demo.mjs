@@ -151,6 +151,8 @@ async function recordOn(page, base, seg, o, idx) {
   await page.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: o.W, maxHeight: o.H, everyNthFrame: 1 });
   await sleep(seg.seconds * 1000 + 200);
   await page.send('Page.stopScreencast');
+  const st = await page.send('Runtime.evaluate', { expression: 'JSON.stringify({t: window.__game?.t, x: window.__game?.snapshot?.().player?.x, raf: performance.now()})', returnByValue: true }).catch(() => ({}));
+  console.error(`segment ${idx}: ${frames.length} frames; game ${st.result?.value ?? '?'}`);
   if (!frames.length) throw new Error(`no frames captured for segment ${idx} (${seg.level || '-'})`);
   const out = path.join(o.tmp, `seg-${idx}.mp4`);
   const n = Math.round(seg.seconds * o.fps);

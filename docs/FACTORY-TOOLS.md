@@ -34,6 +34,10 @@ Reusable pieces, born from real problems. Add to this list whenever a bug or man
 | `src/lib/world-gen.js` | seeded circular level generator from a rule table (ramp, set-pieces, spacing, collectibles) + fairness validator with a reachability predicate | PawFall levels/gen.js, validate-level |
 | `src/lib/autopilot-kit.js` | look-ahead bot parts: trajectory, robust macro search, watchdog, skill humaniser | PawFall autopilot.js |
 
+## Render tools verified live
+- `tools/web/record-demo.mjs`: headless Chrome screencast + ffmpeg; e2e test is opt-in (`RECORD_DEMO_E2E=1`, skips with a reason when Chrome/ffmpeg are missing).
+- `tools/web/model-to-sheet.mjs --supersample N --stamps FILE`: checked on a real three.js render of a `models.generate` glb; stamps land crisp on the final pixels. The live test needs `THREE_VENDOR=<dir with build/three.module.js>` and Chrome, else it skips with the reason (`test/sheet-bitmap-mask.test.mjs`).
+
 ## Learnings worth reusing
 - Pin the orientation convention (models face -Z) in the contract AND in a test; two agents guessed differently.
 - Verify tools by reintroducing the bug (mutation check) before trusting them.

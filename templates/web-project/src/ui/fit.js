@@ -49,7 +49,27 @@ export function fitCanvas({ vw, vh, dpr = 1, style = 'toon', integer = false, lo
  * Only when that would drop below minScale does it stop shrinking and ask for internal scroll: maxH is the panel max-height in natural px.
  * -> { scale, maxH|null, base }
  */
-export function menuFit({ vw, vh, natW = 300, natH = 400, margin = 0.94, minScale = 0.5, maxScale = 3.2, logical = LOGICAL } = {}) {
+export function menuFit(a, b, c) {
+  if (typeof a === 'object' && a !== null) return menuFitFlex(a);
+  return menuFitFrame(a, b, c);
+}
+
+export const MENU_MIN_SCALE = 1;
+export const MENU_MAX_SCALE = 3.2;
+
+/**
+ * menuFit(frameW, frameH[, logical]) -> {scale, left, top}: the start menu is laid out at logical size (1280x720 units) and scaled with a CSS transform.
+ * scale = frame / logical (min of both axes), clamped to 1x..3.2x, so the menu covers the same fraction of the frame on every screen.
+ * left/top: CSS px offset of the menu's top-left corner inside the frame so the scaled menu is centred in it (negative when the frame is smaller than 1x).
+ * startmenu.js adds the canvas rect origin and applies `translate(left, top) scale(scale)` with transform-origin 0 0.
+ */
+function menuFitFrame(frameW, frameH, logical = LOGICAL) {
+  const fw = num(frameW, logical.w), fh = num(frameH, logical.h);
+  const scale = Math.min(MENU_MAX_SCALE, Math.max(MENU_MIN_SCALE, Math.min(fw / logical.w, fh / logical.h)));
+  return { scale, left: (fw - logical.w * scale) / 2, top: (fh - logical.h * scale) / 2 };
+}
+
+function menuFitFlex({ vw, vh, natW = 300, natH = 400, margin = 0.94, minScale = 0.5, maxScale = 3.2, logical = LOGICAL } = {}) {
   vw = num(vw, 1); vh = num(vh, 1); natW = num(natW, 1); natH = num(natH, 1);
   const base = Math.min(vw / logical.w, vh / logical.h);
   const want = Math.min(maxScale, Math.max(1, base));
