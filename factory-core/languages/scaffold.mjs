@@ -81,7 +81,7 @@ export function syncTools(dir, { fact = FACT, swarm = true } = {}) {
     }
   }
   if (swarm) {
-    for (const d of ['bin', 'dashboard']) {
+    for (const d of ['bin', 'dashboard', 'lib']) {
       const src = join(fact, 'swarm', d);
       if (existsSync(src)) cpSync(src, join(dir, 'tools/swarm-tracker', d), { recursive: true });
     }
@@ -365,7 +365,7 @@ export function scaffoldFromTemplate({ templateDir, dir, title, fact = FACT }) {
   mkdirSync(join(dir, 'tools/swarm-tracker'), { recursive: true });
   mkdirSync(join(dir, 'docs/swarm'), { recursive: true });
   for (const f of readdirSync(join(fact, 'tools'))) if (/\.(sh|mjs)$/.test(f)) cpSync(join(fact, 'tools', f), join(dir, 'tools', f));
-  for (const d of ['bin', 'dashboard']) if (existsSync(join(fact, 'swarm', d))) cpSync(join(fact, 'swarm', d), join(dir, 'tools/swarm-tracker', d), { recursive: true });
+  for (const d of ['bin', 'dashboard', 'lib']) if (existsSync(join(fact, 'swarm', d))) cpSync(join(fact, 'swarm', d), join(dir, 'tools/swarm-tracker', d), { recursive: true });
   const cp = (a, b) => { if (existsSync(join(fact, a))) cpSync(join(fact, a), join(dir, b)); };
   cp('swarm/templates/SWARM.md', 'docs/swarm/SWARM.md'); cp('swarm/templates/CHECKPOINT.md', 'docs/CHECKPOINT.md');
   cp('swarm/templates/LEARNINGS.md', 'docs/LEARNINGS.md'); cp('swarm/PLAYBOOK.md', 'docs/PLAYBOOK.md');
