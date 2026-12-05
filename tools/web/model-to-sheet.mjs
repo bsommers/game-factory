@@ -2,11 +2,18 @@
 // GLB/glTF -> sprite sheet in the sprite-override format (headless Chrome + the game's vendored three.js, zero npm deps).
 //   node tools/model-to-sheet.mjs --model assets/ned.glb --out out/sheets [--id ned] [--frames 8] [--fps 12]
 //     [--map idle=Idle,walk=Walk,attack1=Punch] [--frame-height 256] [--frame-width W] [--yaw 0] [--vendor vendor/three] [--gpu swiftshader]
+//     [--supersample 2] [--stamps stamps.json]
 // Orthographic side camera looking along +x (a model facing +z, the glTF convention, faces screen-right; --yaw rotates the model about Y),
 // transparent background. One row per pose: --map pose=ClipName (exact then case-insensitive substring match); without --map every clip
 // becomes a pose named after it (lowercased). A GLB with no clips renders one rest-pose row named "idle". Frames sample each clip at
 // t = i/N * duration. Scale is fixed for the whole sheet (union bounding box over all poses), feet on a common ground line.
 // Writes <out>/<id>.sheet.png and <out>/<id>.sheet.json ({frameW, frameH, anchorX, anchorY, poses:{<pose>:{row, frames, fps}}}).
+// --supersample N (1-4, default 1): render each frame at N x the size and smooth-downscale it (render at 2x then halve = clean edges and
+// readable small details at sheet size). --stamps FILE: pixel-snapped bitmap post-stamps painted on the FINAL sheet pixels after the downscale
+// (never resampled, so small lettering / badges / eyes stay crisp). FILE is a JSON array (or {"stamps":[...]}) of
+//   {"x":10,"y":40,"px":1,"at":"frame"|"anchor","poses":["idle"],"frames":[0,1],"pal":{"#":"#ffffff","o":"#202020"},"rows":["#o#","o#o"]}
+// Each row char maps to a colour via pal (chars not in pal are transparent); every char is px x px sheet pixels; x,y are snapped to the px grid.
+// at "frame" (default): x,y from the frame's top-left; "anchor": from the feet anchor (anchorX, anchorY). poses/frames limit where it is stamped.
 // three.js is looked up at --vendor, $THREE_VENDOR, <game root>/vendor/three (the layout glb-preview.mjs uses); no CDN.
 import fs from 'node:fs';
 import http from 'node:http';
@@ -17,12 +24,64 @@ import { runNode } from './vector-sheet.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
+const HEX = /^#[0-9a-fA-F]{6}$/;
+/** Validate a stamp list (throws Error with a readable message). Returns the normalised list. */
+export function parseStamps(json) {
+  const list = Array.isArray(json) ? json : json?.stamps;
+  if (!Array.isArray(list)) throw new Error('stamps: expected a JSON array (or {"stamps":[...]})');
+  return list.map((m, i) => {
+    const bad = (why) => new Error(`stamps[${i}]: ${why}`);
+    if (!m || typeof m !== 'object') throw bad('not an object');
+    const { x, y, px = 1, at = 'frame', pal, rows, poses, frames } = m;
+    if (!Number.isInteger(x) || !Number.isInteger(y)) throw bad('x and y must be integers (sheet px)');
+    if (!Number.isInteger(px) || px < 1 || px > 16) throw bad('px must be an integer 1..16');
+    if (at !== 'frame' && at !== 'anchor') throw bad('at must be "frame" or "anchor"');
+    if (!pal || typeof pal !== 'object' || !Object.values(pal).length || !Object.values(pal).every((c) => HEX.test(c))) throw bad('pal must map chars to #rrggbb');
+    if (!Array.isArray(rows) || !rows.length || !rows.every((r) => typeof r === 'string' && r.length === rows[0].length && r.length > 0)) throw bad('rows must be equal-length non-empty strings');
+    if (poses !== undefined && !(Array.isArray(poses) && poses.every((p) => typeof p === 'string'))) throw bad('poses must be an array of pose names');
+    if (frames !== undefined && !(Array.isArray(frames) && frames.every((n) => Number.isInteger(n) && n >= 0))) throw bad('frames must be an array of frame indices');
+    return { x, y, px, at, pal, rows, poses, frames };
+  });
+}
+
+/**
+ * Paint bitmap stamps onto a decoded RGBA sheet, in place. Pure and dependency-free (also injected into the render page via toString()).
+ * img = {w, h, data: RGBA bytes}; layout = {frameW, frameH, anchorX, anchorY, frames, poses: {name: {row}}}.
+ * Every stamped pixel is opaque and lands on integer sheet coordinates: the origin is snapped to the stamp's px grid, so nothing is resampled.
+ * Returns the number of pixels written.
+ */
+export function stampBitmaps(img, stamps, layout) {
+  const hex = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+  let n = 0;
+  for (const m of stamps) {
+    const px = m.px || 1, pal = {};
+    for (const k of Object.keys(m.pal)) pal[k] = hex(m.pal[k]);
+    for (const [pose, info] of Object.entries(layout.poses)) {
+      if (m.poses && !m.poses.includes(pose)) continue;
+      for (let fi = 0; fi < layout.frames; fi++) {
+        if (m.frames && !m.frames.includes(fi)) continue;
+        const bx = fi * layout.frameW + (m.at === 'anchor' ? layout.anchorX : 0), by = info.row * layout.frameH + (m.at === 'anchor' ? layout.anchorY : 0);
+        const x0 = bx + px * Math.round(m.x / px), y0 = by + px * Math.round(m.y / px);
+        m.rows.forEach((row, gy) => { for (let gx = 0; gx < row.length; gx++) {
+          const c = pal[row[gx]]; if (!c) continue;
+          for (let y = y0 + gy * px; y < y0 + (gy + 1) * px; y++) for (let x = x0 + gx * px; x < x0 + (gx + 1) * px; x++) {
+            if (x < 0 || y < 0 || x >= img.w || y >= img.h) continue;
+            const i = (y * img.w + x) * 4; img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255; n++;
+          }
+        } });
+      }
+    }
+  }
+  return n;
+}
+
 const PAGE = `<!doctype html><meta charset="utf-8"><body><script type="importmap">{"imports":{"three":"/__three/build/three.module.js","three/addons/":"/__three/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const cfg = await (await fetch('/__cfg.json')).json();
+const stampBitmaps = ${'${STAMP_FN}'};
 const save = (name, body) => fetch('/__save/' + name, { method: 'POST', body });
 try {
   const gltf = await new GLTFLoader().loadAsync('/__model/' + cfg.modelName);
@@ -52,12 +111,13 @@ try {
   const span = Math.max(sz.x, sz.y, sz.z) * 4 + 10;
   cam.position.set(ctr.x - span, 0, ctr.z); cam.up.set(0, 1, 0); cam.lookAt(ctr.x, 0, ctr.z); // looks along +x; screen-right = +z
   cam.position.y = 0; cam.lookAt(new THREE.Vector3(ctr.x, 0, ctr.z)); cam.updateProjectionMatrix();
-  r.setPixelRatio(1); r.setSize(fw, fh, false);
-  const c = document.createElement('canvas'); c.width = fw * N; c.height = fh * rows.length; const g = c.getContext('2d');
-  rows.forEach((row, ri) => { for (let i = 0; i < N; i++) { pose(row, i); r.render(scene, cam); g.drawImage(r.domElement, i * fw, ri * fh); } });
+  const S = cfg.supersample; r.setPixelRatio(1); r.setSize(fw * S, fh * S, false);
+  const c = document.createElement('canvas'); c.width = fw * N; c.height = fh * rows.length; const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  rows.forEach((row, ri) => { for (let i = 0; i < N; i++) { pose(row, i); r.render(scene, cam); g.drawImage(r.domElement, i * fw, ri * fh, fw, fh); } });
   const meta = { frameW: fw, frameH: fh, anchorX: Math.floor(fw / 2), anchorY: fh - padPx, poses: {} };
   rows.forEach((row, ri) => { meta.poses[row.pose] = { row: ri, frames: N, fps: cfg.fps }; });
   meta.clips = clips.map((c) => c.name);
+  if (cfg.stamps.length) { const id = g.getImageData(0, 0, c.width, c.height); stampBitmaps({ w: c.width, h: c.height, data: id.data }, cfg.stamps, { frameW: fw, frameH: fh, anchorX: meta.anchorX, anchorY: meta.anchorY, frames: N, poses: meta.poses }); g.putImageData(id, 0, 0); }
   await save(cfg.id + '.sheet.png', c.toDataURL('image/png')); await save(cfg.id + '.sheet.json', JSON.stringify(meta, null, 2));
   window.__done = true;
 } catch (e) { window.__error = String(e && e.stack || e); }
@@ -66,6 +126,7 @@ try {
 function parse(argv) {
   const o = { frames: 8, fps: 12, frameHeight: 256, yaw: 0, gpu: 'swiftshader', timeout: 120000 };
   for (let i = 0; i < argv.length; i++) { const a = argv[i]; if (!a.startsWith('--')) continue; o[a.slice(2).replace(/-(\w)/g, (_, c) => c.toUpperCase())] = argv[++i]; }
+  o.supersample = o.supersample === undefined ? 1 : Number(o.supersample);
   for (const k of ['frames', 'fps', 'frameHeight', 'yaw', 'timeout']) o[k] = Number(o[k]);
   if (o.frameWidth) o.frameWidth = Number(o.frameWidth);
   return o;
@@ -73,7 +134,8 @@ function parse(argv) {
 
 export async function main(argv = process.argv.slice(2)) {
   const o = parse(argv);
-  if (!o.model || !o.out || !(o.frames >= 1) || !(o.frameHeight >= 16)) { console.error('usage: node tools/model-to-sheet.mjs --model <file.glb|gltf> --out <dir> [--id name] [--frames 8] [--fps 12] [--map idle=Idle,walk=Walk] [--frame-height 256] [--frame-width W] [--yaw 0] [--vendor dir]'); return 2; }
+  if (!o.model || !o.out || !(o.frames >= 1) || !(o.frameHeight >= 16)) { console.error('usage: node tools/model-to-sheet.mjs --model <file.glb|gltf> --out <dir> [--id name] [--frames 8] [--fps 12] [--map idle=Idle,walk=Walk] [--frame-height 256] [--frame-width W] [--yaw 0] [--vendor dir] [--supersample 1-4] [--stamps stamps.json]'); return 2; }
+  if (!(Number.isInteger(o.supersample) && o.supersample >= 1 && o.supersample <= 4)) { console.error('bad --supersample (integer 1..4)'); return 2; }
   const model = path.resolve(o.model);
   if (!fs.existsSync(model)) { console.error('model not found: ' + model); return 3; }
   const vendors = [o.vendor, process.env.THREE_VENDOR, path.resolve(here, '../vendor/three'), path.resolve(process.cwd(), 'vendor/three')].filter(Boolean).map((p) => path.resolve(p));
@@ -83,10 +145,15 @@ export async function main(argv = process.argv.slice(2)) {
   if (!/^[\w.-]+$/.test(id) || id.startsWith('.')) { console.error('bad --id ' + id); return 2; }
   let map = null;
   if (o.map) { map = o.map.split(',').map((s) => s.split('=').map((x) => x.trim())).filter((p) => p[0] && p[1]); if (!map.length || map.some((p) => !/^[\w-]+$/.test(p[0]))) { console.error('bad --map; expected pose=Clip,pose=Clip'); return 2; } }
+  let stamps = [];
+  if (o.stamps) {
+    if (!fs.existsSync(o.stamps)) { console.error('stamps file not found: ' + o.stamps); return 3; }
+    try { stamps = parseStamps(JSON.parse(fs.readFileSync(o.stamps, 'utf8'))); } catch (e) { console.error('bad --stamps: ' + e.message); return 2; }
+  }
   const out = path.resolve(o.out); fs.mkdirSync(out, { recursive: true });
   // a glTF may reference sibling .bin/textures: serve the model's directory
   const modelDir = path.dirname(model), modelName = path.basename(model);
-  const cfg = { id, modelName, frames: Math.floor(o.frames), fps: o.fps, frameHeight: Math.floor(o.frameHeight), frameWidth: o.frameWidth || null, yaw: o.yaw, map };
+  const cfg = { id, modelName, frames: Math.floor(o.frames), fps: o.fps, frameHeight: Math.floor(o.frameHeight), frameWidth: o.frameWidth || null, yaw: o.yaw, map, supersample: o.supersample, stamps };
   const serveFrom = (root, p, res) => {
     const file = path.join(root, p);
     if (file !== root && !file.startsWith(root + path.sep)) { res.writeHead(403).end('forbidden'); return; }
@@ -103,7 +170,7 @@ export async function main(argv = process.argv.slice(2)) {
           fs.writeFileSync(path.join(out, name), buf); res.writeHead(200).end('ok');
         }); return;
       }
-      if (p === '/__sheet.html') { res.writeHead(200, { 'content-type': MIME['.html'] }).end(PAGE); return; }
+      if (p === '/__sheet.html') { res.writeHead(200, { 'content-type': MIME['.html'] }).end(PAGE.replace('${STAMP_FN}', () => stampBitmaps.toString())); return; }
       if (p === '/__cfg.json') { res.writeHead(200, { 'content-type': MIME['.json'] }).end(JSON.stringify(cfg)); return; }
       if (p.startsWith('/__three/')) return serveFrom(vendor, p.slice(8), res);
       if (p.startsWith('/__model/')) return serveFrom(modelDir, p.slice(8), res);

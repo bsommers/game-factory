@@ -9,6 +9,7 @@ import { loadSettings, saveSettings } from './core/settings.js';
 import { createBus } from './core/events.js';
 import { DT } from './core/defs.js';
 import { createTouch } from './ui/touch.js';
+import { installResponsive } from './ui/fit.js';
 import { createGame, DEFAULT_LEVEL } from './sim/game.js';
 import { createBot } from './sim/autopilot.js';
 import { applyDifficulty } from './levels/difficulty.js';
@@ -26,6 +27,9 @@ let menu = null; // start/pause menu handle (see docs/MENU.md); stays null witho
 const keys = new Set();
 const touch = createTouch(c, { buttons: [{ id: 'attack', label: 'HIT' }] });
 const bus = createBus();
+// Responsive fit (src/ui/fit.js): CSS size inside the safe area, touch-controls visibility + placement, fullscreen (F), portrait hint.
+// The renderer owns the backing store (fit.backW x backH); draw code keeps logical 1280x720 units via setTransform.
+installResponsive({ canvas: c, stage: document.getElementById('stage'), getStyle: () => renderer.style, onFit: (fit) => renderer.setBacking(fit.backW, fit.backH) });
 
 function publish(gm, sd) {
   // Getters, not a snapshot copy: smoke reads live values. Never put the DOM or functions with side effects on this object.

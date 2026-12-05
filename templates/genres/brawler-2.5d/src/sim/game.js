@@ -120,6 +120,14 @@ function stepFoes(s, dt) {
   B.tokenPrune(s.tk, alive(s).map((f) => f.uid));
 }
 
+/** Boss framing (lib/brawler25d bossCameraStep/bossKeepInFrame): a boss walks in freely, then stays a margin inside the locked window; the window leans toward the hero/boss midpoint. */
+function stepBossFrame(s, dt) {
+  const boss = s.foes.find((f) => f.boss && !f.dead);
+  if (boss && !boss.entered && boss.x >= s.cam.x + B.BOSS_CAM.margin && boss.x <= s.cam.x + VIEW_W - B.BOSS_CAM.margin) boss.entered = true;
+  B.bossCameraStep(s.cam, { heroX: s.p.x, bossX: boss ? boss.x : null, entered: !!boss?.entered }, dt);
+  if (boss?.entered) boss.x = B.bossKeepInFrame(s.cam, boss.x);
+}
+
 /** Advance a state by dt. Mutates `s`; returns the events that happened. */
 export function step(s, dt, input = {}) {
   s.events = [];
@@ -130,6 +138,7 @@ export function step(s, dt, input = {}) {
   if (B.waveTrigger(s.wd, s.cam.x)) { B.cameraLock(s.cam, s.cam.x); emit(s, 'wave', { i: s.wd.i }); }
   for (const e of B.waveDue(s.wd, dt)) spawnFoe(s, e);
   stepFoes(s, dt);
+  stepBossFrame(s, dt);
   if (B.waveCleared(s.wd, alive(s).length)) B.cameraUnlock(s.cam);
   for (const pk of s.pickups) pk.t += dt;
   s.pickups = s.pickups.filter((pk) => {
