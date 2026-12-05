@@ -42,7 +42,7 @@ export function loadSkills(dir = SKILLS_DIR) {
   const skills = [], errors = [];
   if (!existsSync(dir)) return { skills, errors: [`skills dir not found: ${dir}`] };
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.md') && x !== 'README.md').sort()) {
-    const p = parseSkill(readFileSync(join(dir, f), 'utf8'), f);
+    const p = parseSkill(readFileSync(join(dir, f), 'utf8').replace(/\r\n/g, '\n'), f);
     if (p.error) { errors.push(p.error); continue; }
     const ve = validateSkill(p.fm, p.body, f);
     if (p.fm.name && f !== `${p.fm.name}.md`) ve.push(`${f}: file name must be <name>.md`);
@@ -110,7 +110,7 @@ export function writeGenerated(dir = SKILLS_DIR, { check = false } = {}) {
   const stale = [];
   for (const [p, c] of Object.entries(files)) {
     const f = join(dir, p);
-    if (existsSync(f) && readFileSync(f, 'utf8') === c) continue;
+    if (existsSync(f) && readFileSync(f, 'utf8').replace(/\r\n/g, '\n') === c) continue;
     stale.push(p);
     if (!check) { mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, c); }
   }
@@ -122,7 +122,7 @@ export function installClaudeSkills({ target, yes = false, dryRun = false, dir =
   const wrote = [], same = [], conflicts = [];
   for (const [p, c] of Object.entries(claudeSkillFiles(dir))) {
     const f = join(base, p);
-    if (existsSync(f)) { if (readFileSync(f, 'utf8') === c) { same.push(p); continue; } if (!yes) { conflicts.push(p); continue; } }
+    if (existsSync(f)) { if (readFileSync(f, 'utf8').replace(/\r\n/g, '\n') === c) { same.push(p); continue; } if (!yes) { conflicts.push(p); continue; } }
     if (!dryRun) { mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, c); }
     wrote.push(p);
   }
@@ -291,7 +291,7 @@ const ROLE_BANK = [
   { id: 'models3d', name: 'Models and Godot build', words: ['meshy', 'godot', 'img2model', 'models3d'], model: 'haiku', phase: 'p2', owns: ['assets/models/', 'godot/', 'test/godot.test.mjs'], task: 'Import Meshy or img2model models (meshy.*, img2model.*, anim.*), then godot.import-check, godot.test, parity.run and godot.export.', preset: '3d-action' },
 ];
 const defaultPreamble = () => {
-  try { const t = readFileSync(join(FACTORY_ROOT, 'swarm/templates/SWARM.md'), 'utf8'); const m = /## @preamble\n([\s\S]*?)\n## /.exec(t); if (m) return m[1].trim(); } catch { /* fallback */ }
+  try { const t = readFileSync(join(FACTORY_ROOT, 'swarm/templates/SWARM.md'), 'utf8').replace(/\r\n/g, '\n'); const m = /## @preamble\n([\s\S]*?)\n## /.exec(t); if (m) return m[1].trim(); } catch { /* fallback */ }
   return 'You are subagent `{{id}}` ({{name}}) in a parallel swarm building **<project>** in `{{root}}`. Model tier: {{model}}.\n\nYou own ONLY: {{owns}}.\n\nYour task:';
 };
 const overlaps = (a, b) => { const x = a.replace(/\/$/, ''), y = b.replace(/\/$/, ''); return x === y || x.startsWith(y + '/') || y.startsWith(x + '/'); };

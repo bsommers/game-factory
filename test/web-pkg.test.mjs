@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, existsSync, readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync } from 'node:fs';
+import { mkdtempSync, existsSync, readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +11,8 @@ const FACT = fileURLToPath(new URL('..', import.meta.url));
 const base = process.env.CLAUDE_CODE_TMPDIR || tmpdir();
 const work = mkdtempSync(join(base, 'webpkg-'));
 const proj = join(work, 'game');
-execFileSync(join(FACT, 'bin/factory'), ['new', proj, "Moon's Lantern", '--web']);
+const factory = (args, opts) => execFileSync(process.execPath, [join(FACT, 'bin/factory.mjs'), ...args], opts);
+factory(['new', proj, "Moon's Lantern", '--web']);
 test.after(() => rmSync(work, { recursive: true, force: true }));
 
 test('scaffold ships build, packaging, installers and npm scripts', () => {
@@ -44,6 +45,13 @@ test('project-info derives slug/title/appId from package.json and index.html', (
   assert.match(sh, /APPID='dev\.moon-?s?-?lantern\.game'|APPID='dev\.moonslantern\.game'/);
 });
 
+test('project-info prints when run through a symlinked path (macOS /var -> /private/var)', { skip: process.platform === 'win32' && 'symlinks need privileges' }, () => {
+  const link = join(work, 'link');
+  symlinkSync(proj, link, 'dir');
+  const sh = execFileSync(process.execPath, [join(link, 'tools/project-info.mjs'), '--sh'], { encoding: 'utf8' });
+  assert.match(sh, /SLUG='moon-s-lantern'/);
+});
+
 test('no packaging file hard-codes another game', () => {
   const bad = [];
   const walk = (d) => readdirSync(d, { withFileTypes: true }).forEach((e) => (e.isDirectory() ? walk(join(d, e.name)) : /catxzzon/i.test(readFileSync(join(d, e.name), 'utf8')) && bad.push(e.name)));
@@ -53,11 +61,11 @@ test('no packaging file hard-codes another game', () => {
 });
 
 test('package.standalone plan for a scaffolded web game is READY (neutralino)', () => {
-  const out = JSON.parse(execFileSync(join(FACT, 'bin/factory'), ['call', 'package.standalone', JSON.stringify({ project: proj, dryRun: true }), '--json'], { encoding: 'utf8' }));
+  const out = JSON.parse(factory(['call', 'package.standalone', JSON.stringify({ project: proj, dryRun: true }), '--json'], { encoding: 'utf8' }));
   assert.equal(out.data.plan.status, 'READY');
 });
 
-test('install-linux.sh installs and uninstalls cleanly under a prefix', () => {
+test('install-linux.sh installs and uninstalls cleanly under a prefix', { skip: process.platform === 'win32' && 'needs POSIX sh' }, () => {
   const pk = join(work, 'unpacked'), prefix = join(work, 'prefix');
   mkdirSync(pk);
   const info = execFileSync('node', [join(proj, 'tools/project-info.mjs'), '--sh'], { encoding: 'utf8' });

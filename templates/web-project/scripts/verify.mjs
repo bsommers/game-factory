@@ -15,6 +15,7 @@ function run(cmd, args, { inherit = true } = {}) {
     encoding: 'utf8',
     stdio: inherit ? 'inherit' : ['ignore', 'pipe', 'pipe'],
     env: process.env,
+    shell: process.platform === 'win32', // npm is npm.cmd on Windows (args here are static)
   });
   return { status: r.status ?? 1, stdout: r.stdout || '', stderr: r.stderr || '' };
 }

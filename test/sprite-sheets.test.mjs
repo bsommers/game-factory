@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { buildRegistry } from '../factory-core/index.mjs';
 
-const W = new URL('../tools/web/', import.meta.url).pathname;
+const W = fileURLToPath(new URL('../tools/web/', import.meta.url));
 const chrome = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'].some((n) => ['/usr/bin/', '/usr/local/bin/'].some((d) => existsSync(d + n)));
 const root = mkdtempSync(join(tmpdir(), 'vsheet-'));
 process.on('exit', () => rmSync(root, { recursive: true, force: true }));
@@ -47,7 +48,7 @@ test('web scaffold ships vector-sheet, model-to-sheet and rexec', async () => {
   for (const f of ['tools/vector-sheet.mjs', 'tools/model-to-sheet.mjs', 'tools/remote/rexec.sh']) assert.ok(existsSync(join(dir, f)), f);
 });
 
-test('rexec: no host configured fails clearly; host comes from factory.config.json', () => {
+test('rexec: no host configured fails clearly; host comes from factory.config.json', { skip: process.platform === 'win32' && 'rexec.sh needs bash' }, () => {
   const dir = join(root, 'rx'); mkdirSync(join(dir, 'tools/remote'), { recursive: true });
   writeFileSync(join(dir, 'tools/remote/rexec.sh'), readFileSync(new URL('../tools/remote/rexec.sh', import.meta.url)));
   const env = { ...process.env }; delete env.REXEC_HOST;

@@ -37,7 +37,7 @@ test('--with kits=audio copies only audio-kit (plus its test/examples)', async (
   assert.match(readFileSync(join(dir, 'src/kits/index.js'), 'utf8'), /audio/);
   assert.doesNotMatch(readFileSync(join(dir, 'src/kits/index.js'), 'utf8'), /art-kit|fx-kit/);
   assert.match(pkg(dir).scripts.test, /node scripts\/test\.mjs/);
-  const t = spawnSync('npm', ['test'], { cwd: dir, encoding: 'utf8' }); assert.equal(t.status, 0, t.stdout.slice(-800));
+  const t = spawnSync('npm', ['test'], { cwd: dir, encoding: 'utf8', shell: process.platform === 'win32' }); assert.equal(t.status, 0, t.stdout.slice(-800));
   // scripts/test.mjs must see root-level and nested tests (shell ** would skip root)
   const listed = spawnSync('node', ['scripts/test.mjs'], { cwd: dir, encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: '' } });
   assert.equal(listed.status, 0, listed.stderr?.slice(-400));
@@ -98,7 +98,7 @@ test('default scaffold ships the menu (src/ui, test, MENU.md, pause button wirin
   assert.match(readFileSync(join(dir, 'src/main.js'), 'utf8'), /createStartMenu/);
   assert.match(readFileSync(join(dir, 'style.css'), 'utf8'), /--menu-accent/);
   assert.match(readFileSync(join(dir, 'index.html'), 'utf8'), /viewport-fit=cover/);
-  const t = spawnSync('npm', ['test'], { cwd: dir, encoding: 'utf8' }); assert.equal(t.status, 0, t.stdout.slice(-800));
+  const t = spawnSync('npm', ['test'], { cwd: dir, encoding: 'utf8', shell: process.platform === 'win32' }); assert.equal(t.status, 0, t.stdout.slice(-800));
 });
 
 test('--menu none: no menu files, main.js starts the game directly, tests pass', async () => {
@@ -107,7 +107,7 @@ test('--menu none: no menu files, main.js starts the game directly, tests pass',
   const main = readFileSync(join(dir, 'src/main.js'), 'utf8');
   assert.doesNotMatch(main, /startmenu|createStartMenu|menu:begin|menu:end|\/\/! /);
   assert.match(main, /\n {2}startGame\(\);/);
-  const t = spawnSync('npm', ['test'], { cwd: dir, encoding: 'utf8' }); assert.equal(t.status, 0, t.stdout.slice(-800));
+  const t = spawnSync('npm', ['test'], { cwd: dir, encoding: 'utf8', shell: process.platform === 'win32' }); assert.equal(t.status, 0, t.stdout.slice(-800));
   const bad = await reg.call('project.new', { dir: join(root, 'menu-bad'), title: 'X', web: true, menu: 'fancy' });
   assert.equal(bad.ok, false);
 });
