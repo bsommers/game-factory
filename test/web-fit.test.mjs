@@ -155,6 +155,16 @@ test('menuFit honours a custom logical size', () => {
   assert.ok(menuFit({ vw: 1920, vh: 1080, natW: 300, natH: 300, logical: { w: 960, h: 540 } }).scale > menuFit({ vw: 1920, vh: 1080, natW: 300, natH: 300 }).scale);
 });
 
+test('menuFit(frameW, frameH) positional form: {scale,left,top}, 1x..3.2x', () => {
+  for (const [w, h, s] of [[1280, 720, 1], [1920, 1080, 1.5], [2560, 1440, 2], [3840, 2160, 3]]) {
+    const f = menuFit(w, h);
+    assert.ok(Math.abs(f.scale - s) <= s * 0.02, `${w}x${h}`);
+    assert.ok(Math.abs(f.left) < 1 && Math.abs(f.top) < 1);
+  }
+  assert.equal(menuFit(640, 360).scale, 1);
+  assert.equal(menuFit(9000, 5000).scale, 3.2);
+});
+
 test('importing fit.js and calling installResponsive without a DOM is a safe no-op', () => {
   const r = installResponsive({ canvas: null });
   assert.equal(typeof r.relayout, 'function'); r.relayout(); r.dispose();
