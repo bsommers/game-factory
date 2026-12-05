@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "count": 33,
+  "count": 35,
   "skills": [
     {
       "name": "add-fx",
@@ -796,6 +796,95 @@
       ]
     },
     {
+      "name": "game-router",
+      "description": "Top-level router for \"make me a game\" requests. Turns one prompt (genre, hero, cast from sibling games, models, docs, repo, Pages) into an ordered, parallel plan, and routes each step to the right factory skill, capability, kit, tool and build host.",
+      "triggers": [
+        "make a game",
+        "build a game",
+        "new game like",
+        "game like",
+        "remake",
+        "fighting game",
+        "game with characters",
+        "use the glb",
+        "sibling games",
+        "asset library",
+        "github page",
+        "publish game",
+        "full documentation",
+        "game router",
+        "route game"
+      ],
+      "needs": [
+        "Node 22+",
+        "git",
+        "gh (for publishing)"
+      ],
+      "outputs": [
+        "game repo with ARCHITECTURE.md contract",
+        "dedicated asset library repo",
+        "factory tools/genre prototype",
+        "docs + GitHub Pages site",
+        "public repo",
+        "skill-update suggestions"
+      ],
+      "model": "sonnet",
+      "cost": "high",
+      "capabilities": [
+        "guide.route",
+        "guide.plan",
+        "guide.check",
+        "guide.skills",
+        "guide.show",
+        "styles.recommend",
+        "styles.apply",
+        "project.new",
+        "project.sync",
+        "kits.add",
+        "anim.inspect",
+        "anim.merge",
+        "library.index",
+        "docs.learnings",
+        "fighter.validate",
+        "fighter.simulate",
+        "remote.run",
+        "remote.doctor"
+      ],
+      "kits": [
+        "art-kit",
+        "character-kit",
+        "audio-kit",
+        "fx-kit",
+        "docs-kit"
+      ],
+      "file": "game-router.md",
+      "commands": [],
+      "steps": [
+        "`factory styles recommend \"<idea>\"`, then `factory new <dir> \"<Title>\" --web --with \"kits=all,libs=3d\"` (3D) or plain `--web`.",
+        "Vendor engines the game needs (three.js: copy a sibling's `vendor/three` and add the import map).",
+        "Write `ARCHITECTURE.md`: roster/content ids table, units and world mapping, the pure deterministic sim API, the snapshot and bus",
+        "Commit the scaffold so agents start from a clean base."
+      ],
+      "keywords": [
+        "asset",
+        "character",
+        "documentation",
+        "fight",
+        "full",
+        "game",
+        "github",
+        "glb",
+        "library",
+        "like",
+        "page",
+        "publish",
+        "remake",
+        "route",
+        "router",
+        "sibl"
+      ]
+    },
+    {
       "name": "gameplay-3d-core",
       "description": "Build the 3D action gameplay core: camera, animation graph, locomotion, combat, enemy AI and boss fights, with balance and fairness simulation.",
       "triggers": [
@@ -1204,6 +1293,84 @@
         "style",
         "tile",
         "tileset"
+      ]
+    },
+    {
+      "name": "make-versus-fighter",
+      "description": "Build a 2.5D one-on-one versus fighting game (rigged 3D characters on a side-on plane) on the deterministic fighter2d engine, with CPU opponents, rig-neutral procedural poses, frame-data docs and balance simulation.",
+      "triggers": [
+        "fighting game",
+        "versus fighter",
+        "vs fighter",
+        "1v1 fighter",
+        "2.5d fighter",
+        "street fighter like",
+        "special moves",
+        "frame data",
+        "combo",
+        "arcade fighter",
+        "fighter roster",
+        "versus mode"
+      ],
+      "needs": [
+        "Node 22+",
+        "rigged GLB characters (or the model builders)",
+        "vendored three.js"
+      ],
+      "outputs": [
+        "game repo with src/lib/fighter2d.js + fighter-cpu.js",
+        "roster defs",
+        "docs/FRAME-DATA.md",
+        "balance report",
+        "pose gallery shots"
+      ],
+      "model": "sonnet",
+      "cost": "high",
+      "capabilities": [
+        "fighter.validate",
+        "fighter.simulate",
+        "project.new",
+        "kits.add",
+        "styles.apply",
+        "anim.inspect",
+        "anim.merge"
+      ],
+      "kits": [
+        "audio-kit",
+        "fx-kit"
+      ],
+      "file": "make-versus-fighter.md",
+      "commands": [],
+      "steps": [
+        "**Scaffold** with the fighter libs and kits in one go: `factory new <dir> \"<Title>\" --web --with \"kits=all,libs=3d\"` (3d includes",
+        "**Contract first** (`ARCHITECTURE.md`): roster id table, units (cm, frames, y up), the fighter def shape (`spec/v4/fighter2d.md`,",
+        "**Roster data** (sim agent): one def per fighter in `src/data/roster.js` (a normals template with speed/reach/power knobs plus hand-tuned",
+        "**Game wrapper**: `createMatch` from `src/lib/fighter2d.js`; P2 (and attract mode) from `createCpu({level, seed, roster: ROSTER})` in",
+        "**Balance**: `node tools/fighter-balance.mjs --roster src/data/roster.js --seeds 8 --strict` (no pairing beyond 75/25), or",
+        "**Frame data docs**: `node tools/fighter-frame-data.mjs --roster src/data/roster.js --out docs/FRAME-DATA.md`, and `--check` in verify.",
+        "**Assets**: inspect every GLB with `factory anim.inspect --input <glb>` (the flag is `--input`, not `--file`); merge",
+        "**View**: drive every move pose and base anim through `tools/3d/pose-lib` (`createPoser(root, {bones}) -> resetToBind -> apply(samplePose(anim,",
+        "**Shell**: title (attract = CPU vs CPU), mode select, character/stage select, VS splash, HUD, pause, results; keyboard for two players,",
+        "**Ship**: `node tools/build-pages.mjs` assembles `docs/site` + the playable game under `/play/` for GitHub Pages (`ship-github-pages`)."
+      ],
+      "keywords": [
+        "1v1",
+        "2.5d",
+        "arcade",
+        "combo",
+        "data",
+        "fight",
+        "fighter",
+        "frame",
+        "game",
+        "like",
+        "mode",
+        "move",
+        "roster",
+        "special",
+        "street",
+        "versu",
+        "vs"
       ]
     },
     {
@@ -1958,7 +2125,9 @@
         "web.validate-level",
         "web.sheet",
         "web.serve",
-        "project.run"
+        "project.run",
+        "remote.run",
+        "remote.doctor"
       ],
       "kits": [],
       "file": "verify-web-build.md",
@@ -1968,7 +2137,8 @@
         "`web.botplay {project}` runs the bot over seeds and reports clear rates; a novice bot clearing like the expert means untested difficulty.",
         "`web.sheet {project}` builds the sprite sheet when art changed.",
         "`web.serve {project}` serves the game locally for a manual look.",
-        "`web.verify {project}` runs the whole gate; `project.run {project, task}` runs the project's own `test`, `build` or `check-imports`."
+        "`web.verify {project}` runs the whole gate; `project.run {project, task}` runs the project's own `test`, `build` or `check-imports`.",
+        "Heavy runs (verify, screenshot sweeps, packaging) can go to a build host: `remote.doctor {}`, then `remote.run {project, hosts, command, fetch}` (docs/REMOTE-BUILDS.md)."
       ],
       "keywords": [
         "balance",

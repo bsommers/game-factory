@@ -17,12 +17,15 @@ Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https:/
 | `tools/` | `godot.sh`, `install_godot.sh`, `run_tests.sh` (headless Godot tests), `shot.sh` (GPU screenshots in a private Xvfb, no desktop window), `build.sh` (export linux/windows/macos), `qa.sh`, `fetch_assets.mjs` (CC0 Poly Haven/ambientCG fetcher), `blender_ipc/` (interactive Blender 5.0+ live GUI IPC bridge + sandbox-safe client), `print/stl_verify.py` (binary STL watertightness, 2-manifold & bilateral symmetry QA) |
 | `factory-core/languages/` | Language axis: `languages.list/show`, `project.new --lang gdscript\|js\|go\|rust\|python` (see `docs/LANGUAGES.md`) |
 | `templates/godot-project/` | Autoloads (events/settings/game/defs), test runner and screenshot harness, `project.godot` |
+| `examples/super-mamsclub-fighter/` | Reference game for the `fighter-2.5d` genre (versus fighter): what the factory lifted from it and a sample fighter def |
+| `factory-core/fighter/`, `spec/v4/fighter2d.md` | `fighter.validate` (schema + semantic checks over fighter JSON) and `fighter.simulate` (scripted duel or CPU-vs-CPU win matrix + frame-data table); engine contract and schema `spec/v4/schemas/fighter2d.schema.json` |
 | `examples/ratops/` | Real specimens: SWARM.md manifest, procedural Blender character/prop builders, audio synth, level converter |
 | `docs/MODELS.md` | Generate/export 3D models (obj, stl, ply, glb/gltf, 3mf) for printing, Blender, engines: `models.*` capabilities, mesh library |
 | `docs/LEARNINGS.md` | Mistakes and fixes from the first build |
 | `docs/LEARNINGS-PAWFALL.md` | Mistakes and fixes from the PawFall web-game swarm |
 | `docs/LEARNINGS-CHEESEMAGEDDON.md` | Bevy 0.20 API changes, Solari RT, headless GPU shots, cost routing from the Rust FPS swarm |
 | `templates/bevy-fps-project/` | Rust + Bevy 0.20 FPS starter (core contract, one Plugin per module, Solari RT + raster preset, `--shot`) |
+| `docs/LEARNINGS-SUPER-MAMSCLUB-FIGHTER.md` | 2.5D versus fighter: multi-key `--with`, Meshy clip merges and texture shrink, rig-neutral poses across rigs, contract-first 5-agent swarm |
 | `docs/LEARNINGS-DUMB-BUNNY.md` | three.js open-world web game: import map + dynamic render imports, part-pivot GLB animation, IBL, camera occlusion, GLB export for libraries |
 | `docs/NEXT-GAME.md` | Plan for an outdoor/open-world follow-up |
 
@@ -38,6 +41,8 @@ Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https:/
 | `tools/menu-smoke.mjs`, `src/ui/touch.js` | menu click-through smoke (headless Chrome, `--strict`); touch controls (floating stick, hold zone, tap buttons) |
 | `scripts/verify.sh` (`npm run verify`) | post-build gate: lint:imports, tests, validate every `src/levels/*.json`, botplay each level |
 | `web.*` capabilities | `web.validate-level`, `web.botplay`, `web.sheet`, `web.verify`, `web.serve` drive the tools above through CLI (`factory call`), HTTP, MCP and the generated clients; they run the *project's own* `tools/*.mjs`, so a game can customise them |
+| `tools/3d/pose-lib/` (from `tools/web/3d/pose-lib`) | rig-neutral procedural humanoid poses for three.js (Mixamo, rigify, custom and part rigs from one pose library), plus `gallery.html?src=<glb>&pose=<name>&t=` for pose QA shots |
+| `tools/build-pages.mjs`, `tools/fighter-balance.mjs`, `tools/fighter-frame-data.mjs` | GitHub Pages assembler (`docs/site` + the game under `/play/`); versus-fighter CPU-vs-CPU win matrix and frame-data doc from `--roster <module>` |
 | `tools/3d/` (from `tools/web/3d`) | `glb-inspect.mjs` (parts/bbox/materials/rig), `three-node-loader.mjs` (run three.js import-map code in Node), `group-to-glb.mjs` (three Group -> GLB in Node), `glb-roundtrip-check.mjs` (GLTFLoader parse check), `glb-preview.mjs` + `.html` (headless preview PNGs), `glb-shrink-textures.mjs` (resize/re-encode embedded textures with ImageMagick: a 45 MB Meshy GLB -> 4 MB, rig and clips untouched), `snippets/camera-occlusion.js`; example exporter `examples/dumb-bunny/export-creatures.mjs` |
 | `tools/remote/rexec.sh` | run heavy commands (tests, renders, sweeps) on a build host in a synced per-agent slot: `REXEC_HOST=om1 tools/remote/rexec.sh --slot a -- npm test`; host from `REXEC_HOST` or `factory.config.json` `remote.host`; see `docs/REMOTE.md` |
 | `tools/vector-sheet.mjs`, `tools/model-to-sheet.mjs` | render a CHARS vector module or a GLB/glTF to per-character sprite sheets (`<id>.sheet.png` + `.sheet.json`, the sprite-override format) and a contact sheet; skill `sprite-sheets-from-vectors-and-models` |
@@ -48,7 +53,7 @@ Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https:/
 | `tools/swarm-tracker/bin/swarm-next.mjs` | scheduler: shows running/done, enforces concurrency + model-tier caps (`--cap 5 --fable 1 --opus 2`), prints the next spawn prompts |
 | `templates/web-project/src/ui/startmenu.js` | default-on start/pause menu (play, levels, controls, options, scores, quit-to-title, on-screen pause button, keyboard + touch), themed via `--menu-*` CSS variables and `createStartMenu(opts)`; `--web --menu none` scaffolds without it (see the game's `docs/MENU.md`) |
 | `templates/web-project/src/kits/` | content kits, opt-in via `--web --with kits=a,b` (none by default; `--solo` drops swarm tooling): art-kit, character-kit, audio-kit, fx-kit, docs-kit (see `docs/KITS.md`) |
-| `templates/web-project/src/lib/` | gameplay engines copied by `--web`: platformer-physics, hazard-kit, world-gen (+ fairness validator), autopilot-kit; tests in `test/lib/` (see its README.md) |
+| `templates/web-project/src/lib/` | gameplay engines copied by `--web`: platformer-physics, hazard-kit, world-gen (+ fairness validator), autopilot-kit; opt-in 3D and genre libs via `--with "libs=..."` / `--libs` (e.g. `fighter2d` + `fighter-cpu` for versus fighters); tests in `test/lib/` (see its README.md) |
 
 ## Quick start
 ```sh

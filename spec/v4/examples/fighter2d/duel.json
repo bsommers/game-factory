@@ -1,0 +1,14 @@
+{
+  "fighters": [
+    "brawler.json",
+    "zoner.json"
+  ],
+  "seeds": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "cpuLevel": 6,
+  "maxSeconds": 200
+}

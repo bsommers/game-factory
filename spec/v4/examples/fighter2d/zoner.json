@@ -1,0 +1,602 @@
+{
+  "id": "zoner",
+  "name": "Example Zoner",
+  "health": 1000,
+  "walkF": 2.6,
+  "walkB": 2.4,
+  "jumpV": 13,
+  "jumpH": 3.5,
+  "gravity": 0.72,
+  "weight": 1,
+  "pushbox": {
+    "w": 70,
+    "h": 165,
+    "crouchH": 99
+  },
+  "hurtbox": {
+    "stand": [
+      {
+        "x": -35,
+        "y": 0,
+        "w": 70,
+        "h": 165
+      }
+    ],
+    "crouch": [
+      {
+        "x": -35,
+        "y": 0,
+        "w": 70,
+        "h": 99
+      }
+    ],
+    "air": [
+      {
+        "x": -35,
+        "y": 20,
+        "w": 70,
+        "h": 115
+      }
+    ]
+  },
+  "normals": {
+    "stand": {
+      "lp": {
+        "id": "zoner.5lp",
+        "name": "Quick Jab",
+        "pose": "jab",
+        "startup": 5,
+        "active": 2,
+        "recovery": 7,
+        "damage": 29,
+        "chip": 0,
+        "hitstun": 14,
+        "blockstun": 10,
+        "level": "high",
+        "pushback": 18,
+        "cancel": "special",
+        "meterGain": 33,
+        "hitbox": {
+          "x": 15,
+          "y": 96,
+          "w": 66,
+          "h": 43
+        }
+      },
+      "mp": {
+        "id": "zoner.5mp",
+        "name": "Straight",
+        "pose": "straight",
+        "startup": 7,
+        "active": 3,
+        "recovery": 12,
+        "damage": 52,
+        "chip": 0,
+        "hitstun": 18,
+        "blockstun": 14,
+        "level": "mid",
+        "pushback": 26,
+        "cancel": "special",
+        "meterGain": 52,
+        "hitbox": {
+          "x": 15,
+          "y": 79,
+          "w": 84,
+          "h": 50
+        }
+      },
+      "hp": {
+        "id": "zoner.5hp",
+        "name": "Haymaker",
+        "pose": "hook",
+        "startup": 10,
+        "active": 4,
+        "recovery": 19,
+        "damage": 86,
+        "chip": 0,
+        "hitstun": 22,
+        "blockstun": 17,
+        "level": "mid",
+        "pushback": 36,
+        "cancel": "special",
+        "meterGain": 79,
+        "hitbox": {
+          "x": 15,
+          "y": 74,
+          "w": 96,
+          "h": 63
+        }
+      },
+      "lk": {
+        "id": "zoner.5lk",
+        "name": "Knee Poke",
+        "pose": "midKick",
+        "startup": 6,
+        "active": 3,
+        "recovery": 9,
+        "damage": 33,
+        "chip": 0,
+        "hitstun": 14,
+        "blockstun": 10,
+        "level": "mid",
+        "pushback": 18,
+        "cancel": "special",
+        "meterGain": 36,
+        "hitbox": {
+          "x": 10,
+          "y": 41,
+          "w": 78,
+          "h": 50
+        }
+      },
+      "mk": {
+        "id": "zoner.5mk",
+        "name": "High Snap",
+        "pose": "highKick",
+        "startup": 9,
+        "active": 3,
+        "recovery": 15,
+        "damage": 57,
+        "chip": 0,
+        "hitstun": 18,
+        "blockstun": 14,
+        "level": "high",
+        "pushback": 26,
+        "cancel": null,
+        "meterGain": 56,
+        "hitbox": {
+          "x": 10,
+          "y": 86,
+          "w": 106,
+          "h": 53
+        }
+      },
+      "hk": {
+        "id": "zoner.5hk",
+        "name": "Wheel Kick",
+        "pose": "roundhouse",
+        "startup": 12,
+        "active": 4,
+        "recovery": 22,
+        "damage": 95,
+        "chip": 0,
+        "hitstun": 22,
+        "blockstun": 17,
+        "level": "mid",
+        "pushback": 36,
+        "cancel": null,
+        "meterGain": 86,
+        "hitbox": {
+          "x": 10,
+          "y": 63,
+          "w": 118,
+          "h": 59
+        }
+      }
+    },
+    "crouch": {
+      "lp": {
+        "id": "zoner.2lp",
+        "name": "Low Jab",
+        "pose": "crouchJab",
+        "startup": 5,
+        "active": 2,
+        "recovery": 7,
+        "damage": 24,
+        "chip": 0,
+        "hitstun": 14,
+        "blockstun": 10,
+        "level": "mid",
+        "pushback": 18,
+        "cancel": "special",
+        "meterGain": 29,
+        "hitbox": {
+          "x": 15,
+          "y": 50,
+          "w": 66,
+          "h": 33
+        }
+      },
+      "mp": {
+        "id": "zoner.2mp",
+        "name": "Low Straight",
+        "pose": "crouchPunch",
+        "startup": 7,
+        "active": 3,
+        "recovery": 12,
+        "damage": 48,
+        "chip": 0,
+        "hitstun": 14,
+        "blockstun": 10,
+        "level": "mid",
+        "pushback": 18,
+        "cancel": "special",
+        "meterGain": 48,
+        "hitbox": {
+          "x": 15,
+          "y": 41,
+          "w": 84,
+          "h": 36
+        }
+      },
+      "hp": {
+        "id": "zoner.2hp",
+        "name": "Rising Palm",
+        "pose": "uppercut",
+        "startup": 8,
+        "active": 5,
+        "recovery": 22,
+        "damage": 81,
+        "chip": 0,
+        "hitstun": 18,
+        "blockstun": 14,
+        "level": "mid",
+        "pushback": 26,
+        "cancel": "special",
+        "meterGain": 75,
+        "launch": {
+          "vx": 2,
+          "vy": 9
+        },
+        "hitbox": {
+          "x": 5,
+          "y": 66,
+          "w": 66,
+          "h": 99
+        }
+      },
+      "lk": {
+        "id": "zoner.2lk",
+        "name": "Shin Tap",
+        "pose": "crouchKick",
+        "startup": 6,
+        "active": 2,
+        "recovery": 9,
+        "damage": 24,
+        "chip": 0,
+        "hitstun": 14,
+        "blockstun": 10,
+        "level": "low",
+        "pushback": 18,
+        "cancel": "special",
+        "meterGain": 29,
+        "hitbox": {
+          "x": 10,
+          "y": 0,
+          "w": 84,
+          "h": 20
+        }
+      },
+      "mk": {
+        "id": "zoner.2mk",
+        "name": "Low Sweep Poke",
+        "pose": "lowKick",
+        "startup": 8,
+        "active": 3,
+        "recovery": 14,
+        "damage": 48,
+        "chip": 0,
+        "hitstun": 14,
+        "blockstun": 10,
+        "level": "low",
+        "pushback": 18,
+        "cancel": "special",
+        "meterGain": 48,
+        "hitbox": {
+          "x": 10,
+          "y": 0,
+          "w": 102,
+          "h": 22
+        }
+      },
+      "hk": {
+        "id": "zoner.2hk",
+        "name": "Floor Sweep",
+        "pose": "sweep",
+        "startup": 11,
+        "active": 4,
+        "recovery": 24,
+        "damage": 76,
+        "chip": 0,
+        "hitstun": 18,
+        "blockstun": 14,
+        "level": "low",
+        "pushback": 26,
+        "cancel": null,
+        "meterGain": 71,
+        "knockdown": true,
+        "hitbox": {
+          "x": 10,
+          "y": 0,
+          "w": 120,
+          "h": 24
+        }
+      }
+    },
+    "air": {
+      "lp": {
+        "id": "zoner.jlp",
+        "name": "Air Jab",
+        "pose": "airPunch",
+        "startup": 5,
+        "active": 6,
+        "recovery": 4,
+        "damage": 29,
+        "chip": 0,
+        "hitstun": 14,
+        "blockstun": 10,
+        "level": "overhead",
+        "pushback": 18,
+        "cancel": null,
+        "meterGain": 33,
+        "hitbox": {
+          "x": 10,
+          "y": 50,
+          "w": 60,
+          "h": 50
+        }
+      },
+      "mp": {
+        "id": "zoner.jmp",
+        "name": "Air Straight",
+        "pose": "airPunch",
+        "startup": 7,
+        "active": 5,
+        "recovery": 6,
+        "damage": 48,
+        "chip": 0,
+        "hitstun": 14,
+        "blockstun": 10,
+        "level": "overhead",
+        "pushback": 18,
+        "cancel": null,
+        "meterGain": 48,
+        "hitbox": {
+          "x": 10,
+          "y": 41,
+          "w": 72,
+          "h": 50
+        }
+      },
+      "hp": {
+        "id": "zoner.jhp",
+        "name": "Hammer Fist",
+        "pose": "airPunch",
+        "startup": 9,
+        "active": 5,
+        "recovery": 8,
+        "damage": 76,
+        "chip": 0,
+        "hitstun": 18,
+        "blockstun": 14,
+        "level": "overhead",
+        "pushback": 26,
+        "cancel": null,
+        "meterGain": 71,
+        "hitbox": {
+          "x": 5,
+          "y": 17,
+          "w": 78,
+          "h": 58
+        }
+      },
+      "lk": {
+        "id": "zoner.jlk",
+        "name": "Air Knee",
+        "pose": "airKick",
+        "startup": 5,
+        "active": 7,
+        "recovery": 4,
+        "damage": 29,
+        "chip": 0,
+        "hitstun": 14,
+        "blockstun": 10,
+        "level": "overhead",
+        "pushback": 18,
+        "cancel": null,
+        "meterGain": 33,
+        "hitbox": {
+          "x": 5,
+          "y": 17,
+          "w": 60,
+          "h": 50
+        }
+      },
+      "mk": {
+        "id": "zoner.jmk",
+        "name": "Air Snap",
+        "pose": "airKick",
+        "startup": 7,
+        "active": 5,
+        "recovery": 6,
+        "damage": 52,
+        "chip": 0,
+        "hitstun": 18,
+        "blockstun": 14,
+        "level": "overhead",
+        "pushback": 26,
+        "cancel": null,
+        "meterGain": 52,
+        "hitbox": {
+          "x": 5,
+          "y": 0,
+          "w": 78,
+          "h": 50
+        }
+      },
+      "hk": {
+        "id": "zoner.jhk",
+        "name": "Drop Kick",
+        "pose": "airKick",
+        "startup": 9,
+        "active": 5,
+        "recovery": 8,
+        "damage": 81,
+        "chip": 0,
+        "hitstun": 18,
+        "blockstun": 14,
+        "level": "overhead",
+        "pushback": 26,
+        "cancel": null,
+        "meterGain": 75,
+        "hitbox": {
+          "x": 5,
+          "y": -10,
+          "w": 90,
+          "h": 58
+        }
+      }
+    }
+  },
+  "specials": [
+    {
+      "command": "236P",
+      "move": {
+        "id": "zoner.orb",
+        "name": "Slow Orb",
+        "pose": "projectile",
+        "startup": 13,
+        "active": 2,
+        "recovery": 26,
+        "damage": 55,
+        "chip": 12,
+        "hitstun": 18,
+        "blockstun": 14,
+        "level": "mid",
+        "pushback": 26,
+        "cancel": null,
+        "meterGain": 54,
+        "projectile": {
+          "speed": 6,
+          "life": 140,
+          "w": 34,
+          "h": 34,
+          "y": 100,
+          "kind": "orb"
+        }
+      }
+    },
+    {
+      "command": "214P",
+      "move": {
+        "id": "zoner.lob",
+        "name": "Arc Lob",
+        "pose": "projectile",
+        "startup": 15,
+        "active": 2,
+        "recovery": 24,
+        "damage": 50,
+        "chip": 10,
+        "hitstun": 18,
+        "blockstun": 14,
+        "level": "mid",
+        "pushback": 26,
+        "cancel": null,
+        "meterGain": 50,
+        "projectile": {
+          "speed": 4,
+          "life": 80,
+          "w": 30,
+          "h": 30,
+          "y": 150,
+          "kind": "lob"
+        }
+      }
+    },
+    {
+      "command": "[2]8K",
+      "move": {
+        "id": "zoner.flip",
+        "name": "Flip Kick",
+        "pose": "risingAttack",
+        "startup": 4,
+        "active": 8,
+        "recovery": 24,
+        "damage": 95,
+        "chip": 10,
+        "hitstun": 22,
+        "blockstun": 17,
+        "level": "mid",
+        "pushback": 36,
+        "cancel": null,
+        "meterGain": 86,
+        "invuln": [
+          1,
+          5
+        ],
+        "knockdown": true,
+        "motion": [
+          {
+            "from": 1,
+            "to": 10,
+            "vx": 1,
+            "vy": 11
+          }
+        ],
+        "hitbox": {
+          "x": 0,
+          "y": 70,
+          "w": 60,
+          "h": 110
+        }
+      }
+    },
+    {
+      "command": "63214P",
+      "move": {
+        "id": "zoner.grab",
+        "name": "Command Grab",
+        "pose": "grab",
+        "startup": 5,
+        "active": 2,
+        "recovery": 30,
+        "damage": 0,
+        "chip": 0,
+        "hitstun": 14,
+        "blockstun": 10,
+        "level": "mid",
+        "pushback": 18,
+        "cancel": null,
+        "meterGain": 10,
+        "grab": {
+          "range": 45,
+          "damage": 160,
+          "hold": 10
+        }
+      }
+    }
+  ],
+  "super": {
+    "command": "236236P",
+    "move": {
+      "id": "zoner.super",
+      "name": "Barrage Beam",
+      "pose": "super",
+      "startup": 8,
+      "active": 3,
+      "recovery": 34,
+      "damage": 200,
+      "chip": 30,
+      "hitstun": 22,
+      "blockstun": 17,
+      "level": "mid",
+      "pushback": 36,
+      "cancel": null,
+      "meterGain": 170,
+      "projectile": {
+        "speed": 10,
+        "life": 90,
+        "w": 60,
+        "h": 60,
+        "y": 95,
+        "kind": "beam"
+      }
+    }
+  },
+  "throw": {
+    "range": 40,
+    "damage": 120,
+    "pose": "grab"
+  },
+  "style": "zoner"
+}

@@ -19,6 +19,7 @@ import { registerMeshyGenerate } from './meshy/generate-capabilities.mjs';
 import { registerGodot, registerGodotExport } from './godot/index.mjs';
 import { registerBoss3d } from './boss3d/index.mjs';
 import { registerCombat3d } from './combat3d/index.mjs';
+import { registerFighter } from './fighter/index.mjs';
 import { registerLocomotion3d } from './locomotion3d/index.mjs';
 import { registerCamera3d } from './camera3d/index.mjs';
 import { registerParity } from './parity/index.mjs';
@@ -27,13 +28,14 @@ import { registerLevel3d } from './level3d/index.mjs';
 import { registerLimb3d } from './limb3d/index.mjs';
 import { registerImg2model } from './img2model/index.mjs';
 import { registerWebTools } from './webtools/capabilities.mjs';
+import { registerRemote } from './remote/capabilities.mjs';
 export * from './registry.mjs';
 export { validate } from './schema.mjs';
 export function buildRegistry() {
   const r = createRegistry();
   registerStyles(r); registerLibrary(r); registerBlobs(r); registerGuide(r); registerCore(r);
   registerLanguages(r); registerPackage(r); registerClients(r); registerRendering(r); registerModels(r); registerAnim(r); registerAi3d(r); registerAnimGraph(r); registerMeshy(r); registerMeshyGenerate(r); registerCombat3d(r); registerGodot(r); registerGodotExport(r); registerLocomotion3d(r); registerCamera3d(r); registerParity(r);
-  registerVfx3d(r); registerBoss3d(r); registerLimb3d(r); registerLevel3d(r); registerImg2model(r); registerWebTools(r);
+  registerVfx3d(r); registerBoss3d(r); registerLimb3d(r); registerLevel3d(r); registerImg2model(r); registerWebTools(r); registerRemote(r); registerFighter(r);
   return r;
 }
 export const FACTORY_ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');

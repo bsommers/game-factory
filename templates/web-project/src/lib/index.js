@@ -14,6 +14,8 @@ export * as camera3d from './camera3d.js';
 export * as animGraph from './anim-graph.js';
 export * as locomotion3d from './locomotion3d.js';
 export * as combat3d from './combat3d.js';
+export * as fighter2d from './fighter2d.js';
+export * as fighterCpu from './fighter-cpu.js';
 export * as ai3d from './ai3d.js';
 export * as boss3d from './boss3d.js';
 export * as limb3d from './limb3d.js';

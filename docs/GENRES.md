@@ -2,14 +2,17 @@
 
 Games and asset libraries next to `game-factory` in `/home/bill/src/fun`, grouped by family. Family comes from each project's README (first 30 lines); an entry is `other` when the README does not say enough to place it. "Closest style" names a preset in [STYLES.md](STYLES.md) only where the comparison table or a README ties them; `-` means unknown.
 
-Families: side-scroller, top-down pixel, 3d, first-person shooter, voxel block, photoreal, asset-library, demo, other.
+Families: side-scroller, brawler, versus fighter, top-down pixel, 3d, first-person shooter, voxel block, photoreal, asset-library, demo, other.
 
 | Directory | Family | Notes |
 |---|---|---|
 | `pawfall` | side-scroller | Pitfall! parody: run, jump and vine-swing through a 120-screen jungle. Closest style: `retro-8bit-sidescroller` (reference game). |
+| `clubpharmacy` | brawler | "Mams Club: Ned the Pharmacist", a 2.5D browser beat-'em-up (lane brawler) through 13 warehouse-store departments. Closest style: `pixel-2.5d-parallax` (unconfirmed). |
+| `super-mamsclub-fighter` | versus fighter | 2.5D one-on-one versus fighter: rigged 3D GLB characters on a side-on plane (vendored three.js), 12-fighter roster from the sibling casts, CPU levels 1-8, arcade ladder. Closest style: `fighter-2.5d` (reference game). Genre kit: `fighter2d` + `fighter-cpu` libs, `fighter.*` capabilities, skill `make-versus-fighter`, `examples/super-mamsclub-fighter/`. |
 | `micromaze` | top-down pixel | "Zero-dependency, top-down pixel wave-defense game", Micro Center parody. Closest style: `top-down-arcade`. |
 | `pawgger2` | top-down pixel | Blocky 8-bit Frogger parody, all art drawn in code. Closest style: `top-down-arcade` (lane-crossing, not a shooter). |
 | `callofcheeseduty-ratops` | 3d | Third-person tactical shooter in Godot 4.7, six levels, generated models. Closest style: -. |
+| `pharma3D` | 3d | "Mams Club 3D", a Godot 4.7 3D remake of `clubpharmacy` (same lane-brawler sim ported to GDScript, checked frame by frame; chase camera, rigged GLB hero). Closest style: -. |
 | `colbdysseus` | 3d | Third-person 3D action-adventure, vendored three.js. Closest style: `lowpoly-3d` or `cel-shaded-toon-3d` (unconfirmed). |
 | `cheesemageddon` | first-person shooter | Post-apocalyptic 3D FPS in Rust + Bevy; README says "not yet fully photoreal". Closest style: `raycaster-fps` by camera only. |
 | `duum` | first-person shooter | KÄSEKRIEG: Claws of Marmalade, Wolfenstein-style maze shooter with a WebGL2 ray tracer. Closest style: `raycaster-fps` (reference game). |
@@ -17,6 +20,7 @@ Families: side-scroller, top-down pixel, 3d, first-person shooter, voxel block, 
 | `adventures-of-dumb-bunny` | photoreal | Open-world 3D browser game: "Cartoon shapes, photoreal rendering" (PBR fur, soft shadows, IBL, ACES, bloom). Closest style: -. |
 | `omega-ratrace-3d` | photoreal | "A photoreal 3D take" on Omega Race, vendored three.js, ACES, bloom, GTAO, SMAA. Closest style: -. |
 | `character-library` | asset-library | Reusable Colby/Pete character art: turnaround sheets, bibles, prompts, billboards. CC0. |
+| `super-mamsclub-fighter-assets` | asset-library | Web-sized fighter GLBs, canonical bone manifest and procedural model specs for super-mamsclub-fighter. |
 | `cheesemageddon-assets` | asset-library | GLB models, Poly Haven PBR textures, HDRI skies, sfx and music for Cheesemageddon. |
 | `dumb-bunny-assets` | asset-library | GLB models for Adventures of Dumb Bunny (Dumb Bunny, Pete, raccoons, ferrets, Fox, carrots, cones). CC0. |
 | `pawfall-assets` | asset-library | Sprites, tiles, fx, sfx and chiptune songs extracted from PawFall. CC0. |
@@ -37,14 +41,16 @@ Families: side-scroller, top-down pixel, 3d, first-person shooter, voxel block, 
 | Family | Count |
 |---|---|
 | side-scroller | 1 |
+| brawler | 1 |
+| versus fighter | 1 |
 | top-down pixel | 2 |
-| 3d | 2 |
+| 3d | 3 |
 | first-person shooter | 2 |
 | voxel block | 1 |
 | photoreal | 2 |
-| asset-library | 5 |
+| asset-library | 6 |
 | demo | 1 |
 | other | 9 |
-| **Total** | **25** |
+| **Total** | **29** |
 
 `game-factory`, `node_modules` and hidden directories are skipped.

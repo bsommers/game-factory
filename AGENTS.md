@@ -7,6 +7,7 @@ One capability registry (`factory-core/`), four equal front doors: CLI, HTTP, MC
 - `bin/factory capabilities --json` (CLI), `GET /capabilities` or `/openapi.json` (HTTP), `tools/list` (MCP).
 - Unsure what to do: `bin/factory guide route "<goal>" --json`; it ranks skills, capabilities, kits, styles and assets, and gives next commands and a model tier per step.
 - `bin/factory help <cmd>` lists flags; `guide explain <capability>` gives an example call.
+- Heavy builds/tests on other machines (Linux builder, Mac, VMs): `tools/remote/run-remote.mjs` or `remote.run`/`remote.doctor`; hosts live only in the untracked `~/.config/game-factory/hosts.json` (`docs/REMOTE-BUILDS.md`).
 
 ## Conventions
 - Every call returns `{ok, data, error, next}`. Read `next` for the follow-up calls. Errors have a stable `error.code` (`BAD_INPUT`, `NOT_FOUND`, `EXISTS`, `CONFLICT`, `TASK_FAILED`, ...).

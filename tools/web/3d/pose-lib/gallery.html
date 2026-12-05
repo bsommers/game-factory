@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pose gallery</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #15171c; overflow: hidden; font: 13px system-ui, sans-serif; color: #eee; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #hud { position: fixed; left: 8px; top: 6px; text-shadow: 0 1px 2px #000; pointer-events: none; }
+</style>
+<!-- Served from <game>/tools/3d/pose-lib/ (factory: tools/web/3d/pose-lib/); three.js vendored at <game>/vendor/three. -->
+<script type="importmap">
+{ "imports": { "three": "../../../vendor/three/build/three.module.js", "three/addons/": "../../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<script type="module" src="./gallery.js"></script>
+</body>
+</html>

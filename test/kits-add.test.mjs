@@ -72,3 +72,24 @@ test('every template lib is in the catalog and the template barrel only names re
   const idx = readFileSync(new URL('../templates/web-project/src/lib/index.js', import.meta.url), 'utf8');
   for (const m of idx.matchAll(/from '\.\/([a-z0-9-]+)\.js'/g)) assert.ok(m[1] in cat, m[1]);
 });
+
+test('parseWith: several keys per --with (comma, semicolon, space); unknown keys rejected', async () => {
+  const { parseWith } = await import('../factory-core/webtools/modules.mjs');
+  assert.deepEqual(parseWith('kits=all,libs=3d'), { kits: ['all'], libs: ['3d'] });
+  assert.deepEqual(parseWith('kits=all;libs=fighter2d,fighter-cpu'), { kits: ['all'], libs: ['fighter2d', 'fighter-cpu'] });
+  assert.deepEqual(parseWith('kits=art,audio libs=bvh'), { kits: ['art', 'audio'], libs: ['bvh'] });
+  assert.deepEqual(parseWith('audio,fx'), { kits: ['audio', 'fx'], libs: [] });
+  assert.deepEqual(parseWith(undefined), { kits: [], libs: [] });
+  assert.throws(() => parseWith('kits=all,colors=red'), /unknown --with key/);
+});
+
+test('project.new --with "kits=audio,libs=fighter2d" scaffolds both (was: one key only) and the fighter tests pass', async () => {
+  const d = await mk('withmulti', { with: 'kits=audio,libs=fighter2d' });
+  assert.ok(existsSync(join(d, 'src/kits/audio-kit')));
+  assert.ok(libs(d).includes('fighter2d') && existsSync(join(d, 'test/lib/fighter2d.test.mjs')));
+  assert.match(readFileSync(join(d, 'src/lib/index.js'), 'utf8'), /fighter2d/);
+  const t = spawnSync(process.execPath, ['--test', 'test/lib/fighter2d.test.mjs'], { cwd: d, encoding: 'utf8' });
+  assert.equal(t.status, 0, t.stdout.slice(-800));
+  const bad = await reg.call('project.new', { dir: join(root, 'withbad'), title: 'X', web: true, with: 'kits=all,bogus=1' });
+  assert.equal(bad.error.code, 'BAD_INPUT'); assert.equal(existsSync(join(root, 'withbad')), false);
+});

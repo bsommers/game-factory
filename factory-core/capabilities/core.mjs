@@ -9,7 +9,7 @@ import { ok, fail } from '../registry.mjs';
 import { LANG_IDS, GENERIC, templateDir } from '../languages/index.mjs';
 import { scaffoldFromTemplate, scaffoldWeb, scaffoldGodot, syncProject, GENRES, GENRE_IDS } from '../languages/scaffold.mjs';
 import { applyStyle } from '../styles/index.mjs';
-import { resolveSelection, syncModules } from '../webtools/modules.mjs';
+import { resolveSelection, syncModules, parseWith } from '../webtools/modules.mjs';
 import { swarmify, solo } from '../webtools/mode.mjs';
 import { scratchDir } from '../scratch.mjs';
 
@@ -57,7 +57,7 @@ const projectOf = (i) => resolve(i.project || '.');
 export const capabilities = [
   { name: 'project.new', summary: 'Scaffold a new game repo (web = zero-dep browser game with kits and tracker; otherwise a Godot project). Same as `factory new`.',
     inputSchema: obj({ dir: str('target directory (must not exist)'), title: str('game title'), web: { type: 'boolean', description: 'browser (Canvas/ES-module) game instead of Godot (alias for lang js)' }, lang: { type: 'string', enum: LANG_IDS, description: `language: ${LANG_IDS.join('|')} (default gdscript)` },
-      with: { type: 'string', description: 'web only: opt-in extras, e.g. "kits=art,audio" or "libs=collision3d,bvh" (kits: art,character,audio,fx,docs,raytrace,all; libs: any src/lib module, 3d, all; default: no kits and the 2D lib core only)' },
+      with: { type: 'string', description: 'web only: opt-in extras, e.g. "kits=art,audio", "libs=collision3d,bvh" or several keys "kits=all,libs=3d" / "kits=all;libs=fighter2d" (kits: art,character,audio,fx,docs,raytrace,all; libs: any src/lib module, 3d, all; default: no kits and the 2D lib core only)' },
       kits: { type: 'array', items: { type: 'string' }, description: 'web only: kit names to copy (same as with "kits=a,b")' },
       libs: { type: 'array', items: { type: 'string' }, description: 'web only: extra engine libs beyond the 2D core, e.g. ["collision3d","bvh"], "3d" or "all" (same as with "libs=a,b")' },
       genre: { type: 'string', enum: GENRE_IDS, description: `web only: genre overlay that makes the scaffold a small PLAYABLE game of that genre and applies its style: ${GENRE_IDS.map((g) => `${g} (${GENRES[g].summary})`).join('; ')}` },
@@ -82,11 +82,8 @@ export const capabilities = [
         if (web) {
           if (i.genre && !GENRES[i.genre]) return fail('BAD_INPUT', `unknown genre "${i.genre}"; valid: ${GENRE_IDS.join(', ')}`, { valid: GENRE_IDS });
           const G = i.genre ? GENRES[i.genre] : null;
-          const withKits = [...(i.kits || []), ...(G?.kits || [])], withLibs = [...(i.libs || []), ...(G?.libs || [])];
-          for (const part of i.with ? String(i.with).split(/\s+/) : []) {
-            if (/^libs=/.test(part)) withLibs.push(part.slice(5));
-            else withKits.push(part.replace(/^kits=/, ''));
-          }
+          const w = parseWith(i.with); // "kits=all,libs=3d", "kits=a;libs=b", "kits=a libs=b"
+          const withKits = [...(i.kits || []), ...(G?.kits || []), ...w.kits], withLibs = [...(i.libs || []), ...(G?.libs || []), ...w.libs];
           // Validate before creating the dir (BAD_INPUT must leave no partial tree).
           const sel = resolveSelection({ kits: withKits, libs: withLibs });
           const r = scaffoldWeb({ dir, title, kits: sel.kits, libs: sel.libs, solo: !!i.solo, menu: i.menu || 'default', genre: i.genre || null });

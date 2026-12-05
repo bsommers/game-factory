@@ -1,0 +1,8 @@
+{
+  "_comment": "Copy to ~/.config/game-factory/hosts.json (never commit the real one). ssh = [user@]host as in ~/.ssh/config; opts = extra ssh args (BatchMode=yes and ConnectTimeout=8 are always added). dir = work dir base (default ~/.cache/game-factory/remote).",
+  "linux-builder": { "ssh": "builder@linux-builder.example", "os": "linux", "cores": 24, "opts": ["-o", "BatchMode=yes", "-o", "ConnectTimeout=8"] },
+  "workstation": { "ssh": "linux-workstation.example", "os": "linux" },
+  "mac": { "ssh": "mac-builder.example", "os": "macos" },
+  "game-dev-vm": { "ssh": "game-dev-vm", "os": "linux", "_note": "an ~/.ssh/config alias for a prov-vm game-dev VM (HostName 127.0.0.1, Port from prov-vm status)" },
+  "local": { "local": true, "os": "linux" }
+}
