@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { parseStamps, stampBitmaps } from '../tools/web/model-to-sheet.mjs';
 
-const TOOL = new URL('../tools/web/model-to-sheet.mjs', import.meta.url).pathname;
+const TOOL = fileURLToPath(new URL('../tools/web/model-to-sheet.mjs', import.meta.url));
 const blank = (w, h) => ({ w, h, data: new Uint8ClampedArray(w * h * 4) });
 const px = (img, x, y) => [...img.data.subarray((y * img.w + x) * 4, (y * img.w + x) * 4 + 4)];
 const layout = { frameW: 20, frameH: 10, anchorX: 10, anchorY: 8, frames: 2, poses: { idle: { row: 0 }, walk: { row: 1 } } };
