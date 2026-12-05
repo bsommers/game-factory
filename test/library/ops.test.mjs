@@ -121,3 +121,9 @@ test('add from a pixbuf-web project whose art module is nested (px16/chars): tag
   assert.ok(readJ(join(d, 'assets/nested.hero/asset.json')).tags.includes('module:px16-chars'));
   assert.equal(loadLibrary(d).errors.length, 0);
 });
+test('new: scaffolded tools/library carries the factory licence (Apache-2.0)', () => {
+  const dir = join(tmp(), 'lic');
+  const r = newLibrary({ name: 'lic', dir });
+  assert.equal(r.ok, true);
+  assert.match(readFileSync(join(dir, 'tools', 'library', 'LICENSE'), 'utf8'), /Apache License\s+Version 2\.0/);
+});

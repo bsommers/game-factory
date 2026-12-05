@@ -66,4 +66,4 @@ TRACKER_ROOT=$PWD TRACKER_PORT=4790 node tools/swarm-tracker/dashboard/server.mj
 Requires Node 18+, Godot 4.x (downloaded by `install_godot.sh`), Xvfb + a Vulkan GPU for `shot.sh`, Blender for model builders, Python 3 + numpy for audio.
 
 ## License
-MIT. Textures/assets fetched by `fetch_assets.mjs` keep their own CC0 licenses.
+Apache-2.0 (see [LICENSE](LICENSE)). Textures/assets fetched by `fetch_assets.mjs` keep their own CC0 licenses. Asset libraries scaffolded by `library.new` get the same licence for their `tools/library/` code (assets keep their own licences).

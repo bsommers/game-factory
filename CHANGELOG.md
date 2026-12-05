@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+- Relicensed from MIT to Apache-2.0. `library.new` now copies the licence into the scaffolded `tools/library/LICENSE`.
 - Harvest from the shipped brawler (second pass): `src/ui/fit.js` (pure `fitCanvas` with safe-area/letterbox/DPR backing store capped at 3840x2160/integer pixel scale, `menuFit`, `touchPlacement`, `rotateHintVisible`, input-mode tracking, and `installResponsive` for resize/orientation/visualViewport via rAF, fullscreen with webkit fallback and the portrait "Play anyway" hint); `index.html` / `style.css` get `viewport-fit=cover`, no zoom/bounce/long-press; the brawler genre's `main.js` installs it and `renderer.setBacking` draws logical units through `setTransform`.
 - `src/ui/touch.js` upgrade (same `createTouch(c, {buttons})` API): buttons appear only after touch or on a coarse pointer and hide on keyboard/mouse, thumb-sized inside the safe area, one column in a >= 90 px right letterbox gutter (plus a MOVE zone in a wide left gutter) else a 0.55 opacity overlay; pure `layoutTouchButtons`.
 - `brawler25d`: opt-in boss framing `bossCameraStep` / `bossKeepInFrame` / `BOSS_CAM` (slide the locked window toward the hero/boss midpoint, smoothed, bounded, deterministic); wired into the genre sim.
