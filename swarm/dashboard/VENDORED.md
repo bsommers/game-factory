@@ -1,7 +1,7 @@
 # Vendored: gantt-swarm-tracker
 
 These files are a vendored copy of [gantt-swarm-tracker](https://github.com/bsommers/gantt-swarm-tracker)
-at commit `d917f2aa34373c1d74b1219d4ec08b06899551a5` (2026-11-24), MIT licensed (see `swarm/dashboard/LICENSE`).
+at commit `f1d488f6e59a4e2e3eb4ac35179130ca496256f4` (2026-12-04), MIT licensed (see `swarm/dashboard/LICENSE`).
 It replaces the stock swarm-tracker dashboard with the Gantt timeline, Sound Studio and progress recorder.
 
 | file | origin |
@@ -13,6 +13,15 @@ It replaces the stock swarm-tracker dashboard with the Gantt timeline, Sound Stu
 | `swarm/dashboard/sound-studio.js` | gantt-swarm-tracker, unchanged |
 | `swarm/dashboard/LICENSE` | gantt-swarm-tracker, unchanged |
 | `swarm/dashboard/PROTOCOL-gantt.md` | gantt-swarm-tracker, unchanged |
+| `swarm/bin/song.mjs` | gantt-swarm-tracker, unchanged |
+| `swarm/bin/claude-tokens.mjs` | gantt-swarm-tracker, unchanged |
+| `swarm/dashboard/composer.mjs` | gantt-swarm-tracker, unchanged |
+| `swarm/dashboard/handbook.js` | gantt-swarm-tracker, unchanged |
+| `swarm/dashboard/session-tree-panel.js` | gantt-swarm-tracker, unchanged |
+| `swarm/lib/claude-usage.mjs` | gantt-swarm-tracker, unchanged |
+| `swarm/lib/pricing.mjs` | gantt-swarm-tracker, unchanged |
+| `swarm/lib/song-data.mjs` | gantt-swarm-tracker, unchanged |
+| `swarm/lib/synth.mjs` | gantt-swarm-tracker, unchanged |
 | `swarm/dashboard/server.mjs` | local shim: runs `bin/serve.mjs` with the old env defaults |
 
 Unchanged entry points: `swarm/dashboard/server.mjs` (same `TRACKER_ROOT` / `TRACKER_PORT` / `TRACKER_HOST` env as before, plus
@@ -29,3 +38,5 @@ To update: copy `bin/serve.mjs`, `bin/recorder.mjs`, `bin/track.mjs`, `dashboard
 Do not edit the vendored files here; change them upstream.
 
 Scaffolded projects get these files under `tools/swarm-tracker/{bin,dashboard}`.
+
+The scaffolders (`factory-core/languages/scaffold.mjs`, `factory-core/webtools/mode.mjs`) copy `swarm/{bin,dashboard,lib}` into `tools/swarm-tracker/`.
