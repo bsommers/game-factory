@@ -426,6 +426,22 @@ class Capabilities:
         """swarm.track: Append a progress event for an agent (start|progress|done|blocked|failed|note), or record a check."""
         return self.call("swarm.track", {"agent": agent, "state": state, "message": message, "pct": pct, "project": project})
 
+    def textures_audit(self, *, budgets: dict | None = None, dir: str | None = None, manifest: str | None = None, project: str | None = None):
+        """textures.audit: Audit a texture folder or MANIFEST.json: resolution budgets (2k target, 4k max), power-of-two sizes, missing maps (albedo/normal/rough; variants exempt), licence recorded in a MANIFEST.json, maps of mismatched size, and the normal convention (DirectX vs OpenGL guessed from a green-channel derivative statistic; reported as a warning). Fails with TASK_FAILED when there are errors."""
+        return self.call("textures.audit", {"budgets": budgets, "dir": dir, "manifest": manifest, "project": project})
+
+    def textures_fetch(self, *, dryRun: bool | None = None, force: bool | None = None, only: list[str] | None = None, out: str | None = None, preset: str | None = None, project: str | None = None, res: str | None = None, sets: list | None = None):
+        """textures.fetch: Fetch CC0 PBR texture sets from Poly Haven or ambientCG into <out>/<name>/<name>_{albedo,normal_gl,rough,ao,height}.<ext> with MANIFEST.json (licence CC0, source URL, slug used, sha256 per file, failed[]). Several fallback slugs per set; idempotent (sets already on disk with matching hashes are reused). Network only to api.polyhaven.com, dl.polyhaven.org, ambientcg.com, acg-download.struffelproductions.com. Presets: victorian-london."""
+        return self.call("textures.fetch", {"dryRun": dryRun, "force": force, "only": only, "out": out, "preset": preset, "project": project, "res": res, "sets": sets})
+
+    def textures_from_image(self, *, image: str, out: str, blend: float | None = None, name: str | None = None, normalStrength: float | None = None, overwrite: bool | None = None, project: str | None = None, size: str | None = None, tileable: bool | None = None):
+        """textures.from-image: EXPERIMENTAL. Turn one photo or generated image into a seamless PBR set: centre crop to a power-of-two square, offset-and-blend tiling (per axis), normal_gl from a Sobel of the luma height, AO and roughness estimates. Writes <out>/<name>_{albedo,normal_gl,rough,ao,height}.png and <name>_FROM-IMAGE.json (seam scores before/after). Needs ImageMagick to decode anything but a PNG already at the target size."""
+        return self.call("textures.from-image", {"image": image, "out": out, "blend": blend, "name": name, "normalStrength": normalStrength, "overwrite": overwrite, "project": project, "size": size, "tileable": tileable})
+
+    def textures_variant(self, *, kinds: list[str], set: str, name: str | None = None, out: str | None = None, overwrite: bool | None = None, params: dict | None = None, project: str | None = None):
+        """textures.variant: Bake procedural weathering variants of a PBR set with ImageMagick: wet (darker albedo, roughness drop), soot (vertical streak multiply mask), grime (AO-weighted cavity darkening), damp (rising-damp gradient up to ~1 m). Seeded and deterministic: same inputs + same ImageMagick build = same bytes. Writes <out>/<name>_<kind>_{albedo,rough,mask}.png and VARIANTS.json."""
+        return self.call("textures.variant", {"kinds": kinds, "set": set, "name": name, "out": out, "overwrite": overwrite, "params": params, "project": project})
+
     def vfx3d_sample(self, *, effect: dict | None = None, emitter: int | None = None, file: str | None = None, limit: int | None = None, points: list | None = None, project: str | None = None, resisting: bool | None = None, times: list[float] | None = None, what: str | None = None):
         """vfx3d.sample: Evaluate an effect at points and times: force-field vector and damage (field), Gerstner water height and normal (water), whirlpool surface height incl. funnel (surface), or live seeded particles of one emitter (particles). Same maths the Godot loader and boss3d/locomotion3d use."""
         return self.call("vfx3d.sample", {"effect": effect, "emitter": emitter, "file": file, "limit": limit, "points": points, "project": project, "resisting": resisting, "times": times, "what": what})

@@ -1484,6 +1484,70 @@ func (c *Client) SwarmTrack(ctx context.Context, in SwarmTrackInput) (*Envelope,
 	return c.Call(ctx, "swarm.track", in)
 }
 
+// TexturesAuditInput is the input of textures.audit.
+type TexturesAuditInput struct {
+	Budgets  map[string]any `json:"budgets,omitempty"`
+	Dir      *string        `json:"dir,omitempty"`      // texture folder (scanned recursively, 5 levels)
+	Manifest *string        `json:"manifest,omitempty"` // a MANIFEST.json; its folder is audited
+	Project  *string        `json:"project,omitempty"`  // base dir for relative paths (default .)
+}
+
+// TexturesAudit calls textures.audit: Audit a texture folder or MANIFEST.json: resolution budgets (2k target, 4k max), power-of-two sizes, missing maps (albedo/normal/rough; variants exempt), licence recorded in a MANIFEST.json, maps of mismatched size, and the normal convention (DirectX vs OpenGL guessed from a green-channel derivative statistic; reported as a warning). Fails with TASK_FAILED when there are errors.
+func (c *Client) TexturesAudit(ctx context.Context, in TexturesAuditInput) (*Envelope, error) {
+	return c.Call(ctx, "textures.audit", in)
+}
+
+// TexturesFetchInput is the input of textures.fetch.
+type TexturesFetchInput struct {
+	DryRun  *bool    `json:"dryRun,omitempty"`  // resolve slugs through the APIs and report what would be downloaded; writes nothing
+	Force   *bool    `json:"force,omitempty"`   // re-download sets that are already on disk
+	Only    []string `json:"only,omitempty"`    // with preset: fetch only these set names
+	Out     *string  `json:"out,omitempty"`     // output dir (default assets/textures)
+	Preset  *string  `json:"preset,omitempty"`  // named set list from factory-core/textures/presets (e.g. victorian-london)
+	Project *string  `json:"project,omitempty"` // base dir for relative paths (default .)
+	Res     *string  `json:"res,omitempty"`     // default 2k (or the preset res); falls back to lower, then higher, per map
+	Sets    []any    `json:"sets,omitempty"`    // texture sets to fetch (or use preset)
+}
+
+// TexturesFetch calls textures.fetch: Fetch CC0 PBR texture sets from Poly Haven or ambientCG into <out>/<name>/<name>_{albedo,normal_gl,rough,ao,height}.<ext> with MANIFEST.json (licence CC0, source URL, slug used, sha256 per file, failed[]). Several fallback slugs per set; idempotent (sets already on disk with matching hashes are reused). Network only to api.polyhaven.com, dl.polyhaven.org, ambientcg.com, acg-download.struffelproductions.com. Presets: victorian-london.
+func (c *Client) TexturesFetch(ctx context.Context, in TexturesFetchInput) (*Envelope, error) {
+	return c.Call(ctx, "textures.fetch", in)
+}
+
+// TexturesFromImageInput is the input of textures.from-image.
+type TexturesFromImageInput struct {
+	Image          string   `json:"image"`                    // source image (png, jpg, tga, tiff, webp, bmp)
+	Out            string   `json:"out"`                      // output dir
+	Blend          *float64 `json:"blend,omitempty"`          // blend ramp width as a fraction of the half tile (default 0.5)
+	Name           *string  `json:"name,omitempty"`           // set name (default: image file name)
+	NormalStrength *float64 `json:"normalStrength,omitempty"` // default 2
+	Overwrite      *bool    `json:"overwrite,omitempty"`
+	Project        *string  `json:"project,omitempty"`  // base dir for relative paths (default .)
+	Size           *string  `json:"size,omitempty"`     // output size (default 1024)
+	Tileable       *bool    `json:"tileable,omitempty"` // make it seamless (default true); false = the image already tiles
+}
+
+// TexturesFromImage calls textures.from-image: EXPERIMENTAL. Turn one photo or generated image into a seamless PBR set: centre crop to a power-of-two square, offset-and-blend tiling (per axis), normal_gl from a Sobel of the luma height, AO and roughness estimates. Writes <out>/<name>_{albedo,normal_gl,rough,ao,height}.png and <name>_FROM-IMAGE.json (seam scores before/after). Needs ImageMagick to decode anything but a PNG already at the target size.
+func (c *Client) TexturesFromImage(ctx context.Context, in TexturesFromImageInput) (*Envelope, error) {
+	return c.Call(ctx, "textures.from-image", in)
+}
+
+// TexturesVariantInput is the input of textures.variant.
+type TexturesVariantInput struct {
+	Kinds     []string       `json:"kinds"`
+	Set       string         `json:"set"`            // directory holding the set (<name>_albedo.* plus optional _rough/_ao/_height)
+	Name      *string        `json:"name,omitempty"` // set name when the directory holds several sets
+	Out       *string        `json:"out,omitempty"`  // output dir (default <set>/variants)
+	Overwrite *bool          `json:"overwrite,omitempty"`
+	Params    map[string]any `json:"params,omitempty"`  // optional overrides: {seed, wet:{darken,pow,saturation,roughScale,roughFloor}, soot:{strength,streakCoverage,topBias}, damp:{heightMeters,tileMeters,strength,roughDrop}, grime:{strength,gamma}}. Defaults: {"seed":1,"wet":{"darken":0.78,"pow":1.25,"saturation":112,"roughScale":0.45,"roughFloor":0.04},"soot":{"strength":0.65,"streakCoverage":0.45,"topBias":0.7},"damp":{"heightMeters":1,"tileMeters":2,"strength":0.45,"roughDrop":0.3},"grime":{"strength":0.55,"gamma":1.6}}
+	Project   *string        `json:"project,omitempty"` // base dir for relative paths (default .)
+}
+
+// TexturesVariant calls textures.variant: Bake procedural weathering variants of a PBR set with ImageMagick: wet (darker albedo, roughness drop), soot (vertical streak multiply mask), grime (AO-weighted cavity darkening), damp (rising-damp gradient up to ~1 m). Seeded and deterministic: same inputs + same ImageMagick build = same bytes. Writes <out>/<name>_<kind>_{albedo,rough,mask}.png and VARIANTS.json.
+func (c *Client) TexturesVariant(ctx context.Context, in TexturesVariantInput) (*Envelope, error) {
+	return c.Call(ctx, "textures.variant", in)
+}
+
 // Vfx3dSampleInput is the input of vfx3d.sample.
 type Vfx3dSampleInput struct {
 	Effect    map[string]any `json:"effect,omitempty"` // vfx3d definition (spec/v4/schemas/vfx3d.schema.json)

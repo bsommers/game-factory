@@ -1,0 +1,20 @@
+{
+  "name": "victorian-london",
+  "description": "Default CC0 PBR sets for a soot-and-fog Victorian London look (1850s Soho and riverfront). Slugs are tried in order; the first with albedo + normal_gl + rough wins. A slug prefixed with ambientcg: or polyhaven: overrides the set's source. Follow with textures.variant (soot on brick, wet on setts/cobbles/flagstones/roof, damp on brick and stucco bases, grime everywhere).",
+  "res": "2k",
+  "license": "CC0",
+  "sets": [
+    { "name": "london_stock_brick", "source": "polyhaven", "slugs": ["yellow_brick", "yellow_bricks", "brown_brick_02", "dark_brick_wall", "factory_brick", "brick_wall_10", "ambientcg:Bricks076C"], "variants": ["soot", "damp", "grime"], "note": "Yellow-brown London stock brick, mostly soot-darkened (palette #6B3B2E -> #3A2620)." },
+    { "name": "red_brick", "source": "polyhaven", "slugs": ["red_brick", "red_brick_03", "red_bricks_02", "red_bricks_04", "large_red_bricks", "medieval_red_brick", "ambientcg:Bricks066"], "variants": ["soot", "damp", "grime"], "note": "Accent red brick (warehouses, chapels)." },
+    { "name": "granite_setts", "source": "polyhaven", "slugs": ["square_cobblestone", "cobblestone_square", "cobblestone_floor_04", "cobblestone_pavement", "ambientcg:PavingStones130"], "variants": ["wet", "grime"], "note": "Rectangular granite setts for streets; hero ground may go to 4k." },
+    { "name": "cobbles", "source": "polyhaven", "slugs": ["cobblestone_01", "cobblestone_02", "cobblestone_floor_01", "cobblestone_floor_03", "ambientcg:PavingStones067"], "variants": ["wet", "grime"], "note": "Rounded cobbles for courts and yards." },
+    { "name": "flagstones", "source": "polyhaven", "slugs": ["stone_tiles", "stone_tiles_02", "stone_pavers", "rectangular_paving", "ambientcg:PavingStones057"], "variants": ["wet", "grime"], "note": "York stone pavement flags." },
+    { "name": "mud", "source": "polyhaven", "slugs": ["brown_mud", "brown_mud_02", "muddy_tracks", "mud_forest", "ambientcg:Ground054"], "variants": ["wet"], "note": "Street mud and Thames foreshore." },
+    { "name": "wet_wood_planks", "source": "polyhaven", "slugs": ["weathered_planks", "old_planks_02", "wood_planks_dirt", "dark_wooden_planks", "brown_planks_05", "ambientcg:Planks021"], "variants": ["wet", "grime"], "note": "Wharf decking and river stairs; bake the wet variant." },
+    { "name": "slate_roof", "source": "polyhaven", "slugs": ["roof_slates_02", "roof_slates_03", "grey_roof_tiles", "castle_wall_slates", "ambientcg:RoofingTiles006"], "variants": ["wet", "soot"], "note": "Welsh slate roofs." },
+    { "name": "stucco", "source": "polyhaven", "slugs": ["white_stucco", "white_stucco_02", "plastered_wall", "worn_plaster_wall", "ambientcg:Plaster001"], "variants": ["soot", "damp", "grime"], "note": "Painted stucco ground floors." },
+    { "name": "rusty_iron", "source": "polyhaven", "slugs": ["rusty_metal_02", "rusty_metal", "rust_coarse_01", "rusty_metal_03", "ambientcg:Rust009"], "variants": ["wet"], "note": "Railings, area gates, cranes, pump; often painted black over rust." },
+    { "name": "tarred_canvas", "source": "polyhaven", "slugs": ["hessian_230", "hessian_380", "rough_linen", "ambientcg:Fabric030"], "variants": ["grime", "wet"], "note": "Tarpaulins and sacking; darken further for tarred canvas." },
+    { "name": "tarred_rope", "source": "ambientcg", "slugs": ["Rope001", "Rope002", "Rope003"], "variants": ["grime"], "note": "Mooring and rigging rope." }
+  ]
+}

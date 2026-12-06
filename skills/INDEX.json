@@ -1609,6 +1609,72 @@
       ]
     },
     {
+      "name": "photoreal-textures",
+      "description": "Fetch CC0 PBR texture sets (Poly Haven, ambientCG) with licence manifests, bake wet/soot/grime/damp variants, turn a photo into a seamless PBR set, and audit budgets and normal conventions.",
+      "triggers": [
+        "photoreal textures",
+        "pbr textures",
+        "pbr from photo",
+        "wet cobbles",
+        "grime",
+        "weathering",
+        "soot",
+        "rising damp",
+        "texture variants",
+        "texture audit",
+        "ambientcg",
+        "victorian textures",
+        "seamless texture from photo"
+      ],
+      "needs": [
+        "Node 22+",
+        "network for fetch",
+        "ImageMagick for variant and from-image"
+      ],
+      "outputs": [
+        "assets/textures/<set>/*",
+        "assets/textures/MANIFEST.json",
+        "variants/VARIANTS.json"
+      ],
+      "model": "sonnet",
+      "cost": "medium",
+      "capabilities": [
+        "textures.fetch",
+        "textures.variant",
+        "textures.audit",
+        "textures.from-image"
+      ],
+      "kits": [],
+      "file": "photoreal-textures.md",
+      "commands": [],
+      "steps": [
+        "Plan the sets. Start from a preset (`victorian-london`) or list `sets:[{name, slugs, source}]` with three or more fallback slugs each, since slugs drift. `ambientcg:<Id>` lets a set fall back across sources. Run `textures.fetch` with `dryRun:true` to see which slug wins.",
+        "Fetch: `textures.fetch {preset|sets, res:\"2k\", out:\"assets/textures\"}`. Read `failed[]` and add slugs until it is empty. Re-runs reuse what is on disk.",
+        "Weather: run `textures.variant {set:\"assets/textures/<name>\", kinds:[...]}` with soot, damp and grime on brick and stucco, wet on setts, cobbles, flagstones, slate and planks, and grime on rope and canvas. Tune `params` (`damp.tileMeters` = the world height of one tile) and keep the seed fixed.",
+        "Photo reference (optional, experimental): `textures.from-image {image, out, size:1024}`. Check `seam.after` (about 1 means seamless) and record the source licence in a MANIFEST entry.",
+        "Gate: run `textures.audit {manifest:\"assets/textures/MANIFEST.json\"}`, then `textures.audit` on each variants folder. Fix errors such as non-POT sizes, missing maps, a missing licence or oversize maps. Read the warnings, especially DirectX-looking normals.",
+        "In the engine, blend the base and wet maps by a global `wetness` uniform (0 to 1) and use `_mask.png` for decals. Check at 5 m and 40 m for visible tiling (look-dev checklist)."
+      ],
+      "keywords": [
+        "ambientcg",
+        "audit",
+        "cobble",
+        "damp",
+        "grime",
+        "pbr",
+        "photo",
+        "photoreal",
+        "ris",
+        "seamless",
+        "soot",
+        "texture",
+        "variant",
+        "victorian",
+        "weather",
+        "wet"
+      ]
+    },
+    {
       "name": "plan-run-swarm",
       "description": "Plan an agent swarm for a game or tool: contract first, disjoint file ownership, one SWARM.md manifest, generated prompt files, waves under a concurrency cap.",
       "triggers": [
