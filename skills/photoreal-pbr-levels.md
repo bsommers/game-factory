@@ -20,6 +20,8 @@ A 3D game needs believable environments without hand-authored art: procedural ge
 4. Level builder pattern: build in `SpawnSet::Level`, tag everything `LevelEntity`, add `Solid` AABBs, fill `LevelSpec` (spawns, extents). Unlit sky domes/suns need `NotShadowCaster` or they black out the level.
 5. Screenshot every level (headless-gpu-screenshots) and tune exposure/fog until the image reads; compare raster vs `--rt`.
 
+Texture sets with ao/height, ambientCG fallbacks, weathering variants and audits: skill `photoreal-textures` (`textures.*`).
+
 ## Gotchas
 - Poly Haven API worked headless; kenney/opengameart/poly.pizza returned 403 to scripts. Keep licences in MANIFEST.
 - Textures add up (hundreds of MB at 2k): publish through the asset library with raised size caps (skill asset-library-extraction).
