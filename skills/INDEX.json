@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "count": 41,
+  "count": 42,
   "skills": [
     {
       "name": "add-fx",
@@ -713,6 +713,76 @@
         "why",
         "work",
         "wrong"
+      ]
+    },
+    {
+      "name": "dialog-trees",
+      "description": "Write, check and localise branching dialog/v1 conversations (interviews with press and present, conditions on casebook facts, clue reveals, barks); validate against the case, simulate every path, review as Mermaid, export CSV/PO for voice and translation.",
+      "triggers": [
+        "dialog",
+        "dialogue",
+        "dialog tree",
+        "conversation",
+        "interview",
+        "branching dialog",
+        "npc dialog",
+        "barks",
+        "press",
+        "present evidence",
+        "voice script",
+        "localisation",
+        "localization",
+        "translation",
+        "po file",
+        "dialog/v1"
+      ],
+      "needs": [
+        "Node 22+"
+      ],
+      "outputs": [
+        "data/dialog/*.dialog.json",
+        "loc/*.csv",
+        "loc/*.po"
+      ],
+      "model": "sonnet",
+      "cost": "low",
+      "capabilities": [
+        "dialog.validate",
+        "dialog.simulate",
+        "dialog.graph",
+        "dialog.export",
+        "dialog.import"
+      ],
+      "kits": [],
+      "file": "dialog-trees.md",
+      "commands": [],
+      "steps": [
+        "Draft `data/dialog/<id>.dialog.json` (schema `spec/v4/schemas/dialog.schema.json`). Keep writer notes in `notes`, never in `text`; every line under 200 characters; every line ends in `next` (a node or `\"end\"`).",
+        "`dialog.validate {file, case}`: pass the mystery/v1 case so unknown clue and fact ids fail. Fix dangling targets, unreachable nodes, choice nodes with `next`, and missing ends.",
+        "`dialog.simulate {file, case, facts?, clues?, items?}` from the start states players can really have (empty casebook, after the key examine, with and without a coin). Check `reachableReveals`, `missingClues` (case clues sourced from this dialog), `deadEnds` and `unavailableChoices`.",
+        "`dialog.graph {file}` and paste the Mermaid into the PR for review.",
+        "`dialog.export {file, format:\"csv\"}` for the voice script (keys `<dialogId>.<nodeId>`), `format:\"po\"` for translators; `dialog.import {file, tablePath, format, out}` merges translations back."
+      ],
+      "keywords": [
+        "bark",
+        "branch",
+        "conversation",
+        "dialog",
+        "dialogue",
+        "evidence",
+        "file",
+        "interview",
+        "localisation",
+        "localization",
+        "npc",
+        "po",
+        "present",
+        "press",
+        "script",
+        "translation",
+        "tree",
+        "v1",
+        "voice"
       ]
     },
     {

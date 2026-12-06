@@ -723,6 +723,196 @@ impl Client {
     }
 }
 
+/// Input of `dialog.export`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct DialogExportInput {
+    /// one of: csv, po
+    pub format: String,
+    /// dialog/v1 JSON (inline)
+    pub dialog: Option<serde_json::Value>,
+    /// path to a .dialog.json (relative to project)
+    pub file: Option<String>,
+    /// PO Language header
+    pub lang: Option<String>,
+    /// file to write (inside the project)
+    pub out: Option<String>,
+    pub overwrite: Option<bool>,
+    /// project dir (default .)
+    pub project: Option<String>,
+}
+
+impl DialogExportInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("format".to_string(), serde_json::to_value(&self.format).unwrap_or(Value::Null));
+        if let Some(v) = &self.dialog { m.insert("dialog".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.file { m.insert("file".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.lang { m.insert("lang".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.out { m.insert("out".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.overwrite { m.insert("overwrite".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// dialog.export: Export every localisable string of a dialog/v1 conversation as CSV (key, kind, speaker, voice, text, translation, notes) or a PO template (msgctxt = key). Keys: <dialogId>.<nodeId> for lines (also the voice-line key), <dialogId>.<nodeId>.<i> for choices, <dialogId>.barks.<key>.<i> for barks. Returns the content; with out writes it inside the project.
+    pub fn dialog_export(&self, input: &DialogExportInput) -> Result<Envelope, Error> {
+        self.call("dialog.export", &input.to_json())
+    }
+}
+
+/// Input of `dialog.graph`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct DialogGraphInput {
+    /// dialog/v1 JSON (inline)
+    pub dialog: Option<serde_json::Value>,
+    /// path to a .dialog.json (relative to project)
+    pub file: Option<String>,
+    /// project dir (default .)
+    pub project: Option<String>,
+}
+
+impl DialogGraphInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.dialog { m.insert("dialog".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.file { m.insert("file".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// dialog.graph: Render a dialog/v1 conversation as a Mermaid flowchart for review: line nodes (speaker, text, if, reveals), choice nodes as diamonds, numbered choice edges with their conditions, dotted press/present edges, and the end node.
+    pub fn dialog_graph(&self, input: &DialogGraphInput) -> Result<Envelope, Error> {
+        self.call("dialog.graph", &input.to_json())
+    }
+}
+
+/// Input of `dialog.import`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct DialogImportInput {
+    /// one of: csv, po
+    pub format: String,
+    /// dialog/v1 JSON (inline)
+    pub dialog: Option<serde_json::Value>,
+    /// path to a .dialog.json (relative to project)
+    pub file: Option<String>,
+    /// merged .dialog.json to write (inside the project)
+    pub out: Option<String>,
+    pub overwrite: Option<bool>,
+    /// project dir (default .)
+    pub project: Option<String>,
+    /// CSV or PO text
+    pub table: Option<String>,
+    /// path to the CSV or PO file
+    pub table_path: Option<String>,
+}
+
+impl DialogImportInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("format".to_string(), serde_json::to_value(&self.format).unwrap_or(Value::Null));
+        if let Some(v) = &self.dialog { m.insert("dialog".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.file { m.insert("file".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.out { m.insert("out".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.overwrite { m.insert("overwrite".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.table { m.insert("table".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.table_path { m.insert("tablePath".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// dialog.import: Merge a translated CSV or PO table (from dialog.export) back into a dialog/v1 conversation by key. Skips empty translations; reports applied, stale (source text changed since export), unknown and untranslated keys; re-validates the result (200-character limit) and refuses to write an invalid dialog. Returns the merged dialog; with out writes it inside the project.
+    pub fn dialog_import(&self, input: &DialogImportInput) -> Result<Envelope, Error> {
+        self.call("dialog.import", &input.to_json())
+    }
+}
+
+/// Input of `dialog.simulate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct DialogSimulateInput {
+    /// mystery/v1 case JSON (object) or its path; clue/fact ids are checked against it
+    pub case: Option<serde_json::Value>,
+    /// clues already held (ids or clue:id)
+    pub clues: Option<Vec<String>>,
+    pub composure: Option<i64>,
+    /// dialog/v1 JSON (inline)
+    pub dialog: Option<serde_json::Value>,
+    /// facts true at the start (case facts with initial:true are added)
+    pub facts: Option<Vec<String>>,
+    /// path to a .dialog.json (relative to project)
+    pub file: Option<String>,
+    pub flags: Option<Vec<String>>,
+    /// {item: count} or [item, ...]
+    pub items: Option<serde_json::Value>,
+    /// paths to list (default 100)
+    pub max_paths: Option<i64>,
+    /// project dir (default .)
+    pub project: Option<String>,
+    /// clues that must be revealable from this start state
+    pub require_clues: Option<Vec<String>>,
+}
+
+impl DialogSimulateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.case { m.insert("case".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.clues { m.insert("clues".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.composure { m.insert("composure".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dialog { m.insert("dialog".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.facts { m.insert("facts".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.file { m.insert("file".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.flags { m.insert("flags".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.items { m.insert("items".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.max_paths { m.insert("maxPaths".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.require_clues { m.insert("requireClues".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// dialog.simulate: Walk a dialog/v1 conversation from a starting casebook state (facts, clues, items, flags) using the runtime rules: if conditions (fact:/clue:/item:/flag:, ! negates), effects (fact:x, clue:x, item:x, item:-x, flag:x, composure:-1), reveals, press and present. Reports reachable reveals, facts set, dead ends, choices never available, unvisited nodes, whether end is reachable, missing required clues (case clues sourced from this dialog plus requireClues) and up to maxPaths concrete paths.
+    pub fn dialog_simulate(&self, input: &DialogSimulateInput) -> Result<Envelope, Error> {
+        self.call("dialog.simulate", &input.to_json())
+    }
+}
+
+/// Input of `dialog.validate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct DialogValidateInput {
+    /// mystery/v1 case JSON (object) or its path; clue/fact ids are checked against it
+    pub case: Option<serde_json::Value>,
+    /// dialog/v1 JSON (inline)
+    pub dialog: Option<serde_json::Value>,
+    /// path to a .dialog.json (relative to project)
+    pub file: Option<String>,
+    /// project dir (default .)
+    pub project: Option<String>,
+}
+
+impl DialogValidateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.case { m.insert("case".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dialog { m.insert("dialog".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.file { m.insert("file".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// dialog.validate: Validate a dialog/v1 conversation: JSON schema, dangling next/press/present targets, unreachable nodes, nodes with both choices and next, lines with no next (missing "end"), no path to end, unknown speakers, lines over 200 characters (text, choices, barks) and, with case (mystery/v1), unknown clue/fact ids. Returns {valid, schemaErrors, errors, warnings, stats}.
+    pub fn dialog_validate(&self, input: &DialogValidateInput) -> Result<Envelope, Error> {
+        self.call("dialog.validate", &input.to_json())
+    }
+}
+
 /// Input of `docs.learnings`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct DocsLearningsInput {

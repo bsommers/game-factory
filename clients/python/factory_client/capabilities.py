@@ -94,6 +94,26 @@ class Capabilities:
         """combat3d.validate: Validate combat3d fighter definitions (moves, hitboxes, hurtboxes, block, statuses): JSON-schema shape plus semantic checks (frame ordering, windows inside the move, cancel targets exist, status ids known, reachability warnings)."""
         return self.call("combat3d.validate", {"fighters": fighters, "input": input, "project": project})
 
+    def dialog_export(self, *, format: str, dialog: dict | None = None, file: str | None = None, lang: str | None = None, out: str | None = None, overwrite: bool | None = None, project: str | None = None):
+        """dialog.export: Export every localisable string of a dialog/v1 conversation as CSV (key, kind, speaker, voice, text, translation, notes) or a PO template (msgctxt = key). Keys: <dialogId>.<nodeId> for lines (also the voice-line key), <dialogId>.<nodeId>.<i> for choices, <dialogId>.barks.<key>.<i> for barks. Returns the content; with out writes it inside the project."""
+        return self.call("dialog.export", {"format": format, "dialog": dialog, "file": file, "lang": lang, "out": out, "overwrite": overwrite, "project": project})
+
+    def dialog_graph(self, *, dialog: dict | None = None, file: str | None = None, project: str | None = None):
+        """dialog.graph: Render a dialog/v1 conversation as a Mermaid flowchart for review: line nodes (speaker, text, if, reveals), choice nodes as diamonds, numbered choice edges with their conditions, dotted press/present edges, and the end node."""
+        return self.call("dialog.graph", {"dialog": dialog, "file": file, "project": project})
+
+    def dialog_import(self, *, format: str, dialog: dict | None = None, file: str | None = None, out: str | None = None, overwrite: bool | None = None, project: str | None = None, table: str | None = None, tablePath: str | None = None):
+        """dialog.import: Merge a translated CSV or PO table (from dialog.export) back into a dialog/v1 conversation by key. Skips empty translations; reports applied, stale (source text changed since export), unknown and untranslated keys; re-validates the result (200-character limit) and refuses to write an invalid dialog. Returns the merged dialog; with out writes it inside the project."""
+        return self.call("dialog.import", {"format": format, "dialog": dialog, "file": file, "out": out, "overwrite": overwrite, "project": project, "table": table, "tablePath": tablePath})
+
+    def dialog_simulate(self, *, case: Any | None = None, clues: list[str] | None = None, composure: int | None = None, dialog: dict | None = None, facts: list[str] | None = None, file: str | None = None, flags: list[str] | None = None, items: Any | None = None, maxPaths: int | None = None, project: str | None = None, requireClues: list[str] | None = None):
+        """dialog.simulate: Walk a dialog/v1 conversation from a starting casebook state (facts, clues, items, flags) using the runtime rules: if conditions (fact:/clue:/item:/flag:, ! negates), effects (fact:x, clue:x, item:x, item:-x, flag:x, composure:-1), reveals, press and present. Reports reachable reveals, facts set, dead ends, choices never available, unvisited nodes, whether end is reachable, missing required clues (case clues sourced from this dialog plus requireClues) and up to maxPaths concrete paths."""
+        return self.call("dialog.simulate", {"case": case, "clues": clues, "composure": composure, "dialog": dialog, "facts": facts, "file": file, "flags": flags, "items": items, "maxPaths": maxPaths, "project": project, "requireClues": requireClues})
+
+    def dialog_validate(self, *, case: Any | None = None, dialog: dict | None = None, file: str | None = None, project: str | None = None):
+        """dialog.validate: Validate a dialog/v1 conversation: JSON schema, dangling next/press/present targets, unreachable nodes, nodes with both choices and next, lines with no next (missing "end"), no path to end, unknown speakers, lines over 200 characters (text, choices, barks) and, with case (mystery/v1), unknown clue/fact ids. Returns {valid, schemaErrors, errors, warnings, stats}."""
+        return self.call("dialog.validate", {"case": case, "dialog": dialog, "file": file, "project": project})
+
     def docs_learnings(self, *, game: str | None = None):
         """docs.learnings: Return docs/LEARNINGS*.md (mistakes and fixes from past games), optionally one game."""
         return self.call("docs.learnings", {"game": game})

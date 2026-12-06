@@ -1,0 +1,61 @@
+{
+  "schema": "dialog/v1",
+  "id": "okafor_interview",
+  "title": "Mrs Okafor, the pub on Broad Street",
+  "case": "the_water_is_clean",
+  "notes": "Case 1 beat 2 (spec/07). Reveals shabby_gentleman, and new_coins on a press. Presenting the metal cup or paying a coin softens her; lying about being police costs composure once.",
+  "speakers": {
+    "clara": { "name": "Clara" },
+    "okafor": { "name": "Mrs Okafor" }
+  },
+  "start": "n1",
+  "nodes": {
+    "n1": { "speaker": "okafor", "text": "You're not police, and you're not drinking. So what are you?",
+            "shot": "two_shot", "anim": "arms_crossed", "effects": ["flag:met_okafor"], "next": "c1" },
+    "c1": { "choices": [
+      { "text": "A friend of Mr Pell's sister.", "next": "n_friend" },
+      { "text": "A writer. Paying.", "if": "item:coin", "effects": ["item:-coin", "flag:paid_okafor"], "next": "n_writer" },
+      { "text": "[Present] The metal cup.", "present": "clue:metal_cup", "next": "n_cup" },
+      { "text": "Police. Detective Branch.", "if": "!flag:lied_police", "effects": ["flag:lied_police", "composure:-1"], "next": "n_lie",
+        "notes": "A bluff she sees through; costs one composure, offered once." }
+    ] },
+    "n_lie": { "speaker": "okafor", "text": "And I'm the Queen of Sheba. Detectives wear better boots. Try again, love.",
+               "shot": "ots_reverse", "anim": "scoff", "next": "c1" },
+    "n_friend": { "speaker": "okafor", "text": "Poor Annie. She's been in twice asking after him, white as a sheet.",
+                  "anim": "softens", "next": "n_pell" },
+    "n_writer": { "speaker": "okafor", "text": "Writers. God help us. Still, coin's coin.",
+                  "anim": "pockets_coin", "next": "n_pell" },
+    "n_cup": { "speaker": "okafor", "text": "Smells like the dye works. That's no fever.",
+               "shot": "push_in", "anim": "sniffs", "effects": ["flag:okafor_saw_cup"], "next": "n_pell" },
+    "n_pell": { "speaker": "okafor", "text": "Mr Pell drank here Thursday. Small beer, always. Said the pump water would kill us all, and laughed.",
+                "shot": "two_shot", "next": "c2" },
+    "c2": { "choices": [
+      { "text": "Who did he drink with?", "if": "!clue:shabby_gentleman", "next": "n_gent" },
+      { "text": "Tell me about the gentleman again.", "if": "clue:shabby_gentleman", "next": "n_gent" },
+      { "text": "Did he seem frightened?", "if": "!flag:asked_fear", "effects": ["flag:asked_fear"], "next": "n_fear" },
+      { "text": "You saw the cup. What do you make of it?", "if": "flag:okafor_saw_cup", "next": "n_cup_more" },
+      { "text": "So it wasn't the cholera.", "if": "fact:not_cholera", "next": "n_not_cholera" },
+      { "text": "That's all for now.", "next": "n_bye" }
+    ] },
+    "n_gent": { "speaker": "okafor", "text": "He sat with a gentleman. Good coat, worn cuffs.",
+                "shot": "push_in", "anim": "leans_in", "reveals": ["clue:shabby_gentleman"],
+                "press": "n_gent_press", "present": { "clue:metal_cup": "n_gent_cup" }, "next": "c2",
+                "notes": "Press here for new_coins. Presenting the cup gets who fetched the drinks." },
+    "n_gent_press": { "speaker": "okafor", "text": "...paid in new coin. Bright as a bride's ring. Nobody round here has coin like that.",
+                      "shot": "push_in", "anim": "taps_bar", "reveals": ["clue:new_coins"], "next": "c2" },
+    "n_gent_cup": { "speaker": "okafor", "text": "Him? He fetched the second round himself. I took it for manners. More fool me.",
+                    "anim": "looks_away", "effects": ["flag:gent_fetched_drink"], "next": "c2" },
+    "n_fear": { "speaker": "okafor", "text": "Frightened? He kept a hand on his satchel all night, like it held the Crown jewels.",
+                "anim": "mimes_satchel", "next": "c2" },
+    "n_cup_more": { "speaker": "okafor", "text": "My mother cleaned for a chemist. Arsenic's got a smell, if you know it. Garlic and old pennies.",
+                    "anim": "arms_crossed", "next": "c2" },
+    "n_not_cholera": { "speaker": "okafor", "text": "Not my place to say. But I've sat with cholera folk. They don't go that quick.",
+                       "shot": "two_shot", "anim": "softens", "next": "c2" },
+    "n_bye": { "speaker": "okafor", "text": "Mind how you go. And don't drink the water.",
+               "anim": "turns_away", "next": "end" }
+  },
+  "barks": {
+    "idle": ["Mind the step.", "Pump's shut, love.", "Small beer or nothing. I'm not burying anyone else this week."],
+    "after": ["Find who did it, writer.", "You again. Sit down, then."]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "valid": true,
+  "schemaErrors": [],
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "nodes": 15,
+    "lines": 13,
+    "choices": 10,
+    "barks": 5,
+    "refsChecked": 7
+  },
+  "checkedAgainstCase": true
+}

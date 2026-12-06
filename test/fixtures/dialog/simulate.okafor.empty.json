@@ -1,0 +1,773 @@
+{
+  "start": {
+    "facts": [],
+    "clues": [],
+    "items": {},
+    "flags": [],
+    "composure": 5
+  },
+  "endReachable": true,
+  "reachableReveals": [
+    "clue:new_coins",
+    "clue:shabby_gentleman"
+  ],
+  "factsSet": [],
+  "missingClues": [],
+  "deadEnds": [],
+  "unavailableChoices": [
+    {
+      "node": "c1",
+      "index": 1,
+      "text": "A writer. Paying.",
+      "needs": [
+        "item:coin"
+      ]
+    },
+    {
+      "node": "c1",
+      "index": 2,
+      "text": "[Present] The metal cup.",
+      "needs": [
+        "clue:metal_cup"
+      ]
+    },
+    {
+      "node": "c2",
+      "index": 3,
+      "text": "You saw the cup. What do you make of it?",
+      "needs": [
+        "flag:okafor_saw_cup"
+      ]
+    },
+    {
+      "node": "c2",
+      "index": 4,
+      "text": "So it wasn't the cholera.",
+      "needs": [
+        "fact:not_cholera"
+      ]
+    }
+  ],
+  "unvisitedNodes": [
+    "n_cup",
+    "n_cup_more",
+    "n_gent_cup",
+    "n_not_cholera",
+    "n_writer"
+  ],
+  "paths": [
+    {
+      "steps": [
+        {
+          "node": "n1",
+          "action": "next"
+        },
+        {
+          "node": "c1",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_friend",
+          "action": "next"
+        },
+        {
+          "node": "n_pell",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_gent",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:1"
+        },
+        {
+          "node": "n_gent",
+          "action": "next"
+        },
+        {
+          "node": "c2"
+        }
+      ],
+      "outcome": "loop",
+      "reveals": [
+        "clue:shabby_gentleman"
+      ]
+    },
+    {
+      "steps": [
+        {
+          "node": "n1",
+          "action": "next"
+        },
+        {
+          "node": "c1",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_friend",
+          "action": "next"
+        },
+        {
+          "node": "n_pell",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_gent",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:1"
+        },
+        {
+          "node": "n_gent",
+          "action": "press"
+        },
+        {
+          "node": "n_gent_press",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:1"
+        },
+        {
+          "node": "n_gent",
+          "action": "next"
+        },
+        {
+          "node": "c2"
+        }
+      ],
+      "outcome": "loop",
+      "reveals": [
+        "clue:shabby_gentleman",
+        "clue:new_coins"
+      ]
+    },
+    {
+      "steps": [
+        {
+          "node": "n1",
+          "action": "next"
+        },
+        {
+          "node": "c1",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_friend",
+          "action": "next"
+        },
+        {
+          "node": "n_pell",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_gent",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:1"
+        },
+        {
+          "node": "n_gent",
+          "action": "press"
+        },
+        {
+          "node": "n_gent_press",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:1"
+        },
+        {
+          "node": "n_gent",
+          "action": "press"
+        },
+        {
+          "node": "n_gent_press",
+          "action": "next"
+        },
+        {
+          "node": "c2"
+        }
+      ],
+      "outcome": "loop",
+      "reveals": [
+        "clue:shabby_gentleman",
+        "clue:new_coins"
+      ]
+    },
+    {
+      "steps": [
+        {
+          "node": "n1",
+          "action": "next"
+        },
+        {
+          "node": "c1",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_friend",
+          "action": "next"
+        },
+        {
+          "node": "n_pell",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_gent",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:1"
+        },
+        {
+          "node": "n_gent",
+          "action": "press"
+        },
+        {
+          "node": "n_gent_press",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:2"
+        },
+        {
+          "node": "n_fear",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:1"
+        },
+        {
+          "node": "n_gent",
+          "action": "next"
+        },
+        {
+          "node": "c2"
+        }
+      ],
+      "outcome": "loop",
+      "reveals": [
+        "clue:shabby_gentleman",
+        "clue:new_coins"
+      ]
+    },
+    {
+      "steps": [
+        {
+          "node": "n1",
+          "action": "next"
+        },
+        {
+          "node": "c1",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_friend",
+          "action": "next"
+        },
+        {
+          "node": "n_pell",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_gent",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:1"
+        },
+        {
+          "node": "n_gent",
+          "action": "press"
+        },
+        {
+          "node": "n_gent_press",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:2"
+        },
+        {
+          "node": "n_fear",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:1"
+        },
+        {
+          "node": "n_gent",
+          "action": "press"
+        },
+        {
+          "node": "n_gent_press",
+          "action": "next"
+        },
+        {
+          "node": "c2"
+        }
+      ],
+      "outcome": "loop",
+      "reveals": [
+        "clue:shabby_gentleman",
+        "clue:new_coins"
+      ]
+    },
+    {
+      "steps": [
+        {
+          "node": "n1",
+          "action": "next"
+        },
+        {
+          "node": "c1",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_friend",
+          "action": "next"
+        },
+        {
+          "node": "n_pell",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_gent",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:1"
+        },
+        {
+          "node": "n_gent",
+          "action": "press"
+        },
+        {
+          "node": "n_gent_press",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:2"
+        },
+        {
+          "node": "n_fear",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:5"
+        },
+        {
+          "node": "n_bye",
+          "action": "next"
+        },
+        {
+          "node": "end"
+        }
+      ],
+      "outcome": "end",
+      "reveals": [
+        "clue:shabby_gentleman",
+        "clue:new_coins"
+      ]
+    },
+    {
+      "steps": [
+        {
+          "node": "n1",
+          "action": "next"
+        },
+        {
+          "node": "c1",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_friend",
+          "action": "next"
+        },
+        {
+          "node": "n_pell",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_gent",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:1"
+        },
+        {
+          "node": "n_gent",
+          "action": "press"
+        },
+        {
+          "node": "n_gent_press",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:5"
+        },
+        {
+          "node": "n_bye",
+          "action": "next"
+        },
+        {
+          "node": "end"
+        }
+      ],
+      "outcome": "end",
+      "reveals": [
+        "clue:shabby_gentleman",
+        "clue:new_coins"
+      ]
+    },
+    {
+      "steps": [
+        {
+          "node": "n1",
+          "action": "next"
+        },
+        {
+          "node": "c1",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_friend",
+          "action": "next"
+        },
+        {
+          "node": "n_pell",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_gent",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:2"
+        },
+        {
+          "node": "n_fear",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:1"
+        },
+        {
+          "node": "n_gent",
+          "action": "next"
+        },
+        {
+          "node": "c2"
+        }
+      ],
+      "outcome": "loop",
+      "reveals": [
+        "clue:shabby_gentleman"
+      ]
+    },
+    {
+      "steps": [
+        {
+          "node": "n1",
+          "action": "next"
+        },
+        {
+          "node": "c1",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_friend",
+          "action": "next"
+        },
+        {
+          "node": "n_pell",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_gent",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:2"
+        },
+        {
+          "node": "n_fear",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:1"
+        },
+        {
+          "node": "n_gent",
+          "action": "press"
+        },
+        {
+          "node": "n_gent_press",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:1"
+        },
+        {
+          "node": "n_gent",
+          "action": "next"
+        },
+        {
+          "node": "c2"
+        }
+      ],
+      "outcome": "loop",
+      "reveals": [
+        "clue:shabby_gentleman",
+        "clue:new_coins"
+      ]
+    },
+    {
+      "steps": [
+        {
+          "node": "n1",
+          "action": "next"
+        },
+        {
+          "node": "c1",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_friend",
+          "action": "next"
+        },
+        {
+          "node": "n_pell",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_gent",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:2"
+        },
+        {
+          "node": "n_fear",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:1"
+        },
+        {
+          "node": "n_gent",
+          "action": "press"
+        },
+        {
+          "node": "n_gent_press",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:1"
+        },
+        {
+          "node": "n_gent",
+          "action": "press"
+        },
+        {
+          "node": "n_gent_press",
+          "action": "next"
+        },
+        {
+          "node": "c2"
+        }
+      ],
+      "outcome": "loop",
+      "reveals": [
+        "clue:shabby_gentleman",
+        "clue:new_coins"
+      ]
+    },
+    {
+      "steps": [
+        {
+          "node": "n1",
+          "action": "next"
+        },
+        {
+          "node": "c1",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_friend",
+          "action": "next"
+        },
+        {
+          "node": "n_pell",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_gent",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:2"
+        },
+        {
+          "node": "n_fear",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:1"
+        },
+        {
+          "node": "n_gent",
+          "action": "press"
+        },
+        {
+          "node": "n_gent_press",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:5"
+        },
+        {
+          "node": "n_bye",
+          "action": "next"
+        },
+        {
+          "node": "end"
+        }
+      ],
+      "outcome": "end",
+      "reveals": [
+        "clue:shabby_gentleman",
+        "clue:new_coins"
+      ]
+    },
+    {
+      "steps": [
+        {
+          "node": "n1",
+          "action": "next"
+        },
+        {
+          "node": "c1",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_friend",
+          "action": "next"
+        },
+        {
+          "node": "n_pell",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:0"
+        },
+        {
+          "node": "n_gent",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:2"
+        },
+        {
+          "node": "n_fear",
+          "action": "next"
+        },
+        {
+          "node": "c2",
+          "action": "choice:5"
+        },
+        {
+          "node": "n_bye",
+          "action": "next"
+        },
+        {
+          "node": "end"
+        }
+      ],
+      "outcome": "end",
+      "reveals": [
+        "clue:shabby_gentleman"
+      ]
+    }
+  ],
+  "pathCount": 12,
+  "pathsTruncated": true,
+  "statesExplored": 58,
+  "statesTruncated": false
+}
