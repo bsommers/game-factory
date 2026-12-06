@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "count": 39,
+  "count": 41,
   "skills": [
     {
       "name": "add-fx",
@@ -1570,6 +1570,59 @@
       ]
     },
     {
+      "name": "meshy-mcp-batch",
+      "description": "Run a planned props batch through the Meshy MCP tools with a credit cap, download the same day, then ingest the models into the catalogue.",
+      "triggers": [
+        "batch generate props",
+        "meshy batch",
+        "generate assets with meshy",
+        "meshy mcp batch",
+        "run props batch",
+        "meshy credits",
+        "ingest meshy downloads"
+      ],
+      "needs": [
+        "Meshy MCP server connected (meshy-mcp-setup)",
+        "Node 22+"
+      ],
+      "outputs": [
+        "assets/_incoming/meshy/meshy_output/",
+        "assets/props/models/*.glb",
+        "assets/props/catalog.json"
+      ],
+      "model": "sonnet",
+      "cost": "medium",
+      "capabilities": [
+        "props.plan",
+        "props.ingest",
+        "props.validate",
+        "meshy.verify"
+      ],
+      "kits": [],
+      "file": "meshy-mcp-batch.md",
+      "commands": [],
+      "steps": [
+        "`meshy_check_balance` (free): stop if the balance is below the batch `credits.total`.",
+        "For each prop in `batch-<n>.json`, in order, call each step's `tool` with its `args`, replacing `{{<step>.task_id}}` with the id that step returned; poll `meshy_get_task_status` (free) until SUCCEEDED before the next step.",
+        "The download step (`meshy_download_model` with `task_id` = resize and `parent_task_id` = generate) saves `model.glb` in the generate folder under `meshy_output/`.",
+        "Record `results.<id> = {\"rootTaskId\": \"<generate id>\", \"taskIds\": {\"resize\": \"<id>\"}}` in the batch file after each download.",
+        "`props.ingest {catalog, dir:\"assets/_incoming/meshy\", batch, plan:\"<your Meshy plan>\"}`, then `props.validate` and `props.sheet`.",
+        "When `meshy.mcp-intake` is available (feature branch), use it for non-prop models; props go through `props.ingest` so they keep catalogue ids."
+      ],
+      "keywords": [
+        "asset",
+        "batch",
+        "credit",
+        "download",
+        "generate",
+        "ingest",
+        "mcp",
+        "meshy",
+        "prop",
+        "run"
+      ]
+    },
+    {
       "name": "mystery-case-design",
       "description": "Design and check a detective/mystery case graph (mystery/v1): clues, facts, deductions, accusations, clue spots and NPC dialogs, with two independent routes to every gating fact and a seeded solver bot.",
       "triggers": [
@@ -1675,6 +1728,65 @@
         "rtx",
         "vulkan",
         "window"
+      ]
+    },
+    {
+      "name": "period-props",
+      "description": "Dress a period setting with props from a props/v1 catalogue: write entries with prompts and a shared look suffix, keep class budgets, plan Meshy batches and review imports on a contact sheet.",
+      "triggers": [
+        "props",
+        "period props",
+        "victorian props",
+        "set dressing",
+        "clutter",
+        "prop catalogue",
+        "prop catalog",
+        "hero prop",
+        "prop budget",
+        "contact sheet"
+      ],
+      "needs": [
+        "Node 22+",
+        "assets/props/catalog.json"
+      ],
+      "outputs": [
+        "assets/props/catalog.json",
+        "assets/props/batch-*.json",
+        "assets/props/models/*.glb",
+        "assets/props/sheet/index.html"
+      ],
+      "model": "sonnet",
+      "cost": "medium",
+      "capabilities": [
+        "props.validate",
+        "props.plan",
+        "props.ingest",
+        "props.sheet"
+      ],
+      "kits": [],
+      "file": "period-props.md",
+      "commands": [],
+      "steps": [
+        "Start from `examples/baby-lewis/props.catalog.json` or an empty `{\"schema\":\"props/v1\",\"props\":[]}` at `assets/props/catalog.json`; set the catalogue-level `style_suffix` (the look suffix) and `negative` once.",
+        "Add one entry per prop: `class` (hero, standard or clutter), `district`, `source`/`method`, a concrete `prompt` (material, era, wear), `targetTris`, `texRes`, `realHeightM`, `collision`, `status: \"planned\"`. Give heroes a `concept` image and `method: \"image-to-3d\"`.",
+        "`props.validate {catalog}` until clean: budgets, unique ids, prompt length.",
+        "`props.plan {catalog, district, maxCredits}` per district; read the credit total before anyone approves spending.",
+        "Run the batch (skill meshy-mcp-batch), then `props.ingest {catalog, dir, batch, plan}`.",
+        "`props.sheet {catalog}`; reject weak props by setting `status: \"planned\"` and writing why in `notes`, then re-plan only those ids."
+      ],
+      "keywords": [
+        "budget",
+        "catalog",
+        "catalogue",
+        "clutter",
+        "contact",
+        "dress",
+        "hero",
+        "period",
+        "prop",
+        "set",
+        "sheet",
+        "victorian"
       ]
     },
     {

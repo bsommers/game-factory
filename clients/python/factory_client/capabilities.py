@@ -374,6 +374,22 @@ class Capabilities:
         """project.sync: Refresh tools/ and swarm/ in an existing game repo from this factory."""
         return self.call("project.sync", {"dir": dir})
 
+    def props_ingest(self, *, dir: str, plan: str, batch: str | None = None, catalog: str | None = None, dryRun: bool | None = None, out: str | None = None, overwrite: bool | None = None, project: str | None = None, visibility: str | None = None):
+        """props.ingest: Ingest Meshy MCP downloads for a props/v1 catalogue: for each prop of the batch (or every planned/generating Meshy entry) finds its meshy_output/<folder> (results.<id>.rootTaskId or folder in the batch file, else an exact prompt match), picks the meshy_resize GLB (else remeshed > refined > model > preview), bakes the scale to realHeightM, shrinks embedded textures to texRes (ImageMagick; skipped with a warning when absent), writes <out>/<id>.glb and sets status "imported", provenance {source, taskId, plan, visibility, prompt, createdAt, licence, sourceFile, sourceSha256} and asset {file, bytes, sha256, tris, bounds, height, scale} in the catalogue, preserving its key order and formatting. plan is your Meshy plan tier (sets the licence). Deterministic; no network."""
+        return self.call("props.ingest", {"dir": dir, "plan": plan, "batch": batch, "catalog": catalog, "dryRun": dryRun, "out": out, "overwrite": overwrite, "project": project, "visibility": visibility})
+
+    def props_plan(self, *, maxCredits: float, aiModel: str | None = None, catalog: Any | None = None, district: str | None = None, dryRun: bool | None = None, ids: list[str] | None = None, out: str | None = None, project: str | None = None):
+        """props.plan: Plan a Meshy MCP batch from a props/v1 catalogue (no network): selects planned source:"meshy" entries (optionally one district or a list of ids), heroes first, and gives each an ordered list of MCP tool calls: meshy_text_to_3d (or meshy_image_to_3d when a concept is given) -> meshy_text_to_3d_refine (text only) -> meshy_remesh (target_polycount = targetTris) -> meshy_resize (resize_height = realHeightM) -> meshy_download_model. Estimates credits per step and in total with a 30% retry allowance and refuses (BAD_INPUT) when the total exceeds maxCredits. Writes <out>/batch-<n>.json (n = next free number); the catalogue is not changed."""
+        return self.call("props.plan", {"maxCredits": maxCredits, "aiModel": aiModel, "catalog": catalog, "district": district, "dryRun": dryRun, "ids": ids, "out": out, "project": project})
+
+    def props_sheet(self, *, catalog: Any | None = None, columns: int | None = None, dir: str | None = None, ids: list[str] | None = None, out: str | None = None, project: str | None = None, size: str | None = None, yaw: float | None = None):
+        """props.sheet: Render a contact sheet of the imported props of a props/v1 catalogue: one preview PNG per GLB via the project's tools/3d/glb-preview.mjs (headless Chrome, vendored three.js), an index.html grid with id, class, tris and height, and sheet.png when ImageMagick is present. Skips gracefully (ok, skipped:true, reason) when Chrome or the preview tooling is absent."""
+        return self.call("props.sheet", {"catalog": catalog, "columns": columns, "dir": dir, "ids": ids, "out": out, "project": project, "size": size, "yaw": yaw})
+
+    def props_validate(self, *, catalog: Any | None = None, project: str | None = None):
+        """props.validate: Validate a props/v1 prop catalogue: JSON schema (spec/v4/schemas/prop-catalog.schema.json), unique ids, class budgets (hero <= 15k tris / 2048 px, standard <= 5k / 1024, clutter <= 1.5k / 512), image-to-3d entries have a concept, Meshy prompts fit 800 characters with the style suffix, and every imported entry has provenance. Returns errors, warnings and counts by class/status/source/district."""
+        return self.call("props.validate", {"catalog": catalog, "project": project})
+
     def registry_add(self, *, source: str, home: str | None = None, id: str | None = None, note: str | None = None):
         """registry.add: Add a library source (GitHub owner/repo@ref, or a local path) to registry.json."""
         return self.call("registry.add", {"source": source, "home": home, "id": id, "note": note})
