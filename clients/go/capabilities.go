@@ -249,6 +249,84 @@ func (c *Client) Combat3dValidate(ctx context.Context, in Combat3dValidateInput)
 	return c.Call(ctx, "combat3d.validate", in)
 }
 
+// DialogExportInput is the input of dialog.export.
+type DialogExportInput struct {
+	Format    string         `json:"format"`           // one of: csv, po
+	Dialog    map[string]any `json:"dialog,omitempty"` // dialog/v1 JSON (inline)
+	File      *string        `json:"file,omitempty"`   // path to a .dialog.json (relative to project)
+	Lang      *string        `json:"lang,omitempty"`   // PO Language header
+	Out       *string        `json:"out,omitempty"`    // file to write (inside the project)
+	Overwrite *bool          `json:"overwrite,omitempty"`
+	Project   *string        `json:"project,omitempty"` // project dir (default .)
+}
+
+// DialogExport calls dialog.export: Export every localisable string of a dialog/v1 conversation as CSV (key, kind, speaker, voice, text, translation, notes) or a PO template (msgctxt = key). Keys: <dialogId>.<nodeId> for lines (also the voice-line key), <dialogId>.<nodeId>.<i> for choices, <dialogId>.barks.<key>.<i> for barks. Returns the content; with out writes it inside the project.
+func (c *Client) DialogExport(ctx context.Context, in DialogExportInput) (*Envelope, error) {
+	return c.Call(ctx, "dialog.export", in)
+}
+
+// DialogGraphInput is the input of dialog.graph.
+type DialogGraphInput struct {
+	Dialog  map[string]any `json:"dialog,omitempty"`  // dialog/v1 JSON (inline)
+	File    *string        `json:"file,omitempty"`    // path to a .dialog.json (relative to project)
+	Project *string        `json:"project,omitempty"` // project dir (default .)
+}
+
+// DialogGraph calls dialog.graph: Render a dialog/v1 conversation as a Mermaid flowchart for review: line nodes (speaker, text, if, reveals), choice nodes as diamonds, numbered choice edges with their conditions, dotted press/present edges, and the end node.
+func (c *Client) DialogGraph(ctx context.Context, in DialogGraphInput) (*Envelope, error) {
+	return c.Call(ctx, "dialog.graph", in)
+}
+
+// DialogImportInput is the input of dialog.import.
+type DialogImportInput struct {
+	Format    string         `json:"format"`           // one of: csv, po
+	Dialog    map[string]any `json:"dialog,omitempty"` // dialog/v1 JSON (inline)
+	File      *string        `json:"file,omitempty"`   // path to a .dialog.json (relative to project)
+	Out       *string        `json:"out,omitempty"`    // merged .dialog.json to write (inside the project)
+	Overwrite *bool          `json:"overwrite,omitempty"`
+	Project   *string        `json:"project,omitempty"`   // project dir (default .)
+	Table     *string        `json:"table,omitempty"`     // CSV or PO text
+	TablePath *string        `json:"tablePath,omitempty"` // path to the CSV or PO file
+}
+
+// DialogImport calls dialog.import: Merge a translated CSV or PO table (from dialog.export) back into a dialog/v1 conversation by key. Skips empty translations; reports applied, stale (source text changed since export), unknown and untranslated keys; re-validates the result (200-character limit) and refuses to write an invalid dialog. Returns the merged dialog; with out writes it inside the project.
+func (c *Client) DialogImport(ctx context.Context, in DialogImportInput) (*Envelope, error) {
+	return c.Call(ctx, "dialog.import", in)
+}
+
+// DialogSimulateInput is the input of dialog.simulate.
+type DialogSimulateInput struct {
+	Case         any            `json:"case,omitempty"`  // mystery/v1 case JSON (object) or its path; clue/fact ids are checked against it
+	Clues        []string       `json:"clues,omitempty"` // clues already held (ids or clue:id)
+	Composure    *int64         `json:"composure,omitempty"`
+	Dialog       map[string]any `json:"dialog,omitempty"` // dialog/v1 JSON (inline)
+	Facts        []string       `json:"facts,omitempty"`  // facts true at the start (case facts with initial:true are added)
+	File         *string        `json:"file,omitempty"`   // path to a .dialog.json (relative to project)
+	Flags        []string       `json:"flags,omitempty"`
+	Items        any            `json:"items,omitempty"`        // {item: count} or [item, ...]
+	MaxPaths     *int64         `json:"maxPaths,omitempty"`     // paths to list (default 100)
+	Project      *string        `json:"project,omitempty"`      // project dir (default .)
+	RequireClues []string       `json:"requireClues,omitempty"` // clues that must be revealable from this start state
+}
+
+// DialogSimulate calls dialog.simulate: Walk a dialog/v1 conversation from a starting casebook state (facts, clues, items, flags) using the runtime rules: if conditions (fact:/clue:/item:/flag:, ! negates), effects (fact:x, clue:x, item:x, item:-x, flag:x, composure:-1), reveals, press and present. Reports reachable reveals, facts set, dead ends, choices never available, unvisited nodes, whether end is reachable, missing required clues (case clues sourced from this dialog plus requireClues) and up to maxPaths concrete paths.
+func (c *Client) DialogSimulate(ctx context.Context, in DialogSimulateInput) (*Envelope, error) {
+	return c.Call(ctx, "dialog.simulate", in)
+}
+
+// DialogValidateInput is the input of dialog.validate.
+type DialogValidateInput struct {
+	Case    any            `json:"case,omitempty"`    // mystery/v1 case JSON (object) or its path; clue/fact ids are checked against it
+	Dialog  map[string]any `json:"dialog,omitempty"`  // dialog/v1 JSON (inline)
+	File    *string        `json:"file,omitempty"`    // path to a .dialog.json (relative to project)
+	Project *string        `json:"project,omitempty"` // project dir (default .)
+}
+
+// DialogValidate calls dialog.validate: Validate a dialog/v1 conversation: JSON schema, dangling next/press/present targets, unreachable nodes, nodes with both choices and next, lines with no next (missing "end"), no path to end, unknown speakers, lines over 200 characters (text, choices, barks) and, with case (mystery/v1), unknown clue/fact ids. Returns {valid, schemaErrors, errors, warnings, stats}.
+func (c *Client) DialogValidate(ctx context.Context, in DialogValidateInput) (*Envelope, error) {
+	return c.Call(ctx, "dialog.validate", in)
+}
+
 // DocsLearningsInput is the input of docs.learnings.
 type DocsLearningsInput struct {
 	Game *string `json:"game,omitempty"` // one of: factory, pawfall, catxzzon

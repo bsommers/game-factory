@@ -1,0 +1,147 @@
+# dialog/v1 okafor_interview
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+
+#. line (Mrs Okafor) [voice]
+msgctxt "okafor_interview.n1"
+msgid "You're not police, and you're not drinking. So what are you?"
+msgstr ""
+
+#. choice
+msgctxt "okafor_interview.c1.0"
+msgid "A friend of Mr Pell's sister."
+msgstr ""
+
+#. choice
+msgctxt "okafor_interview.c1.1"
+msgid "A writer. Paying."
+msgstr ""
+
+#. choice
+msgctxt "okafor_interview.c1.2"
+msgid "[Present] The metal cup."
+msgstr ""
+
+#. choice
+#. A bluff she sees through; costs one composure, offered once.
+msgctxt "okafor_interview.c1.3"
+msgid "Police. Detective Branch."
+msgstr ""
+
+#. line (Mrs Okafor) [voice]
+msgctxt "okafor_interview.n_lie"
+msgid "And I'm the Queen of Sheba. Detectives wear better boots. Try again, love."
+msgstr ""
+
+#. line (Mrs Okafor) [voice]
+msgctxt "okafor_interview.n_friend"
+msgid "Poor Annie. She's been in twice asking after him, white as a sheet."
+msgstr ""
+
+#. line (Mrs Okafor) [voice]
+msgctxt "okafor_interview.n_writer"
+msgid "Writers. God help us. Still, coin's coin."
+msgstr ""
+
+#. line (Mrs Okafor) [voice]
+msgctxt "okafor_interview.n_cup"
+msgid "Smells like the dye works. That's no fever."
+msgstr ""
+
+#. line (Mrs Okafor) [voice]
+msgctxt "okafor_interview.n_pell"
+msgid "Mr Pell drank here Thursday. Small beer, always. Said the pump water would kill us all, and laughed."
+msgstr ""
+
+#. choice
+msgctxt "okafor_interview.c2.0"
+msgid "Who did he drink with?"
+msgstr ""
+
+#. choice
+msgctxt "okafor_interview.c2.1"
+msgid "Tell me about the gentleman again."
+msgstr ""
+
+#. choice
+msgctxt "okafor_interview.c2.2"
+msgid "Did he seem frightened?"
+msgstr ""
+
+#. choice
+msgctxt "okafor_interview.c2.3"
+msgid "You saw the cup. What do you make of it?"
+msgstr ""
+
+#. choice
+msgctxt "okafor_interview.c2.4"
+msgid "So it wasn't the cholera."
+msgstr ""
+
+#. choice
+msgctxt "okafor_interview.c2.5"
+msgid "That's all for now."
+msgstr ""
+
+#. line (Mrs Okafor) [voice]
+#. Press here for new_coins. Presenting the cup gets who fetched the drinks.
+msgctxt "okafor_interview.n_gent"
+msgid "He sat with a gentleman. Good coat, worn cuffs."
+msgstr ""
+
+#. line (Mrs Okafor) [voice]
+msgctxt "okafor_interview.n_gent_press"
+msgid "...paid in new coin. Bright as a bride's ring. Nobody round here has coin like that."
+msgstr ""
+
+#. line (Mrs Okafor) [voice]
+msgctxt "okafor_interview.n_gent_cup"
+msgid "Him? He fetched the second round himself. I took it for manners. More fool me."
+msgstr ""
+
+#. line (Mrs Okafor) [voice]
+msgctxt "okafor_interview.n_fear"
+msgid "Frightened? He kept a hand on his satchel all night, like it held the Crown jewels."
+msgstr ""
+
+#. line (Mrs Okafor) [voice]
+msgctxt "okafor_interview.n_cup_more"
+msgid "My mother cleaned for a chemist. Arsenic's got a smell, if you know it. Garlic and old pennies."
+msgstr ""
+
+#. line (Mrs Okafor) [voice]
+msgctxt "okafor_interview.n_not_cholera"
+msgid "Not my place to say. But I've sat with cholera folk. They don't go that quick."
+msgstr ""
+
+#. line (Mrs Okafor) [voice]
+msgctxt "okafor_interview.n_bye"
+msgid "Mind how you go. And don't drink the water."
+msgstr ""
+
+#. bark [voice]
+msgctxt "okafor_interview.barks.idle.0"
+msgid "Mind the step."
+msgstr ""
+
+#. bark [voice]
+msgctxt "okafor_interview.barks.idle.1"
+msgid "Pump's shut, love."
+msgstr ""
+
+#. bark [voice]
+msgctxt "okafor_interview.barks.idle.2"
+msgid "Small beer or nothing. I'm not burying anyone else this week."
+msgstr ""
+
+#. bark [voice]
+msgctxt "okafor_interview.barks.after.0"
+msgid "Find who did it, writer."
+msgstr ""
+
+#. bark [voice]
+msgctxt "okafor_interview.barks.after.1"
+msgid "You again. Sit down, then."
+msgstr ""

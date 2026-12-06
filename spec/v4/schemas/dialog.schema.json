@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dialog/v1",
+  "title": "dialog/v1: branching conversation with conditions, effects, reveals, press and present",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "speakers", "start", "nodes"],
+  "properties": {
+    "schema": { "const": "dialog/v1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "dialog id; voice and localisation keys are <id>.<nodeId>" },
+    "title": { "type": "string" },
+    "case": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "optional mystery/v1 case id this dialog belongs to" },
+    "notes": { "type": "string", "description": "writer notes; never shown in game" },
+    "speakers": {
+      "type": "object",
+      "description": "speaker id -> display data",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["name"],
+        "properties": { "name": { "type": "string", "minLength": 1 }, "voice": { "type": "string" }, "notes": { "type": "string" } }
+      }
+    },
+    "start": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "nodes": {
+      "type": "object",
+      "description": "node id ([a-z0-9_]+, not 'end') -> node. A line node has text; a choice node has choices.",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "speaker": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "text": { "type": "string", "minLength": 1 },
+          "next": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "next node id, or 'end'" },
+          "if": { "type": "string", "pattern": "^!?(fact|clue|item|flag):[a-z0-9_]+$", "description": "line node only: when false the line is skipped (no reveals or effects) and next is followed" },
+          "effects": { "type": "array", "items": { "type": "string", "pattern": "^((fact|clue|flag):\\+?[a-z0-9_]+|item:[+-]?[a-z0-9_]+|composure:[+-]?[0-9]+)$" } },
+          "reveals": { "type": "array", "items": { "type": "string", "pattern": "^clue:[a-z0-9_]+$" } },
+          "press": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "node the player reaches by pressing this statement" },
+          "present": { "type": "object", "description": "line node: clue ref -> node reached by presenting that clue against this statement", "additionalProperties": { "type": "string", "pattern": "^[a-z0-9_]+$" } },
+          "shot": { "type": "string", "description": "camera hint for the dialog director (two_shot, ots_reverse, push_in, ...)" },
+          "anim": { "type": "string", "description": "gesture hint for the speaker" },
+          "notes": { "type": "string", "description": "writer notes; never in text" },
+          "choices": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["text", "next"],
+              "properties": {
+                "text": { "type": "string", "minLength": 1 },
+                "next": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+                "if": { "type": "string", "pattern": "^!?(fact|clue|item|flag):[a-z0-9_]+$" },
+                "effects": { "type": "array", "items": { "type": "string", "pattern": "^((fact|clue|flag):\\+?[a-z0-9_]+|item:[+-]?[a-z0-9_]+|composure:[+-]?[0-9]+)$" } },
+                "present": { "type": "string", "pattern": "^clue:[a-z0-9_]+$", "description": "offered only while the player holds this clue; consumes nothing" },
+                "notes": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "barks": {
+      "type": "object",
+      "description": "bark key -> one-liners said outside the conversation",
+      "additionalProperties": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+    }
+  }
+}

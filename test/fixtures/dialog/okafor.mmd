@@ -1,0 +1,45 @@
+flowchart TD
+  START(("okafor_interview")) --> N_n1
+  N_n1["n1: Mrs Okafor: You're not police, and you're not d…"]
+  N_c1{"c1"}
+  N_n_lie["n_lie: Mrs Okafor: And I'm the Queen of Sheba. Detecti…"]
+  N_n_friend["n_friend: Mrs Okafor: Poor Annie. She's been in twice ask…"]
+  N_n_writer["n_writer: Mrs Okafor: Writers. God help us. Still, coin's…"]
+  N_n_cup["n_cup: Mrs Okafor: Smells like the dye works. That's n…"]
+  N_n_pell["n_pell: Mrs Okafor: Mr Pell drank here Thursday. Small …"]
+  N_c2{"c2"}
+  N_n_gent["n_gent: Mrs Okafor: He sat with a gentleman. Good coat,…<br/>+clue:shabby_gentleman"]
+  N_n_gent_press["n_gent_press: Mrs Okafor: ...paid in new coin. Bright as a br…<br/>+clue:new_coins"]
+  N_n_gent_cup["n_gent_cup: Mrs Okafor: Him? He fetched the second round hi…"]
+  N_n_fear["n_fear: Mrs Okafor: Frightened? He kept a hand on his s…"]
+  N_n_cup_more["n_cup_more: Mrs Okafor: My mother cleaned for a chemist. Ar…"]
+  N_n_not_cholera["n_not_cholera: Mrs Okafor: Not my place to say. But I've sat w…"]
+  N_n_bye["n_bye: Mrs Okafor: Mind how you go. And don't drink th…"]
+  END(("end"))
+  N_n1 --> N_c1
+  N_c1 -->|"1. A friend of Mr Pell's sister."| N_n_friend
+  N_c1 -->|"2. A writer. Paying. [item:coin]"| N_n_writer
+  N_c1 -->|"3. [Present] The metal cup. [has clue:metal_cup]"| N_n_cup
+  N_c1 -->|"4. Police. Detective Branch. [!flag:lied_police]"| N_n_lie
+  N_n_lie --> N_c1
+  N_n_friend --> N_n_pell
+  N_n_writer --> N_n_pell
+  N_n_cup --> N_n_pell
+  N_n_pell --> N_c2
+  N_c2 -->|"1. Who did he drink with? [!clue:shabby_gentleman]"| N_n_gent
+  N_c2 -->|"2. Tell me about the gentleman aga… [clue:shabby_gentleman]"| N_n_gent
+  N_c2 -->|"3. Did he seem frightened? [!flag:asked_fear]"| N_n_fear
+  N_c2 -->|"4. You saw the cup. What do you ma… [flag:okafor_saw_cup]"| N_n_cup_more
+  N_c2 -->|"5. So it wasn't the cholera. [fact:not_cholera]"| N_n_not_cholera
+  N_c2 -->|"6. That's all for now."| N_n_bye
+  N_n_gent --> N_c2
+  N_n_gent -.->|"press"| N_n_gent_press
+  N_n_gent -.->|"present clue:metal_cup"| N_n_gent_cup
+  N_n_gent_press --> N_c2
+  N_n_gent_cup --> N_c2
+  N_n_fear --> N_c2
+  N_n_cup_more --> N_c2
+  N_n_not_cholera --> N_c2
+  N_n_bye --> END
+  classDef choice fill:#eef,stroke:#669;
+  class N_c1,N_c2 choice;
