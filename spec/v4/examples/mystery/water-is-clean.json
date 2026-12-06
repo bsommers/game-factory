@@ -1,0 +1,83 @@
+{
+  "schema": "mystery/v1",
+  "id": "case01_water_is_clean",
+  "title": "The Water Is Clean",
+  "notes": "Case 1 (spec/07). Truth: Slade, the water-company agent, poisoned the clerk Mr Pell with arsenic to pass it off as the outbreak and is burning the ledgers at Cole's Wharf. Every gating fact has two clue routes; see mystery.validate routes.",
+  "start": "golden_square",
+  "composure": { "start": 5 },
+  "locations": {
+    "golden_square": { "name": "Golden Square", "start": true, "scene": "soho" },
+    "broad_street_pub": { "name": "The pub on Broad Street", "scene": "soho" },
+    "print_shop": { "name": "The print shop", "scene": "soho" },
+    "riverfront": { "name": "Riverfront stairs", "scene": "river" },
+    "coles_warehouse": { "name": "Cole's Wharf warehouse", "scene": "river" }
+  },
+  "npcs": {
+    "sister": { "name": "Miss Pell", "location": "golden_square", "dialog": "sister_interview" },
+    "okafor": { "name": "Mrs Okafor", "location": "broad_street_pub", "dialog": "okafor_interview" },
+    "finn": { "name": "Finn", "location": "riverfront", "dialog": "finn_trade", "notes": "Mudlark. Trades what he saw for a coin." },
+    "slade": { "name": "Mr Slade", "location": "coles_warehouse", "dialog": "slade_confrontation", "notes": "Accusation scene; Inspector Hale arrives." }
+  },
+  "items": {
+    "coin": { "name": "A shilling", "initial": 1 }
+  },
+  "spots": {
+    "golden_square_cup": { "name": "Pell's tin cup", "location": "golden_square", "clues": ["metal_cup"], "prompt": "Examine the cup" },
+    "body_site": { "name": "Where he fell", "location": "golden_square", "clues": ["quick_death"], "prompt": "Examine the cobbles" },
+    "lodging_kitchen": { "name": "Lodging-house kitchen", "location": "golden_square", "clues": ["healthy_household"], "prompt": "Look round the kitchen" },
+    "pub_bench": { "name": "The corner bench", "location": "broad_street_pub", "clues": ["river_mud"], "prompt": "Examine the bench" },
+    "back_issues": { "name": "Back issues of the paper", "location": "print_shop", "clues": ["wharf_address"], "prompt": "Pull the back issues" },
+    "river_stairs": { "name": "Foot of the river stairs", "location": "riverfront", "clues": ["burnt_scrap"], "prompt": "Examine the tideline" },
+    "gate_log": { "name": "Wharf gate log", "location": "riverfront", "clues": ["night_watch"], "prompt": "Read the gate log" },
+    "burnt_ledgers": { "name": "Half-burnt ledgers", "location": "coles_warehouse", "clues": ["cesspit_report"], "prompt": "Examine the ledgers" },
+    "agent_desk": { "name": "The agent's desk", "location": "coles_warehouse", "clues": ["slade_payroll"], "prompt": "Search the desk" }
+  },
+  "clues": {
+    "no_pump_water": { "name": "He never drank pump water", "text": "His sister says he only drank small beer from the brewery. Never a drop from the Broad Street pump.", "tag": "how", "source": "dialog:sister_interview" },
+    "parish_threat": { "name": "He meant to go to the parish board", "text": "Pell told his sister he had 'papers the parish board must see'. Two days later he was dead.", "tag": "why", "source": "dialog:sister_interview" },
+    "metal_cup": { "name": "Metallic smell on his cup", "text": "His tin cup smells of garlic and metal. Not sewage, not fever.", "tag": "how", "source": "spot:golden_square_cup" },
+    "quick_death": { "name": "Dead within hours", "text": "Hale at breakfast, dead by supper. Cholera takes longer to kill a man that size.", "tag": "when", "source": ["spot:body_site", "dialog:sister_interview"] },
+    "healthy_household": { "name": "Nobody else fell ill", "text": "Eleven lodgers share his kitchen and his water jug. Not one of them is sick.", "tag": "what", "source": "spot:lodging_kitchen" },
+    "shabby_gentleman": { "name": "Met a man in a good coat gone shabby", "text": "Mrs Okafor saw Pell drinking with a gentleman: good coat, worn cuffs.", "tag": "who", "source": "dialog:okafor_interview" },
+    "new_coins": { "name": "Paid in new coin", "text": "The gentleman paid in bright new coin, the kind the company pays its men with.", "tag": "who", "source": "dialog:okafor_interview" },
+    "river_mud": { "name": "Foreshore mud on the bench", "text": "Grey river mud and tar where the gentleman sat. He'd come up from the wharves.", "tag": "where", "source": "spot:pub_bench" },
+    "wharf_address": { "name": "The company's wharf address", "text": "A water-company advert in the back issues: 'Offices and stores, Cole's Wharf, Bankside.'", "tag": "where", "source": "spot:back_issues" },
+    "ledgers_burned": { "name": "Ledgers burned at Cole's Wharf", "text": "Finn says men burn ledgers in Cole's Wharf warehouse every night after the tide turns.", "tag": "where", "source": "dialog:finn_trade" },
+    "burnt_scrap": { "name": "A scorched ledger page", "text": "A charred page caught on the stairs, ruled like a company ledger. Fresh.", "tag": "what", "source": "spot:river_stairs" },
+    "night_watch": { "name": "Lamps lit at Cole's each night", "text": "The gate log: 'Cole's, lamps lit past midnight' — every night this week.", "tag": "when", "source": "spot:gate_log" },
+    "cesspit_report": { "name": "A cesspit report signed by Pell", "text": "A half-burnt report on a cracked cesspit beside a private supply line, signed J. Pell.", "tag": "why", "source": "spot:burnt_ledgers" },
+    "slade_payroll": { "name": "Slade's pay book", "text": "Slade's pay book: a sum in new coin paid out the day Pell died, against 'P.'", "tag": "who", "source": "spot:agent_desk" }
+  },
+  "facts": {
+    "has_coin": { "name": "Clara has a coin to spend", "initial": true, "notes": "Kept for dialog conditions; the coin itself is item:coin." },
+    "not_cholera": { "name": "Pell was poisoned, not taken by cholera" },
+    "wharf_known": { "name": "The company works out of Cole's Wharf" },
+    "ledgers_at_coles": { "name": "Someone is burning company ledgers at Cole's Wharf" },
+    "motive": { "name": "Pell was silenced over the cesspit report" }
+  },
+  "deductions": [
+    { "id": "d_not_cholera", "name": "Not cholera", "text": "No pump water, a cup that smells of metal and a death too quick for cholera.", "requires": ["clue:no_pump_water", "clue:metal_cup", "clue:quick_death"], "yields": "fact:not_cholera" },
+    { "id": "d_not_cholera_household", "name": "Not cholera (household)", "text": "He died in hours while everyone who shares his water is well.", "requires": ["clue:quick_death", "clue:healthy_household"], "yields": "fact:not_cholera" },
+    { "id": "d_wharf_advert", "name": "The company man and his wharf", "text": "A company man paid Pell off, and the company keeps stores at Cole's Wharf.", "requires": ["clue:shabby_gentleman", "clue:wharf_address"], "yields": "fact:wharf_known" },
+    { "id": "d_wharf_mud", "name": "He came up from the river", "text": "Company coin and foreshore mud: the gentleman works the wharves.", "requires": ["clue:new_coins", "clue:river_mud"], "yields": "fact:wharf_known" },
+    { "id": "d_ledgers_finn", "name": "Burning at Cole's", "text": "Finn's fires are at the company's own wharf.", "requires": ["clue:ledgers_burned", "clue:wharf_address"], "yields": "fact:ledgers_at_coles" },
+    { "id": "d_ledgers_scrap", "name": "Nightly fires", "text": "Fresh ledger ash on the stairs and Cole's lamps lit every night.", "requires": ["clue:burnt_scrap", "clue:night_watch"], "yields": "fact:ledgers_at_coles" },
+    { "id": "d_motive_report", "name": "Motive: the report", "text": "Pell signed the cesspit report, and he was poisoned.", "requires": ["clue:cesspit_report", "fact:not_cholera"], "yields": "fact:motive" },
+    { "id": "d_motive_payroll", "name": "Motive: paid to silence", "text": "Pell meant to go to the parish board, and Slade paid out the day he died.", "requires": ["clue:parish_threat", "clue:slade_payroll"], "yields": "fact:motive" }
+  ],
+  "accusations": [
+    { "id": "accuse_slade", "suspect": "slade", "text": "Slade poisoned Pell to bury the cesspit report.", "requires": ["fact:not_cholera", "fact:motive"], "correct": true },
+    { "id": "accuse_okafor", "suspect": "okafor", "text": "Mrs Okafor served the poison.", "requires": ["fact:not_cholera", "clue:shabby_gentleman"], "correct": false },
+    { "id": "accuse_finn", "suspect": "finn", "text": "The mudlark set the fires.", "requires": ["clue:ledgers_burned", "clue:burnt_scrap"], "correct": false }
+  ],
+  "gates": {
+    "locations": {
+      "riverfront": ["fact:wharf_known"],
+      "coles_warehouse": ["fact:ledgers_at_coles"]
+    },
+    "npcs": {
+      "finn": ["item:coin"],
+      "slade": ["fact:motive"]
+    }
+  }
+}

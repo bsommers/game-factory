@@ -1,0 +1,19 @@
+{
+  "schema": "dialog/v1",
+  "id": "okafor_interview",
+  "speakers": { "clara": { "name": "Clara" }, "okafor": { "name": "Mrs Okafor" } },
+  "start": "n1",
+  "nodes": {
+    "n1": { "speaker": "okafor", "text": "You're not police, and you're not drinking. So what are you?", "shot": "two_shot", "anim": "arms_crossed", "next": "c1" },
+    "c1": { "choices": [
+      { "text": "A friend of Mr Pell's sister.", "next": "n2" },
+      { "text": "A writer. Paying.", "if": "fact:has_coin", "effects": ["item:-coin"], "next": "n3" },
+      { "text": "[Present] The metal cup.", "present": "clue:metal_cup", "next": "n4" }
+    ] },
+    "n2": { "speaker": "okafor", "text": "He sat with a gentleman. Good coat, worn cuffs.", "reveals": ["clue:shabby_gentleman"], "press": "n2p", "next": "end" },
+    "n2p": { "speaker": "okafor", "text": "...paid in new coin. Bright as a bride's ring.", "reveals": ["clue:new_coins"], "next": "end" },
+    "n3": { "speaker": "okafor", "text": "Writers. God help us.", "next": "n2" },
+    "n4": { "speaker": "okafor", "text": "Smells like the dye works. That's no fever.", "next": "n2" }
+  },
+  "barks": { "idle": ["Mind the step.", "Pump's shut, love."] }
+}

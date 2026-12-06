@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "count": 38,
+  "count": 39,
   "skills": [
     {
       "name": "add-fx",
@@ -1567,6 +1567,62 @@
         "rig",
         "statu",
         "text"
+      ]
+    },
+    {
+      "name": "mystery-case-design",
+      "description": "Design and check a detective/mystery case graph (mystery/v1): clues, facts, deductions, accusations, clue spots and NPC dialogs, with two independent routes to every gating fact and a seeded solver bot.",
+      "triggers": [
+        "mystery case",
+        "case graph",
+        "detective case",
+        "investigation",
+        "clues",
+        "deduction",
+        "deduction board",
+        "accusation",
+        "casebook",
+        "soft-lock",
+        "whodunit",
+        "clue spot"
+      ],
+      "needs": [
+        "Node 22+"
+      ],
+      "outputs": [
+        "data/cases/*.json"
+      ],
+      "model": "sonnet",
+      "cost": "low",
+      "capabilities": [
+        "mystery.validate",
+        "mystery.simulate"
+      ],
+      "kits": [],
+      "file": "mystery-case-design.md",
+      "commands": [],
+      "steps": [
+        "List the truth, then the clues: each has one physical source (`spots.<id>.clues` or a dialog `reveals`), casebook `text` and a `tag` (who/what/where/when/how/why).",
+        "Mark the gating facts (in `gates` or accusation `requires`) and write two deductions for each from different clue sets (2-3 inputs each).",
+        "`mystery.validate {file, dialogFiles}`; fix `SINGLE_ROUTE`, `ORPHAN_CLUE`, `CYCLE`, `UNREACHABLE_ACCUSATION`; read `BOTTLENECK_CLUE` warnings.",
+        "`mystery.simulate {file, dialogFiles, seeds: 50}`; no soft-locks; check every dead end (spent item, closed branch) is survivable."
+      ],
+      "keywords": [
+        "accusation",
+        "board",
+        "case",
+        "casebook",
+        "clue",
+        "deduction",
+        "design",
+        "detective",
+        "graph",
+        "investigation",
+        "lock",
+        "mystery",
+        "soft",
+        "spot",
+        "whodunit"
       ]
     },
     {
