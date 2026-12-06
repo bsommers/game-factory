@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "count": 35,
+  "count": 36,
   "skills": [
     {
       "name": "add-fx",
@@ -1220,6 +1220,81 @@
         "limb",
         "particle",
         "vfx"
+      ]
+    },
+    {
+      "name": "make-mystery-action-3d",
+      "description": "Start a Godot 4.7 third-person investigation + action game (detective, noir, Victorian, steampunk, foggy city) from the mystery-action-3d genre: casebook, mystery/v1 case graph, dialog/v1 interviews, look/v1 fog and gaslight environment, demo district.",
+      "triggers": [
+        "mystery game",
+        "detective game",
+        "victorian mystery",
+        "noir game",
+        "investigation game",
+        "foggy city",
+        "gaslight",
+        "sherlock like",
+        "clue",
+        "deduction",
+        "casebook",
+        "dialog tree",
+        "mystery action 3d"
+      ],
+      "needs": [
+        "Node 22+",
+        "Godot 4.7 for headless tests and shots (see docs/GODOT.md)"
+      ],
+      "outputs": [
+        "game repo with the Godot project in game/ (godot-action3d + game/scenes/district_demo.tscn",
+        "game/scripts/investigation/casebook.gd",
+        "game/scripts/look/look_apply.gd",
+        "game/data/{cases",
+        "dialog",
+        "look}/*.json)",
+        "tools/run_tests.sh",
+        "config/style.json"
+      ],
+      "model": "sonnet",
+      "cost": "high",
+      "capabilities": [
+        "project.new",
+        "styles.apply",
+        "styles.show",
+        "godot.test",
+        "godot.shot",
+        "godot.import-check"
+      ],
+      "kits": [],
+      "file": "make-mystery-action-3d.md",
+      "commands": [],
+      "steps": [
+        "**Scaffold**: `factory new <dir> \"<Title>\" --genre mystery-action-3d` (no `--web`; the genre's `genre.json` says `engine: \"godot\"`). You get",
+        "**Contract** (`ARCHITECTURE.md`): autoloads and signals (`Casebook.clue_added`, `fact_added`, `deduction_made`), the `mystery/v1`,",
+        "**Case first**: write `data/cases/<id>.json` (clues, facts, deductions with `requires`/`yields`, accusations, gates). Give every gating fact",
+        "**Dialog**: one `dialog/v1` file per interview; conditions and effects use `clue:` / `fact:` / `item:`; `reveals` writes clues; `present`",
+        "**Look**: tune `data/look/<look>.json` on a GPU host (`godot.shot`) against the preset's verification list (`factory styles show",
+        "**Assets**: Meshy prompts end with the preset's `art.settings.meshyLookSuffix`; check every GLB with `godot.import-check`.",
+        "**Tests**: `tools/install_godot.sh` (or `GODOT_BIN`), then `tools/run_tests.sh` runs `game/tests/run_all.gd` (genre, locomotion, level,"
+      ],
+      "keywords": [
+        "3d",
+        "action",
+        "casebook",
+        "city",
+        "clue",
+        "deduction",
+        "detective",
+        "dialog",
+        "foggy",
+        "game",
+        "gaslight",
+        "investigation",
+        "like",
+        "mystery",
+        "noir",
+        "sherlock",
+        "tree",
+        "victorian"
       ]
     },
     {

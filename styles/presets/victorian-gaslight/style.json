@@ -1,0 +1,248 @@
+{
+  "id": "victorian-gaslight",
+  "name": "Victorian Gaslight",
+  "description": "Photoreal PBR night streets lit like a painting in Godot 4.7: volumetric fog with lamp halos, soft warm bloom, AgX tonemap, wet reflective cobbles, and a light anime clarity on characters (soft skin ramp, rim light, no outlines).",
+  "version": "1.0.0",
+  "genre": [
+    "mystery",
+    "detective",
+    "investigation",
+    "action-adventure",
+    "noir"
+  ],
+  "camera": "third-person-3d",
+  "render": {
+    "tech": "godot-forward-plus",
+    "dimension": "3d",
+    "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "scaling": "render-scale",
+      "integerOnly": false,
+      "renderScaleTiers": [
+        1,
+        0.77,
+        0.59
+      ]
+    },
+    "notes": "Godot 4.7 Forward+. Environment values come from the game's data/look/victorian-gaslight.json (look/v1) through scripts/look/look_apply.gd; lower tiers use FSR 2 upscaling."
+  },
+  "palette": {
+    "policy": "free",
+    "maxColors": 4096,
+    "notes": "Anchor colours (art.settings.palette): gaslight #FFB45A (~2000 K), fog body #6E7F86, night/shadow #1B2430 (never pure black), brick #6B3B2E to sooted #3A2620, Thames #2E3A36, accent teal #1F5C5A, danger oxblood #7A1E22 (sparingly). Grade lifts shadows toward #1B2430 and warms highlights."
+  },
+  "art": {
+    "kit": "godot-action3d",
+    "outline": "none",
+    "settings": {
+      "palette": {
+        "gaslight": "#FFB45A",
+        "fogBody": "#6E7F86",
+        "night": "#1B2430",
+        "brick": "#6B3B2E",
+        "brickSooted": "#3A2620",
+        "thames": "#2E3A36",
+        "accent": "#1F5C5A",
+        "danger": "#7A1E22"
+      },
+      "lookFile": "data/look/victorian-gaslight.json",
+      "fog": {
+        "volumetric": true,
+        "density": 0.035,
+        "densityRiver": 0.05,
+        "albedo": "#6E7F86",
+        "anisotropy": 0.6,
+        "length": 64,
+        "detailSpread": 0.8,
+        "temporalReprojection": true,
+        "fogVolumes": "FogVolume boxes/ellipsoids with 3D noise density: banks along the river, pooling in courts"
+      },
+      "bloom": {
+        "levels": [2, 3, 4, 5],
+        "intensity": 0.9,
+        "strength": 1.1,
+        "bloom": 0.08,
+        "blendMode": "softlight",
+        "hdrThreshold": 0.9,
+        "hdrScale": 2
+      },
+      "tonemap": {
+        "mode": "agx",
+        "fallback": "aces",
+        "exposureEv100": [-1, 0],
+        "white": 6
+      },
+      "gasLamp": {
+        "temperatureK": 2000,
+        "energy": 1.2,
+        "rangeM": [7, 9],
+        "volumetricFogEnergy": 2.5,
+        "flicker": 0.04,
+        "shadowedLamps": 12
+      },
+      "gi": "SDFGI outdoors, VoxelGI baked for interiors; SSR, soft SSAO and SSIL on",
+      "post": "soft vignette, very light film grain, edge chromatic softness <= 0.6 px; DOF only in dialog/cinematics",
+      "wetness": "global wetness uniform 0-1 lowers roughness and darkens cobbles, brick base and roofs",
+      "meshyLookSuffix": ", Victorian London 1854, weathered, soot-stained, damp, physically based materials, realistic proportions, soft cinematic lighting, subtle painterly finish",
+      "referenceRules": "Mood and colour only: public-domain paintings (Atkinson Grimshaw), 1850s photographs, anime film backgrounds with soft lamplight. Never reproduce a single image; no stills from TV dramas; no likeness of real actors."
+    }
+  },
+  "character": {
+    "kit": "godot-action3d",
+    "rig": "skinned-3d",
+    "animFps": 30,
+    "settings": {
+      "shader": "character_soft.gdshader (ShaderMaterial on the standard PBR model, characters only)",
+      "skinRamp": { "steps": 3, "blend": 0.3 },
+      "rim": { "intensity": 0.15, "tint": "nearest light colour" },
+      "hair": "Kajiya-Kay anisotropic highlight band",
+      "eyeCatchlight": "tiny emissive term so eyes read at distance in the dark",
+      "outlines": false,
+      "proportions": "realistic; eyes slightly larger and brighter, never chibi"
+    }
+  },
+  "audio": {
+    "engine": "orchestral-synth",
+    "channels": 32,
+    "bitDepth": 16,
+    "sampleRate": 48000,
+    "mood": "damp night city: distant hooves, dripping gutters, low strings and a lone fiddle"
+  },
+  "fx": [
+    { "id": "fog", "default": true, "strength": 0.6, "note": "volumetric fog + FogVolumes; lamps carry halos" },
+    { "id": "bloom", "default": true, "strength": 0.5, "note": "soft, warm, low threshold; lamp heads never clip to blobs over ~2x their size" },
+    { "id": "vignette", "default": true, "strength": 0.25 },
+    { "id": "particles", "default": true, "strength": 0.3, "note": "drizzle, chimney smoke, breath in the cold" },
+    { "id": "outlines", "default": false, "note": "no cel outlines in this look" }
+  ],
+  "physics": {
+    "model": "Jolt Physics (godot-action3d), locomotion3d controller on capsules",
+    "fixedStep": 0.016666666666666666,
+    "notes": "Combat and locomotion cores mirror the JS references (parity)."
+  },
+  "worldgen": {
+    "method": "hand-authored district/v1 blocks with seeded facade grammar (buildings.facade)",
+    "seeded": true
+  },
+  "input": {
+    "scheme": "third-person WASD + mouse look or gamepad; interact, examine, dodge, counter",
+    "devices": [
+      "keyboard",
+      "mouse",
+      "gamepad"
+    ]
+  },
+  "performance": {
+    "targetFps": 60,
+    "frameBudgetMs": 16,
+    "minDevice": "high",
+    "drawCalls": 3000,
+    "triangles": 3000000,
+    "memoryMB": 3072,
+    "fallbackTier": "ladder: full (SDFGI, volumetric fog, SSR, SSIL) -> 0.77 FSR + no SSIL + half-res fog -> 0.59 FSR + no SDFGI/SSR, distance fog only, 4 shadowed lamps"
+  },
+  "swarm": {
+    "shape": "art direction (look bible, prompts) in one owner; Godot scripts, shaders and data split by system",
+    "agentCount": [
+      5,
+      10
+    ],
+    "roles": [
+      { "role": "art director (look bible, Meshy prompts, critique)", "model": "sonnet", "scope": "art/bible/**, art/prompts/**; the baby-lewis owner routes this role to a creative tier" },
+      { "role": "Godot look-dev + shaders", "model": "sonnet" },
+      { "role": "investigation/dialog systems", "model": "sonnet" },
+      { "role": "combat/chase gameplay", "model": "sonnet" },
+      { "role": "Meshy batch runs, intake, file moves", "model": "haiku" },
+      { "role": "docs, lint", "model": "haiku" }
+    ]
+  },
+  "verification": [
+    "fog reads as volume: halos around every lamp, depth layering 3-4 planes deep",
+    "no pure-black regions; shadows stay blue-grey",
+    "wet cobbles reflect lamps without mirror artefacts",
+    "bloom is soft: lamp heads never clip to white blobs larger than ~2x the lamp head",
+    "the heroine reads against the background at 20 m in fog (rim plus teal coat)",
+    "headless look.shots are non-empty and non-black"
+  ],
+  "pitfalls": [
+    "volumetric fog is expensive: keep fog length and lamp shadow budget in check",
+    "AgX can read flat at night: compare with ACES before locking the grade",
+    "glow on Additive blows out lamps; start from Softlight",
+    "SDFGI leaks light indoors: bake VoxelGI for interiors",
+    "headless Godot without a GPU cannot render fog: screenshots need the GPU build host"
+  ],
+  "examples": [
+    { "game": "baby-lewis", "role": "reference", "note": "1854 Soho and Thames riverfront mystery-action game" }
+  ],
+  "tags": [
+    "3d",
+    "godot",
+    "victorian",
+    "gaslight",
+    "fog",
+    "photoreal",
+    "mystery"
+  ],
+  "requires": {
+    "kits": [],
+    "libs": [],
+    "skills": [
+      "make-mystery-action-3d",
+      "godot-runtime",
+      "photoreal-pbr-levels"
+    ]
+  },
+  "tech": {
+    "dependencies": "none",
+    "choices": [
+      "Godot 4.7 Forward+ (installed by the pinned Godot steps, no addons)",
+      "look/v1 JSON applied by scripts/look/look_apply.gd",
+      "volumetric fog, glow, AgX tonemap, SSR, SSAO, SSIL, SDFGI"
+    ],
+    "limits": [
+      "desktop GPU with Vulkan; no web export of the full look",
+      "about 12 shadowed gas lamps per view",
+      "volumetric fog length 64 m"
+    ]
+  },
+  "recommend": {
+    "keywords": {
+      "victorian": 9,
+      "gaslight": 9,
+      "gas lamp": 8,
+      "1854": 8,
+      "london": 6,
+      "detective": 7,
+      "mystery": 7,
+      "noir": 5,
+      "investigation": 6,
+      "foggy": 6,
+      "fog": 4,
+      "steampunk": 4,
+      "godot": 3,
+      "photoreal": 3
+    },
+    "anti": {
+      "pixel": 6,
+      "8-bit": 6,
+      "ascii": 6,
+      "mobile": 5,
+      "browser": 4,
+      "low-end": 6
+    },
+    "cost": 5,
+    "platforms": [
+      "desktop"
+    ],
+    "pros": [
+      "strong mood from fog and lamp light with modest geometry",
+      "same look/v1 JSON can drive a three.js preview"
+    ],
+    "cons": [
+      "needs a strong GPU",
+      "volumetric fog is hard to verify headless"
+    ]
+  },
+  "themingGuide": "THEMING.md"
+}

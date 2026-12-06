@@ -1,0 +1,48 @@
+{
+  "schema": "look/v1",
+  "id": "victorian-gaslight",
+  "notes": "Starting values from baby-lewis spec 04 (Lighting and atmosphere). Tune with look-dev screenshots; scripts/look/look_apply.gd maps this onto a WorldEnvironment.",
+  "renderer": "forward_plus",
+  "palette": {
+    "gaslight": "#FFB45A",
+    "fog_body": "#6E7F86",
+    "night": "#1B2430",
+    "brick": "#6B3B2E",
+    "brick_sooted": "#3A2620",
+    "thames": "#2E3A36",
+    "accent": "#1F5C5A",
+    "danger": "#7A1E22"
+  },
+  "background": { "mode": "color", "color": "#1B2430" },
+  "ambient": { "source": "color", "color": "#1B2430", "energy": 0.35 },
+  "volumetric_fog": {
+    "enabled": true,
+    "density": 0.035,
+    "density_river": 0.05,
+    "albedo": "#6E7F86",
+    "anisotropy": 0.6,
+    "length": 64.0,
+    "detail_spread": 0.8,
+    "temporal_reprojection": true
+  },
+  "glow": {
+    "enabled": true,
+    "levels": [2, 3, 4, 5],
+    "intensity": 0.9,
+    "strength": 1.1,
+    "bloom": 0.08,
+    "blend_mode": "softlight",
+    "hdr_threshold": 0.9,
+    "hdr_scale": 2.0
+  },
+  "tonemap": { "mode": "agx", "fallback": "aces", "exposure": 0.7, "white": 6.0, "ev100_hint": [-1, 0] },
+  "ssr": { "enabled": true, "max_steps": 64, "fade_in": 0.15, "fade_out": 2.0, "depth_tolerance": 0.2 },
+  "ssao": { "enabled": true, "radius": 1.0, "intensity": 1.5, "power": 1.5 },
+  "ssil": { "enabled": true },
+  "sdfgi": { "enabled": true, "use_occlusion": true, "cascades": 4, "min_cell_size": 0.2 },
+  "gas_lamp": { "color": "#FFB45A", "temperature_k": 2000, "energy": 1.2, "range": [7, 9], "volumetric_fog_energy": 2.5, "flicker": 0.04, "shadow_budget": 12 },
+  "moon": { "color": "#9DB4D8", "energy": 0.08, "shadow_cascades": 4, "shadow_max_distance": 60 },
+  "grade": { "lut": "look/victorian-gaslight.cube", "lift_shadows_to": "#1B2430" },
+  "post": { "vignette": 0.25, "film_grain": 0.05, "chromatic_px": 0.6 },
+  "dof": { "gameplay": false, "dialog": true }
+}

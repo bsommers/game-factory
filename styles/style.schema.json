@@ -13,7 +13,7 @@
     "genre": {"type":"array","minItems":1,"items":{"type":"string"}},
     "camera": {"type":"string","enum":["side-scroller","top-down","parallax-2.5d","side-on-2.5d","isometric","first-person","third-person-3d","text-grid"]},
     "render": {"type":"object","additionalProperties":false,"required":["tech","resolution"],"properties":{
-      "tech": {"type":"string","enum":["canvas2d-pixel","canvas2d-vector","webgl2-custom","webgl2-vendored-three","raycaster-canvas","shader-raymarch","terminal-text"]},
+      "tech": {"type":"string","enum":["canvas2d-pixel","canvas2d-vector","webgl2-custom","webgl2-vendored-three","raycaster-canvas","shader-raymarch","terminal-text","godot-forward-plus"]},
       "dimension": {"type":"string","enum":["2d","2.5d","3d","text"]},
       "resolution": {"type":"object","additionalProperties":false,"required":["width","height","scaling"],"properties":{
         "width":{"type":"integer","minimum":20},"height":{"type":"integer","minimum":10},
