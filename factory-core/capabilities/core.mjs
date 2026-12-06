@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve, basename, dirname } from 'node:path';
 import { ok, fail } from '../registry.mjs';
 import { LANG_IDS, GENERIC, templateDir } from '../languages/index.mjs';
-import { scaffoldFromTemplate, scaffoldWeb, scaffoldGodot, syncProject, GENRES, GENRE_IDS } from '../languages/scaffold.mjs';
+import { scaffoldFromTemplate, scaffoldWeb, scaffoldGodot, scaffoldGodotGenre, syncProject, GENRES, GENRE_IDS } from '../languages/scaffold.mjs';
 import { applyStyle } from '../styles/index.mjs';
 import { resolveSelection, syncModules, parseWith } from '../webtools/modules.mjs';
 import { swarmify, solo } from '../webtools/mode.mjs';
@@ -60,7 +60,7 @@ export const capabilities = [
       with: { type: 'string', description: 'web only: opt-in extras, e.g. "kits=art,audio", "libs=collision3d,bvh" or several keys "kits=all,libs=3d" / "kits=all;libs=fighter2d" (kits: art,character,audio,fx,docs,raytrace,all; libs: any src/lib module, 3d, all; default: no kits and the 2D lib core only)' },
       kits: { type: 'array', items: { type: 'string' }, description: 'web only: kit names to copy (same as with "kits=a,b")' },
       libs: { type: 'array', items: { type: 'string' }, description: 'web only: extra engine libs beyond the 2D core, e.g. ["collision3d","bvh"], "3d" or "all" (same as with "libs=a,b")' },
-      genre: { type: 'string', enum: GENRE_IDS, description: `web only: genre overlay that makes the scaffold a small PLAYABLE game of that genre and applies its style: ${GENRE_IDS.map((g) => `${g} (${GENRES[g].summary})`).join('; ')}` },
+      genre: { type: 'string', enum: GENRE_IDS, description: `genre overlay that starts the game from a genre template and applies its style. Web genres need web:true; Godot genres (engine godot) take no web/lang and overlay the godot-action3d scaffold: ${GENRE_IDS.map((g) => `${g} [${GENRES[g].engine}] (${GENRES[g].summary})`).join('; ')}` },
       menu: { type: 'string', enum: ['default', 'none'], description: 'web only: start/pause menu (src/ui/startmenu.js, docs/MENU.md). "default" (on) or "none" (main.js starts the game directly; no menu files or tests)' },
       solo: { type: 'boolean', description: 'web only: single-author game, no swarm tracker/SWARM.md/PLAYBOOK (guide.check treats swarm gaps as info)' } }, ['dir']),
     outputSchema: out,
@@ -68,6 +68,20 @@ export const capabilities = [
       const dir = resolve(i.dir), title = i.title || 'My Game';
       const ex = existingDirProblem(dir); if (ex) return fail('EXISTS', ex);
       const lang = i.lang || (i.web ? 'js' : 'gdscript');
+      const GG = i.genre && GENRES[i.genre]?.engine === 'godot' ? GENRES[i.genre] : null;
+      if (GG) { // Godot genre: godot-action3d base + overlay + style
+        if (lang !== 'gdscript') return fail('BAD_INPUT', `genre "${i.genre}" is a Godot genre; drop web/lang (got lang ${lang})`);
+        if (i.solo || i.with || i.kits || i.libs || i.menu) return fail('BAD_INPUT', 'solo/with/kits/libs/menu apply to web games only');
+        try {
+          const r = scaffoldGodotGenre({ dir, title, genre: i.genre });
+          const st = applyStyle({ project: dir, style: GG.style, yes: true });
+          const styleNote = st.ok ? `, style ${GG.style} applied` : `, style ${GG.style} NOT applied: ${st.error?.message}`;
+          return ok({ dir, title, kind: 'godot', genre: i.genre, log: r.log + styleNote }, [`read docs/GENRE.md in the game (skill ${GG.skill})`, `cd ${dir} && tools/install_godot.sh && tools/run_tests.sh`, `godot.test {project:"${dir}/game"}`, `guide.check {project:"${dir}"}`]);
+        } catch (e) {
+          if (e?.code === 'BAD_INPUT') return fail('BAD_INPUT', e.message);
+          return fail('FAILED', e.message || String(e));
+        }
+      }
       if (!LANG_IDS.includes(lang)) return fail('BAD_INPUT', `unknown lang "${lang}"; valid: ${LANG_IDS.join(', ')}`, { valid: LANG_IDS });
       if (i.web && i.lang && i.lang !== 'js') return fail('BAD_INPUT', `web:true means lang js, conflicts with lang "${i.lang}"`);
       if (GENERIC.includes(lang)) {

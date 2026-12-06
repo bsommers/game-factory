@@ -22,8 +22,9 @@ A **style preset** is a declarative bundle (`styles/presets/<id>/style.json`, va
 | `retro-8bit-sidescroller` | side-scroller | canvas2d-pixel | 320x180 | locked (32) | chip-pulse | low | 2/5 | 8-14 | PawFall*, catxzzon |
 | `toon-2.5d-brawler` | parallax-2.5d | canvas2d-vector | 1280x720 | free (4096) | procedural-webaudio | mid | 3/5 | 12-16 | Mams Club* |
 | `top-down-arcade` | top-down | canvas2d-pixel | 320x240 | locked (48) | chip-pulse | low | 2/5 | 8-13 | catxzzon* |
+| `victorian-gaslight` | third-person-3d | godot-forward-plus | 1920x1080 | free (4096) | orchestral-synth | high | 5/5 | 5-10 | baby-lewis* |
 
-3D presets (`cel-shaded-toon-3d`, `lowpoly-3d`, `raytraced-3d`) use a small own WebGL2 renderer, or a vendored (never CDN) copy of three.js, and each names a performance fallback tier (render-scale ladder; `raytraced-3d` ends in a switch to `lowpoly-3d`). Nothing needs an install step. Their limits are stated in each preset's `tech.limits`. `fighter-2.5d` (2.5D versus fighter) renders rigged GLBs with vendored three.js on one side-on plane over the `fighter2d` engine; skill `make-versus-fighter`.
+3D presets (`cel-shaded-toon-3d`, `lowpoly-3d`, `raytraced-3d`) use a small own WebGL2 renderer, or a vendored (never CDN) copy of three.js, and each names a performance fallback tier (render-scale ladder; `raytraced-3d` ends in a switch to `lowpoly-3d`). Nothing needs an install step. Their limits are stated in each preset's `tech.limits`. `fighter-2.5d` (2.5D versus fighter) renders rigged GLBs with vendored three.js on one side-on plane over the `fighter2d` engine; skill `make-versus-fighter`. `victorian-gaslight` is the first Godot preset (render tech `godot-forward-plus`, desktop only): photoreal PBR night streets with volumetric fog, soft warm bloom, AgX tonemap and a soft character shader; its `art.settings` hold the palette, fog/bloom/tonemap/gas-lamp values (mirrored in the game's `data/look/victorian-gaslight.json`, look/v1) and the Meshy prompt look suffix, `character.settings` the character-shader parameters. Applied by `--genre mystery-action-3d`; skill `make-mystery-action-3d`.
 
 ## Capabilities
 
@@ -55,4 +56,4 @@ Tag asset descriptors with the style id they were made for: `style:<preset-id>` 
 Copy a preset folder, change `id` (must equal the folder name), fill every required section, write `THEMING.md`, then `node --test test/styles/`. 3D presets must give `performance.fallbackTier` and `renderScaleTiers`. Add golden recommendation cases in `test/styles/recommend.test.mjs`.
 
 ## Tests
-`node --test test/styles/` covers schema validation of all presets and themes, 14 golden recommendation cases, scoring rules, apply idempotence and non-destructiveness, and the capability registry shape.
+`node --test test/styles/` covers schema validation of all presets and themes, 17 golden recommendation cases, scoring rules, apply idempotence and non-destructiveness, and the capability registry shape.

@@ -2729,7 +2729,7 @@ impl Client {
 pub struct ProjectNewInput {
     /// target directory (must not exist)
     pub dir: String,
-    /// web only: genre overlay that makes the scaffold a small PLAYABLE game of that genre and applies its style: brawler-2.5d (playable 2.5D beat-em-up: brawler25d sim + bot, vector placeholder characters, one level, toon-2.5d-brawler style (docs/GENRE-BRAWLER-25D.md)); fighter-2.5d (playable 2.5D versus fighter: fighter2d sim + fighter-cpu opponent + bot, two procedural GLB mannequins posed by pose-lib on vendored three.js, a 2-match ladder, fighter-2.5d style (docs/GENRE-FIGHTER-25D.md))
+    /// genre overlay that starts the game from a genre template and applies its style. Web genres need web:true; Godot genres (engine godot) take no web/lang and overlay the godot-action3d scaffold: brawler-2.5d [web] (playable 2.5D beat-em-up: brawler25d sim + bot, vector placeholder characters, one level, toon-2.5d-brawler style (docs/GENRE-BRAWLER-25D.md)); fighter-2.5d [web] (playable 2.5D versus fighter: fighter2d sim + fighter-cpu opponent + bot, two procedural GLB mannequins posed by pose-lib on vendored three.js, a 2-match ladder, fighter-2.5d style (docs/GENRE-FIGHTER-25D.md)); mystery-action-3d [godot] (Godot 4.7 third-person investigation + action skeleton on godot-action3d: casebook autoload, look/v1 applier (volumetric fog, glow, tonemap, SSR/SSAO/SDFGI), fog-lit demo district, sample mystery/v1 case and dialog/v1 interview, victorian-gaslight style (docs/GENRE-MYSTERY-ACTION-3D.md))
     pub genre: Option<String>,
     /// web only: kit names to copy (same as with "kits=a,b")
     pub kits: Option<Vec<String>>,

@@ -2,14 +2,15 @@
 
 Games and asset libraries next to `game-factory` in `/home/bill/src/fun`, grouped by family. Family comes from each project's README (first 30 lines); an entry is `other` when the README does not say enough to place it. "Closest style" names a preset in [STYLES.md](STYLES.md) only where the comparison table or a README ties them; `-` means unknown.
 
-Genre starters: `factory new <dir> "<Title>" --web --genre <id>` scaffolds a small playable game of a family, with its libs, kits and style preset.
+Genre starters: `factory new <dir> "<Title>" --web --genre <id>` scaffolds a small playable game of a family, with its libs, kits and style preset. Godot genres (descriptor `templates/genres/<id>/genre.json` with `"engine": "godot"`) take no `--web`: `factory new <dir> "<Title>" --genre <id>`.
 
 | `--genre` | Family | What you get | Doc |
 |---|---|---|---|
 | `brawler-2.5d` | brawler | side-scrolling beat-em-up: `brawler25d` sim + bot, vector placeholder characters, one level with three waves and a boss, style `toon-2.5d-brawler` | [GENRE-BRAWLER-25D.md](GENRE-BRAWLER-25D.md) |
 | `fighter-2.5d` | versus fighter | one-on-one fighter: `fighter2d` + `fighter-cpu`, two procedural GLB mannequins (rushdown Red, zoner Blue) posed by pose-lib on vendored three.js, 2-match ladder, versus mode, HUD, style `fighter-2.5d` | [GENRE-FIGHTER-25D.md](GENRE-FIGHTER-25D.md) |
+| `mystery-action-3d` | mystery-action | Godot 4.7 third-person investigation + action skeleton, Godot project in `game/` on `templates/godot-action3d`: `Casebook` autoload, `look/v1` applier (volumetric fog, glow, AgX, SSR/SSAO/SDFGI), fog-lit demo district with gas lamps, sample `mystery/v1` case and `dialog/v1` interview, style `victorian-gaslight` (wave 0: no clue spots, deduction board or dialog player yet) | [GENRE-MYSTERY-ACTION-3D.md](GENRE-MYSTERY-ACTION-3D.md) |
 
-Families: side-scroller, brawler, versus fighter, top-down pixel, 3d, first-person shooter, voxel block, photoreal, asset-library, demo, other.
+Families: side-scroller, brawler, versus fighter, top-down pixel, 3d, mystery-action (3D investigation + action), first-person shooter, voxel block, photoreal, asset-library, demo, other.
 
 | Directory | Family | Notes |
 |---|---|---|
@@ -21,6 +22,7 @@ Families: side-scroller, brawler, versus fighter, top-down pixel, 3d, first-pers
 | `callofcheeseduty-ratops` | 3d | Third-person tactical shooter in Godot 4.7, six levels, generated models. Closest style: -. |
 | `pharma3D` | 3d | "Mams Club 3D", a Godot 4.7 3D remake of `clubpharmacy` (same lane-brawler sim ported to GDScript, checked frame by frame; chase camera, rigged GLB hero). Closest style: -. |
 | `colbdysseus` | 3d | Third-person 3D action-adventure, vendored three.js. Closest style: `lowpoly-3d` or `cel-shaded-toon-3d` (unconfirmed). |
+| `baby-lewis` | mystery-action | "Fog & Gaslight", a third-person action mystery set in London, 1854; Godot 4.7, in design. Closest style: `victorian-gaslight` (reference game). Genre: `mystery-action-3d`. |
 | `cheesemageddon` | first-person shooter | Post-apocalyptic 3D FPS in Rust + Bevy; README says "not yet fully photoreal". Closest style: `raycaster-fps` by camera only. |
 | `duum` | first-person shooter | KÄSEKRIEG: Claws of Marmalade, Wolfenstein-style maze shooter with a WebGL2 ray tracer. Closest style: `raycaster-fps` (reference game). |
 | `microblocks` | voxel block | Third-person, 0.125 m voxels; mine, craft, build. Characters Super Colby, Dumb Bunny, Perring Parkway Pete. Closest style: `hires-voxel-open-world` (reference game). In progress; contract in its `ARCHITECTURE.md`. |
@@ -52,12 +54,13 @@ Families: side-scroller, brawler, versus fighter, top-down pixel, 3d, first-pers
 | versus fighter | 1 |
 | top-down pixel | 2 |
 | 3d | 3 |
+| mystery-action | 1 |
 | first-person shooter | 2 |
 | voxel block | 1 |
 | photoreal | 2 |
 | asset-library | 6 |
 | demo | 1 |
 | other | 9 |
-| **Total** | **29** |
+| **Total** | **30** |
 
 `game-factory`, `node_modules` and hidden directories are skipped.

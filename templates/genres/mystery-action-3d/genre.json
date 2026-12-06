@@ -1,0 +1,23 @@
+{
+  "schema": "genre/v1",
+  "id": "mystery-action-3d",
+  "engine": "godot",
+  "base": "templates/godot-action3d",
+  "family": "mystery-action",
+  "summary": "Godot 4.7 third-person investigation + action skeleton on godot-action3d: casebook autoload, look/v1 applier (volumetric fog, glow, tonemap, SSR/SSAO/SDFGI), fog-lit demo district, sample mystery/v1 case and dialog/v1 interview, victorian-gaslight style (docs/GENRE-MYSTERY-ACTION-3D.md)",
+  "style": "victorian-gaslight",
+  "doc": "docs/GENRE-MYSTERY-ACTION-3D.md",
+  "skill": "make-mystery-action-3d",
+  "autoload": {
+    "Casebook": "res://scripts/investigation/casebook.gd"
+  },
+  "exclude": [
+    "tests/ai3d",
+    "tests/animgraph",
+    "tests/run_ai3d.gd",
+    "tests/run_animgraph.gd",
+    "tests/locomotion/test_parity.gd",
+    "tests/locomotion/parity_cli.gd",
+    "tests/locomotion/parity_lib.gd"
+  ]
+}
