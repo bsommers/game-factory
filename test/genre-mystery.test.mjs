@@ -84,7 +84,7 @@ test('overlay data files parse and match their formats', () => {
 
   const kase = json(join(OVERLAY, 'data/cases/demo_case.json'));
   assert.equal(kase.schema, 'mystery/v1');
-  assert.equal(Object.keys(kase.clues).length, 4); assert.equal(kase.deductions.length, 2); assert.equal(kase.accusations.length, 1);
+  assert.equal(Object.keys(kase.clues).length, 8); assert.equal(kase.deductions.length, 4); assert.equal(kase.accusations.length, 1);
   const known = (ref) => { const [k, id] = ref.split(':'); return (k === 'clue' ? kase.clues : kase.facts)[id] !== undefined; };
   for (const d of kase.deductions) { assert.ok(d.requires.every(known), d.id); assert.ok(known(d.yields), d.id); }
   for (const a of kase.accusations) assert.ok(a.requires.every(known), a.id);
