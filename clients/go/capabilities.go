@@ -1120,6 +1120,39 @@ func (c *Client) ModelsVerify(ctx context.Context, in ModelsVerifyInput) (*Envel
 	return c.Call(ctx, "models.verify", in)
 }
 
+// MysterySimulateInput is the input of mystery.simulate.
+type MysterySimulateInput struct {
+	Case        map[string]any `json:"case,omitempty"`        // mystery/v1 case (spec/v4/schemas/mystery-case.schema.json)
+	DialogFiles []string       `json:"dialogFiles,omitempty"` // paths to dialog .json files (relative to project)
+	Dialogs     []any          `json:"dialogs,omitempty"`     // dialog/v1 documents whose reveals count as clue sources
+	File        *string        `json:"file,omitempty"`        // path to a case .json (relative to project)
+	Focus       *float64       `json:"focus,omitempty"`       // chance the bot prefers a new action (default 0.85)
+	Full        *bool          `json:"full,omitempty"`        // include each run's action trail
+	MaxSteps    *int64         `json:"maxSteps,omitempty"`
+	Project     *string        `json:"project,omitempty"`
+	Seeds       any            `json:"seeds,omitempty"` // seed list, or N for seeds 1..N (default 8)
+	TalkRepeats *int64         `json:"talkRepeats,omitempty"`
+}
+
+// MysterySimulate calls mystery.simulate: Seeded abstract investigator bot: explores locations, examines clue spots, talks (walking dialog choices and presses), attempts deductions (wrong links cost composure) and accuses. Reports solved runs, min/max/mean steps to solve, dead ends (an action that made clues or facts permanently unobtainable), soft-locks (the solution became unreachable or no action left) and timeouts. Deterministic per seed.
+func (c *Client) MysterySimulate(ctx context.Context, in MysterySimulateInput) (*Envelope, error) {
+	return c.Call(ctx, "mystery.simulate", in)
+}
+
+// MysteryValidateInput is the input of mystery.validate.
+type MysteryValidateInput struct {
+	Case        map[string]any `json:"case,omitempty"`        // mystery/v1 case (spec/v4/schemas/mystery-case.schema.json)
+	DialogFiles []string       `json:"dialogFiles,omitempty"` // paths to dialog .json files (relative to project)
+	Dialogs     []any          `json:"dialogs,omitempty"`     // dialog/v1 documents whose reveals count as clue sources
+	File        *string        `json:"file,omitempty"`        // path to a case .json (relative to project)
+	Project     *string        `json:"project,omitempty"`
+}
+
+// MysteryValidate calls mystery.validate: Validate a mystery/v1 case graph: schema, references, no deduction cycles, every clue has a source (a clue spot or a reveals in the supplied dialogs), every gating fact (gates a location, NPC or accusation) has at least 2 independent routes (minimal clue sets, neither a subset of the other), and every accusation is reachable. Returns errors and warnings with paths, the routes per gating fact and the reachable sets.
+func (c *Client) MysteryValidate(ctx context.Context, in MysteryValidateInput) (*Envelope, error) {
+	return c.Call(ctx, "mystery.validate", in)
+}
+
 // NavBakeInput is the input of nav.bake.
 type NavBakeInput struct {
 	CheckAssets *bool          `json:"checkAssets,omitempty"` // resolve glb piece assets as files under the project dir
