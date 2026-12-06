@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://game-factory/spec/v4/schemas/building-lot.schema.json",
+  "title": "building lot",
+  "description": "Input to buildings.facade: one building on a rectangular lot. Lot space: metres, Y up; the front face runs along +X from the origin and faces +Z (the street); the building fills z in [-d, 0]. Grid and storey rules are checked by buildings.facade (w a multiple of 0.5 m, d whole metres).",
+  "type": "object",
+  "required": ["footprint", "storeys", "style"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "footprint": {
+      "type": "object", "required": ["w", "d"], "additionalProperties": false,
+      "properties": { "w": { "type": "number", "minimum": 2, "maximum": 200, "description": "frontage, multiple of 0.5 m" }, "d": { "type": "number", "minimum": 4, "maximum": 100, "description": "depth, whole metres" } }
+    },
+    "storeys": { "type": "integer", "minimum": 1, "maximum": 8, "description": "ground floor 3.6 m, every upper floor 3.2 m" },
+    "style": { "type": "string", "enum": ["georgian_terrace", "early_victorian_shop", "warehouse", "workhouse"] },
+    "seed": { "type": ["integer", "string"], "description": "variation seed (default 0); the same seed gives byte-identical placements" },
+    "origin": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "world position of the lot origin (buildings.bake)" },
+    "rotY": { "type": "integer", "enum": [0, 90, 180, 270], "description": "lot rotation about +Y in degrees (buildings.bake)" },
+    "block": { "type": "string", "minLength": 1, "description": "block id; buildings.bake merges per block" }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "count": 36,
+  "count": 38,
   "skills": [
     {
       "name": "add-fx",
@@ -388,6 +388,71 @@
         "street",
         "up",
         "wave"
+      ]
+    },
+    {
+      "name": "brick-buildings",
+      "description": "Build period brick streets from a modular kit and a facade grammar, skinned with sooted PBR brick and interior-mapped windows.",
+      "triggers": [
+        "brick buildings",
+        "victorian street",
+        "terraced houses",
+        "building kit",
+        "facades",
+        "warehouse",
+        "georgian terrace",
+        "shopfront",
+        "workhouse",
+        "modular buildings",
+        "multimesh district"
+      ],
+      "needs": [
+        "Blender 4.x+ (or engine node)",
+        "Node 22+",
+        "Godot 4.x"
+      ],
+      "outputs": [
+        "assets/buildings/kit/*.glb",
+        "assets/buildings/kit.json",
+        "assets/buildings/baked/*.buildings.json"
+      ],
+      "model": "sonnet",
+      "cost": "medium",
+      "capabilities": [
+        "buildings.kit-gen",
+        "buildings.facade",
+        "buildings.validate",
+        "buildings.bake"
+      ],
+      "kits": [],
+      "file": "brick-buildings.md",
+      "commands": [],
+      "steps": [
+        "`buildings.kit-gen {\"lods\":3}` on the build host (Blender headless); without Blender pass `\"engine\":\"node\"`. Check `verified` in the result.",
+        "Author lots `{id, footprint:{w,d}, storeys, style, seed, origin, rotY, block}`; `buildings.facade {lot}` previews the placements, look and counts.",
+        "`buildings.validate {lot}` (or `{placements, lot}` after hand edits), then `buildings.bake {lots, kitFile:\"assets/buildings/kit.json\", name:\"soho\"}`.",
+        "Load the bake in Godot with the steps in `<name>.BAKE.md`: one MultiMesh per mesh key and LOD, one node per block.",
+        "Swap the kit's material slots for the brick set (`brick_london_stock` / `brick_red_flemish`) with soot/damp masks; use the interior-mapped window shader on `glass`.",
+        "Screenshot the district at street level and from 40 m; compare against the look checklist."
+      ],
+      "keywords": [
+        "brick",
+        "build",
+        "building",
+        "district",
+        "facade",
+        "georgian",
+        "house",
+        "kit",
+        "modular",
+        "multimesh",
+        "shopfront",
+        "street",
+        "terrace",
+        "terraced",
+        "victorian",
+        "warehouse",
+        "workhouse"
       ]
     },
     {

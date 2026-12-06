@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://game-factory/spec/v4/schemas/building-placements.schema.json",
+  "title": "building placements",
+  "description": "Output of buildings.facade (format building-placements/v1). Each placement puts a kit module's origin at (x, y, z) in lot space, rotated rotY degrees about +Y. The mesh height of wall, corner and downpipe modules follows the storey: 3.6 m at y = 0, 3.2 m above.",
+  "type": "object",
+  "required": ["format", "lot", "grid", "storeyHeights", "wallTop", "roofBase", "apex", "look", "counts", "hash", "placements"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "building-placements/v1" },
+    "lot": { "type": "object" },
+    "grid": { "const": 0.5 },
+    "storeyHeights": { "type": "array", "items": { "type": "number", "enum": [3.6, 3.2] }, "minItems": 1, "maxItems": 8 },
+    "wallTop": { "type": "number" },
+    "roofBase": { "type": "number" },
+    "apex": { "type": "number" },
+    "look": {
+      "type": "object", "required": ["brick", "soot", "stucco"], "additionalProperties": false,
+      "properties": { "brick": { "type": "string", "enum": ["brick_london_stock", "brick_red_flemish"] }, "soot": { "type": "integer", "minimum": 0, "maximum": 3 }, "stucco": { "type": "boolean" } }
+    },
+    "counts": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } },
+    "hash": { "type": "string", "pattern": "^[0-9a-f]{8}$", "description": "FNV-1a 32 of JSON.stringify(placements)" },
+    "placements": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["module", "x", "y", "z", "rotY", "variant"], "additionalProperties": false,
+        "properties": {
+          "module": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" },
+          "rotY": { "type": "integer", "enum": [0, 90, 180, 270] },
+          "variant": { "type": "string" },
+          "custom": { "type": "integer", "minimum": 1, "maximum": 255, "description": "MultiMesh custom data bits: 0 lit window, 1 broken pane, 2-4 shop sign id" }
+        }
+      }
+    }
+  }
+}
