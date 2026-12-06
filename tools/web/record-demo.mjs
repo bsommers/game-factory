@@ -93,7 +93,7 @@ async function openPage(chromeBin, profile, W, H) {
   const portFile = path.join(profile, 'DevToolsActivePort'); let port;
   for (let i = 0; !port; i++) {
     if (exited || i > 400) throw new Error('chrome failed to start: ' + err);
-    if (fs.existsSync(portFile)) { const l = fs.readFileSync(portFile, 'utf8').split('\n'); if (l[1]) port = Number(l[0]); }
+    try { const l = fs.readFileSync(portFile, 'utf8').split('\n'); if (l[1]) port = Number(l[0]); } catch { /* not written yet or briefly locked (EBUSY on Windows): retry */ }
     if (!port) await sleep(50);
   }
   let wsUrl;

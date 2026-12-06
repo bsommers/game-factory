@@ -6,6 +6,7 @@ import { basename, extname, isAbsolute, join, relative, resolve, sep } from 'nod
 import { ok, fail } from '../registry.mjs';
 import * as A from '../../templates/web-project/src/lib/gltf-anim.js';
 import * as L from './lib.mjs';
+import { registerMeshyMcp } from './mcp-capabilities.mjs';
 
 const out = { type: 'object', required: ['ok', 'data', 'error', 'next'], properties: { ok: { type: 'boolean' }, data: {}, error: { type: ['object', 'null'] }, next: { type: 'array', items: { type: 'string' } } } };
 const obj = (properties, required = []) => ({ type: 'object', additionalProperties: false, required, properties });
@@ -37,7 +38,7 @@ export function registerMeshy(r) {
     inputSchema: obj({ input: { type: 'string', description: '.glb path (project-relative or absolute)' }, id: { type: 'string', description: 'model id (default derived from the file name)' }, out: { type: 'string', description: 'directory inside the project (default assets/models)' },
       units: { type: 'string', enum: ['auto', 'm', 'cm'], description: 'auto detects from bind height (default)' }, height: { type: 'number', exclusiveMinimum: 0, description: 'rescale to this height in metres (overrides units)' },
       clips: { type: 'object', additionalProperties: false, properties: { rename: { type: 'object', additionalProperties: { type: 'string' } }, prefix: { type: 'string' }, keep: { type: 'array', items: { type: 'string' } }, drop: { type: 'array', items: { type: 'string' } }, clean: { type: 'boolean', description: 'strip Armature| and |baselayer (default true)' }, case: { type: 'string', enum: ['keep', 'lower'] } } },
-      provenance: { type: 'object', additionalProperties: false, properties: { plan: { type: 'string', enum: ['free', 'pro', 'studio', 'enterprise', 'unknown'] }, visibility: { type: 'string', enum: ['public', 'private', 'unknown'] }, jobId: { type: 'string' }, prompt: { type: 'string' }, aiModel: { type: 'string' }, createdAt: { type: 'string' } } },
+      provenance: { type: 'object', additionalProperties: false, properties: { source: { type: 'string', enum: ['meshy', 'meshy-mcp'], description: 'default meshy' }, sourceFile: { type: 'string', description: 'recorded source name (default the input file name)' }, plan: { type: 'string', enum: ['free', 'pro', 'studio', 'enterprise', 'unknown'] }, visibility: { type: 'string', enum: ['public', 'private', 'unknown'] }, jobId: { type: 'string' }, prompt: { type: 'string' }, aiModel: { type: 'string' }, createdAt: { type: 'string' } } },
       overwrite: { type: 'boolean' }, project: { type: 'string' } }, ['input']), outputSchema: out,
     handler: wrap(async (i) => {
       const project = pj(i), dir = resolve(project, i.out || 'assets/models');
@@ -66,7 +67,7 @@ export function registerMeshy(r) {
       const prov = i.provenance || {}, plan_ = prov.plan || 'unknown';
       const entry = { id, file: `${id}.glb`, bytes: bytes.length, sha256: sha(bytes), clips: after.clips, states: after.states, skinned: after.joints > 0, joints: after.joints, triangles: after.triangles, rig: after.rigSignature ? L.hashStr(after.rigSignature) : null,
         units: 'm', height: after.height, facing: face.axis,
-        provenance: { source: 'meshy', plan: plan_, visibility: prov.visibility || 'unknown', jobId: prov.jobId || 'unknown', sourceFile: basename(abs), sourceSha256: sha(data), ...(prov.prompt ? { prompt: prov.prompt } : {}), ...(prov.aiModel ? { aiModel: prov.aiModel } : {}), ...(prov.createdAt ? { createdAt: prov.createdAt } : {}) },
+        provenance: { source: prov.source || 'meshy', plan: plan_, visibility: prov.visibility || 'unknown', jobId: prov.jobId || 'unknown', sourceFile: prov.sourceFile || basename(abs), sourceSha256: sha(data), ...(prov.prompt ? { prompt: prov.prompt } : {}), ...(prov.aiModel ? { aiModel: prov.aiModel } : {}), ...(prov.createdAt ? { createdAt: prov.createdAt } : {}) },
         license: licenseFor(plan_), import: { unitsDetected: u.units, scale: L.r4(factor), clipRenames: renames } };
       const mpath = join(dir, 'manifest.json'); let manifest = { version: 1, models: [] };
       if (existsSync(mpath)) { try { manifest = JSON.parse(readFileSync(mpath, 'utf8')); manifest.models ||= []; } catch { /* rewritten */ } }
@@ -132,4 +133,6 @@ export function registerMeshy(r) {
       if (i.out) { const dest = resolve(project, i.out); if (!inside(project, dest)) return fail('BAD_INPUT', `out must be inside the project dir (${project})`); if (existsSync(dest) && !i.overwrite) return fail('EXISTS', `${rel(project, dest)} exists (pass overwrite:true)`); mkdirSync(join(dest, '..'), { recursive: true }); writeFileSync(dest, JSON.stringify(godot, null, 2) + '\n'); data.boneMapPath = rel(project, dest); }
       return ok(data, next);
     }) });
+
+  registerMeshyMcp(r);
 }
