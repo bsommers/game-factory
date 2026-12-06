@@ -47,7 +47,7 @@ if ! "${SSH[@]}" "$HOST" true 2>/dev/null; then
 fi
 RS=(rsync -a --delete -e "${SSH[*]}"
   --exclude .git/ --exclude node_modules/ --exclude dist/ --exclude out/ --exclude .tracker/
-  --exclude .claude/ --exclude .agents/ --exclude .cursor/ --exclude .opencode/ --exclude .pi/)
+  --exclude /.claude/ --exclude /.agents/ --exclude /.cursor/ --exclude /.opencode/ --exclude /.pi/)
 "${SSH[@]}" "$HOST" "mkdir -p $RDIR"
 "${RS[@]}" ./ "$HOST:$RDIR/"
 CMD=$(printf '%q ' "$@")

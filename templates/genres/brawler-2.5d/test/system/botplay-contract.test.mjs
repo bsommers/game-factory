@@ -105,12 +105,17 @@ test('botplay.mjs passes on the shipped level (exit 0) and balance.mjs prints a 
 test('botplay exits 1 below the 80% bar (what verify.sh now enforces); balance --strict flags a toothless level', { skip: !toolPath('botplay.mjs') }, () => {
   const r = run(toolPath('botplay.mjs'), '--level', 'level01', '--seeds', '1,2,3,4,5', '--skill', '0', '--diff', 'insane');
   assert.equal(r.status, 1, r.stdout + r.stderr);
-  const lvl = path.join(SRC, 'levels', '__tmp-trivial.json');
-  fs.writeFileSync(lvl, '{"id":"__tmp-trivial"}');
+  // Private sandbox with a REAL copy of src/: the level file must never appear in the shared src/levels, where concurrent
+  // test files (and other runs) list and read every level.
+  const box = fs.mkdtempSync(path.join(os.tmpdir(), 'bp-triv-'));
   try {
-    const b = run(toolPath('balance.mjs'), '--level', '__tmp-trivial', '--skills', '0,1', '--seeds', '1,2,3', '--strict');
-    assert.equal(b.status, 1, b.stdout); assert.match(b.stdout, /skill 0 clears 100%.*untested for humans/);
-  } finally { fs.rmSync(lvl, { force: true }); }
+    fs.mkdirSync(path.join(box, 'tools'));
+    fs.cpSync(SRC, path.join(box, 'src'), { recursive: true });
+    fs.copyFileSync(toolPath('balance.mjs'), path.join(box, 'tools', 'balance.mjs'));
+    fs.writeFileSync(path.join(box, 'src', 'levels', '__tmp-trivial.json'), '{"id":"__tmp-trivial"}');
+    const b = spawnSync(process.execPath, [path.join(box, 'tools', 'balance.mjs'), '--level', '__tmp-trivial', '--skills', '0,1', '--seeds', '1,2,3', '--strict'], { encoding: 'utf8', cwd: box, timeout: 120000 });
+    assert.equal(b.status, 1, b.stdout + b.stderr); assert.match(b.stdout, /skill 0 clears 100%.*untested for humans/);
+  } finally { fs.rmSync(box, { recursive: true, force: true }); }
 });
 
 test('verify.mjs fails when botplay exits nonzero (no `|| true`)', () => {

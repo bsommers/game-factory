@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { buildRegistry } from '../factory-core/index.mjs';
 import { scratchDir } from '../factory-core/scratch.mjs';
 import { shq, commandLine, loadHosts, pickHosts, checkRel, overallCode, rsyncPushArgs, suggestions } from '../factory-core/remote/remote.mjs';
@@ -92,4 +93,16 @@ test('run-remote.mjs CLI: prefixes output, parallel fan-out, usage errors', { sk
   assert.equal(run('--bogus').status, 2);
   const d = run('--doctor', '--json');
   assert.equal(d.status, 0); assert.equal(JSON.parse(d.stdout)[0].reachable, true);
+});
+
+test('remote sync skips agent folders only at the project root, so generated skills/<client>/.claude ships', () => {
+  const a = rsyncPushArgs({ local: true }, '/p', '/w');
+  for (const d of ['.claude', '.agents', '.cursor', '.opencode', '.pi']) {
+    assert.ok(a.includes(`--exclude=/${d}/`), `${d} anchored to the root`);
+    assert.ok(!a.includes(`--exclude=${d}/`), `${d} not excluded at every depth`);
+  }
+  for (const f of ['tools/remote/rexec.sh', 'tools/remote/ragent.sh']) {
+    const s = readFileSync(fileURLToPath(new URL(`../${f}`, import.meta.url)), 'utf8');
+    assert.doesNotMatch(s, /--exclude \.(claude|agents|cursor|opencode|pi)\//, `${f} excludes agent folders at every depth`);
+  }
 });
