@@ -5,7 +5,7 @@ import {
   rmSync, unlinkSync, chmodSync, statSync,
 } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { syncModules, CORE_LIBS } from '../webtools/modules.mjs';
 
@@ -218,9 +218,12 @@ export function stripMenu(text) {
   return out.join('\n');
 }
 
-/** Genre overlays for web games: a template tree copied over the base web-project, plus the libs/kits and style it needs.
- *  Optional: `copy` [[factoryPath, gamePath]] files shared with factory tools (copied after the overlay), `scripts` extra npm scripts. */
-export const GENRES = Object.freeze({
+/** Genre overlays: a template tree copied over a base scaffold, plus the libs/kits and style it needs.
+ *  Built-in entries below are web genres (base templates/web-project). A genre directory may instead carry a `genre.json`
+ *  descriptor ({id, engine: "web"|"godot", summary, style, doc, skill, base?, autoload?}); `engine: "godot"` genres overlay
+ *  `base` (default templates/godot-action3d) and are scaffolded by scaffoldGodotGenre.
+ *  Optional (web): `copy` [[factoryPath, gamePath]] files shared with factory tools (copied after the overlay), `scripts` extra npm scripts. */
+const BUILTIN_GENRES = {
   'brawler-2.5d': {
     summary: 'playable 2.5D beat-em-up: brawler25d sim + bot, vector placeholder characters, one level, toon-2.5d-brawler style (docs/GENRE-BRAWLER-25D.md)',
     libs: ['brawler25d', 'view25d', 'vec-toon', 'biped-rig'], kits: ['art', 'character', 'audio', 'fx'], style: 'toon-2.5d-brawler', doc: 'docs/GENRE-BRAWLER-25D.md', skill: 'brawler-25d',
@@ -231,11 +234,37 @@ export const GENRES = Object.freeze({
     copy: [...['bones.js', 'library.js', 'poser.js'].map((f) => [`tools/web/3d/pose-lib/${f}`, `src/render/pose/${f}`]), ['docs/screens/genre-fighter-25d.png', 'docs/screens/genre-fighter-25d.png']],
     scripts: { models: 'node scripts/build-models.mjs' },
   },
+};
+export const GENRE_ENGINES = ['web', 'godot'];
+const GENRE_DESCRIPTOR = 'genre.json';
+/** Read templates/genres/<id>/genre.json descriptors. Throws on a malformed descriptor (a factory bug, caught by tests). */
+export function loadGenreDescriptors(fact = FACT) {
+  const root = join(fact, 'templates/genres'), out = {};
+  if (!existsSync(root)) return out;
+  for (const id of readdirSync(root).sort()) {
+    const f = join(root, id, GENRE_DESCRIPTOR);
+    if (!existsSync(f)) continue;
+    const d = JSON.parse(readFileSync(f, 'utf8'));
+    const missing = ['id', 'engine', 'summary', 'style', 'doc', 'skill'].filter((k) => typeof d[k] !== 'string' || !d[k]);
+    if (missing.length) throw new Error(`${f}: missing ${missing.join(', ')}`);
+    if (d.id !== id) throw new Error(`${f}: id "${d.id}" must equal its folder name "${id}"`);
+    if (!GENRE_ENGINES.includes(d.engine)) throw new Error(`${f}: engine "${d.engine}" must be one of ${GENRE_ENGINES.join(', ')}`);
+    const { schema, id: _id, ...rest } = d;
+    out[id] = Object.freeze(rest);
+  }
+  return out;
+}
+export const GENRES = Object.freeze({
+  ...Object.fromEntries(Object.entries(BUILTIN_GENRES).map(([id, g]) => [id, Object.freeze({ engine: 'web', ...g })])),
+  ...loadGenreDescriptors(),
 });
 export const GENRE_IDS = Object.keys(GENRES);
+export const genreEngine = (id) => GENRES[id]?.engine ?? null;
+const notDescriptor = (src) => basename(src) !== GENRE_DESCRIPTOR;
 
 export function scaffoldWeb({ dir, title, kits = [], libs = CORE_LIBS, solo = false, menu = 'default', genre = null, fact = FACT }) {
   if (genre && !GENRES[genre]) throw Object.assign(new Error(`unknown genre "${genre}"; valid: ${GENRE_IDS.join(', ')}`), { code: 'BAD_INPUT' });
+  if (genre && GENRES[genre].engine !== 'web') throw Object.assign(new Error(`genre "${genre}" is a ${GENRES[genre].engine} genre, not a web one`), { code: 'BAD_INPUT' });
   if (!['default', 'none'].includes(menu)) throw Object.assign(new Error(`unknown menu "${menu}"; valid: default, none`), { code: 'BAD_INPUT' });
   const tpl = join(fact, 'templates/web-project');
   const fill = { name: title, slug: slugify(title), factory: factRef(dir, fact) };
@@ -281,7 +310,7 @@ export function scaffoldWeb({ dir, title, kits = [], libs = CORE_LIBS, solo = fa
     lore.world.title = title; writeFileSync(lp, JSON.stringify(lore, null, 2) + '\n');
   }
   if (genre) { // overlay AFTER the base tree so its files win; before menu stripping so --menu none still works
-    cpSync(join(fact, 'templates/genres', genre), dir, { recursive: true, force: true });
+    cpSync(join(fact, 'templates/genres', genre), dir, { recursive: true, force: true, filter: notDescriptor });
     for (const [from, to] of GENRES[genre].copy ?? []) { mkdirSync(dirname(join(dir, to)), { recursive: true }); cpSync(join(fact, from), join(dir, to)); }
     fillFiles([join(dir, 'src/main.js'), join(dir, 'index.html')], fill);
     const pj = join(dir, 'package.json'), pkg = JSON.parse(readFileSync(pj, 'utf8'));
@@ -353,6 +382,43 @@ export function scaffoldGodot({ dir, title, fact = FACT }) {
   writeFileSync(join(dir, 'README.md'), `# ${title}\n\nScaffolded by game-factory. Next: tools/install_godot.sh, write ARCHITECTURE.md (the contract), edit docs/swarm/SWARM.md, then\n\`TRACKER_ROOT=$PWD node tools/swarm-tracker/bin/swarm-plan.mjs\` and \`TRACKER_ROOT=$PWD TRACKER_PORT=4790 node tools/swarm-tracker/dashboard/server.mjs\`.\n`);
   gitInit(dir);
   return { slug: slugify(title), kind: 'godot', log: `created ${dir}  (run: cd ${dir} && tools/install_godot.sh)` };
+}
+
+/** Scaffold a Godot genre with the godot-project layout: the genre's base Godot project (default templates/godot-action3d) in game/,
+ *  the genre overlay on top of it (its files win), autoloads from the descriptor added to game/project.godot; tools/, docs/
+ *  (docs/GENRE.md, swarm docs), README and factory.config.json at the repo root (tools/run_tests.sh etc. use --path game). */
+export function scaffoldGodotGenre({ dir, title, genre, fact = FACT }) {
+  const G = GENRES[genre];
+  if (!G) throw Object.assign(new Error(`unknown genre "${genre}"; valid: ${GENRE_IDS.join(', ')}`), { code: 'BAD_INPUT' });
+  if (G.engine !== 'godot') throw Object.assign(new Error(`genre "${genre}" is a ${G.engine} genre, not a Godot one`), { code: 'BAD_INPUT' });
+  const base = join(fact, G.base || 'templates/godot-action3d');
+  if (!existsSync(join(base, 'project.godot'))) throw new Error(`genre base ${base} has no project.godot`);
+  const fill = { name: title, slug: slugify(title), factory: factRef(dir, fact) };
+  const game = join(dir, 'game');
+  mkdirSync(game, { recursive: true });
+  cpSync(base, game, { recursive: true, filter: (src) => !(G.exclude || []).some((x) => src === join(base, x)) });
+  cpSync(join(fact, 'templates/genres', genre), game, { recursive: true, force: true, filter: notDescriptor });
+  const pg = join(game, 'project.godot');
+  let proj = fillText(readFileSync(pg, 'utf8'), fill);
+  const autoload = Object.entries(G.autoload || {});
+  if (autoload.length) {
+    if (/^\[autoload\]\s*$/m.test(proj)) throw new Error(`${base}/project.godot already has an [autoload] section; merge it in the descriptor`);
+    proj = proj.replace(/\n*$/, '\n') + '\n[autoload]\n\n' + autoload.map(([k, v]) => `${k}="*${v}"`).join('\n') + '\n';
+  }
+  writeFileSync(pg, proj);
+
+  mkdirSync(join(dir, 'docs/swarm'), { recursive: true });
+  syncTools(dir, { fact, swarm: true });
+  const gdoc = join(fact, G.doc); if (existsSync(gdoc)) cpSync(gdoc, join(dir, 'docs/GENRE.md'));
+  cpSync(join(fact, 'swarm/templates/SWARM.md'), join(dir, 'docs/swarm/SWARM.md'));
+  cpSync(join(fact, 'swarm/templates/CHECKPOINT.md'), join(dir, 'docs/CHECKPOINT.md'));
+  cpSync(join(fact, 'swarm/templates/LEARNINGS.md'), join(dir, 'docs/LEARNINGS.md'));
+  cpSync(join(fact, 'swarm/PLAYBOOK.md'), join(dir, 'docs/PLAYBOOK.md'));
+  writeFileSync(join(dir, 'factory.config.json'), JSON.stringify({ genre, engine: 'godot' }, null, 2) + '\n');
+  writeFileSync(join(dir, '.gitignore'), '.tools/\n.tracker/\n.godot/\nbuild/\ndist/\nout/\nassets-cache/\n*.log\nnode_modules/\ndocs/CHECKPOINT.md\ndocs/swarm/prompts/\ndocs/swarm/progress/\n');
+  writeFileSync(join(dir, 'README.md'), `# ${title}\n\nScaffolded by \`game-factory new --genre ${genre}\` (Godot 4.7, base \`${G.base || 'templates/godot-action3d'}\`). The Godot project is \`game/\`. Install Godot with \`tools/install_godot.sh\`, run headless tests with \`tools/run_tests.sh\`.\nRead \`docs/GENRE.md\` first: it lists what the genre ships and how to extend it. Demo scene: \`game/scenes/district_demo.tscn\`.\n`);
+  gitInit(dir);
+  return { slug: slugify(title), kind: 'godot', genre, log: `created ${dir} (genre ${genre}, Godot)` };
 }
 
 /** Refresh tools/ (and web pkg tools if index.html present). */
