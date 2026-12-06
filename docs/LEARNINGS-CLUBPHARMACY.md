@@ -78,3 +78,24 @@ Four more pieces came out of the shipped game. They are now in the factory: `src
 ### Badge lettering and small details
 - Render sprite sheets at 2x, then halve (`--supersample 2`): single-pass renders alias thin lines and 1-2 px features.
 - Small text does not survive downscaling. Paint it as a pixel-snapped bitmap stamp on the final sheet pixels after the downscale (`--stamps`), at least 6 px tall, with a limited palette and 1 px outline; never let a resampler touch it.
+
+### Reference art with someone else's marks
+- Do not blur brand marks in reference renders: a blur reads as a smudge and still leaves the shape. Relabel instead: repaint the area (header/footer strips as rounded rects, a feathered gradient patch for fabric) and letter your own name over it. `tools/web/relabel-art.mjs` does this from a JSON spec.
+- ImageMagick traps: settings inside `( )` leak into the rest of the command unless you pass `-respect-parentheses`. To centre text, draw it in a fixed-size transparent box with `-gravity center`, then composite the box at its top-left corner; annotating the whole image with a gravity does not centre it in the area you want.
+- Random noise (grain) makes output differ run to run: seed it (`-seed N` before `+noise`) or skip noise, so the art can be regenerated and diffed.
+- Sample the patch colour from the image edges (small crop, resize to 1x1) rather than hard-coding it, and feather the mask so the patch has no hard border.
+
+### Boss edge-pinning and the bot standoff
+- A boss clamped to a keep-in-frame line (about 80 % of the frame) looks stuck when knockback or the hero pushes it there. Fix: when it reaches the line it latches a retreat and walks back to a home line (about 70 %), then resumes (`bossHomeStep`).
+- The bot made it worse by walking past the boss to "approach" it, shoving it into the edge. In a locked boss fight stand on the screen-centre side of the boss at reach distance (`bossStandoffX` / `bossStandoffDx`). Assert both in a sim test: the fraction of ticks the boss is pinned and the fraction the bot stands past the boss must both be small.
+- Pixel styles that draw bosses from small shared sprites may need a per-style, per-boss draw scale (about 1.25-1.6x) so the boss still reads as a boss; toon art does not. Keep hit boxes and the frame margin consistent with what is drawn.
+
+### Flaky tests under shared-machine load
+- Tests that race the clock (timeouts around child processes, Chrome start-up, wall-clock waits, ports) pass alone and fail when several agents share one machine. Wait on a condition (the game's own clock, a ready line, a file) instead of a fixed sleep; give process-spawning tests generous timeouts; use ephemeral ports and per-test temp dirs; keep sim tests on the fixed-step clock so they never depend on wall time.
+- When a test fails only in the full run, re-run that file alone before calling it a regression, then fix the wait rather than retrying blindly. Never loosen a gate to hide it.
+
+### CI on Windows and macOS
+- Build file URLs and paths with `fileURLToPath` / `pathToFileURL` and `path.join`; never slice `import.meta.url` by hand (a leading `/C:` breaks on Windows).
+- Spawn `process.execPath` with argument arrays (no shell strings); CRLF checkouts change file bytes, so compare text after normalising `\r\n`.
+- Optional external tools (ImageMagick, ffmpeg, Chrome) may be missing on hosted runners: tests that need them must skip with a stated reason, not fail.
+- Windows exe and macOS app smoke tests need real machines or VMs (docs/REMOTE-BUILDS.md); hosted CI covers the sim, tooling and web build.

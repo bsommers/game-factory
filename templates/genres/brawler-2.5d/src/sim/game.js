@@ -125,7 +125,11 @@ function stepBossFrame(s, dt) {
   const boss = s.foes.find((f) => f.boss && !f.dead);
   if (boss && !boss.entered && boss.x >= s.cam.x + B.BOSS_CAM.margin && boss.x <= s.cam.x + VIEW_W - B.BOSS_CAM.margin) boss.entered = true;
   B.bossCameraStep(s.cam, { heroX: s.p.x, bossX: boss ? boss.x : null, entered: !!boss?.entered }, dt);
-  if (boss?.entered) boss.x = B.bossKeepInFrame(s.cam, boss.x);
+  if (boss?.entered) {
+    boss.x = B.bossKeepInFrame(s.cam, boss.x);
+    const h = B.bossHomeStep(s.cam, boss, dt); // a boss pinned at the edge steps back toward the home line
+    boss.x = h.x; boss.retreat = h.retreat;
+  }
 }
 
 /** Advance a state by dt. Mutates `s`; returns the events that happened. */

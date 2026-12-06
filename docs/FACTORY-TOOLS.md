@@ -37,6 +37,11 @@ Reusable pieces, born from real problems. Add to this list whenever a bug or man
 ## Render tools verified live
 - `tools/web/record-demo.mjs`: headless Chrome screencast + ffmpeg; e2e test is opt-in (`RECORD_DEMO_E2E=1`, skips with a reason when Chrome/ffmpeg are missing).
 - `tools/web/model-to-sheet.mjs --supersample N --stamps FILE`: checked on a real three.js render of a `models.generate` glb; stamps land crisp on the final pixels. The live test needs `THREE_VENDOR=<dir with build/three.module.js>` and Chrome, else it skips with the reason (`test/sheet-bitmap-mask.test.mjs`).
+- `tools/web/relabel-art.mjs spec.json [--dry-run] [--print] [--out FILE]`: paints new lettering over brand marks in reference art instead of blurring them. Zero dependencies; drives ImageMagick 7 (`magick`) in one call; without it, it explains and exits 3 (`--dry-run` still prints the command). Spec: `{image, out, seed?, quality?, ops: [...]}`, paths relative to the spec, `rect` = `[x, y, w, h]`:
+  - `strip`: rounded-rect header/footer (`radius`, `fill`, `stroke`, `flat: "top"|"bottom"` squares one side, optional centred `text`, `font`, `size`, `color`).
+  - `patch`: covers a mark with a gradient between the colours sampled at the patch's left/right edges (or `left`/`right`), feathered in (`feather`), with seeded `grain`; optional centred `text` (`"\n"` for lines, `lineSpacing`).
+  - `text`: centred text in a fixed-size box.
+  Output is deterministic (`-seed`, default 1). Example (made-up names): `{"image":"ref/front.png","out":"ref/front.relabeled.png","ops":[{"type":"strip","rect":[652,744,113,30],"radius":7,"fill":"#2a64b8","flat":"bottom","text":"Acme Widgets","size":16},{"type":"patch","rect":[947,672,160,100],"feather":6,"grain":0.15,"text":"Acme\nWidgets","size":20,"color":"#1d4f91"}]}`. Tests: `test/relabel-art.test.mjs` (the real render skips with a reason without `magick`).
 
 ## Learnings worth reusing
 - Pin the orientation convention (models face -Z) in the contract AND in a test; two agents guessed differently.
