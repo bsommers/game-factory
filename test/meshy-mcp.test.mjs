@@ -139,7 +139,8 @@ test('mcp-doctor: a good setup passes and never echoes the key', async () => {
   const r = await call('meshy.mcp-doctor', { keyFile: key, wrapper: wrap, settings });
   noKey(r);
   assert.ok(r.ok && r.data.ok, JSON.stringify(r.data.checks));
-  assert.deepEqual(status(r), { 'key-file': 'pass', 'key-owner': 'pass', 'key-mode': 'pass', 'key-format': 'pass', wrapper: 'pass', 'settings-spend': 'pass', 'settings-key-read': 'pass' });
+  const WIN = process.platform === 'win32'; // no uid, POSIX modes or exec bit on Windows: those checks warn
+  assert.deepEqual(status(r), { 'key-file': 'pass', 'key-owner': WIN ? 'warn' : 'pass', 'key-mode': WIN ? 'warn' : 'pass', 'key-format': 'pass', wrapper: WIN ? 'warn' : 'pass', 'settings-spend': 'pass', 'settings-key-read': 'pass' });
   chmodSync(key, 0o400);
   const r2 = await call('meshy.mcp-doctor', { keyFile: key, wrapper: wrap }); noKey(r2);
   assert.equal(r2.data.ok, true);
@@ -160,6 +161,7 @@ test('mcp-doctor: wrong mode, symlink, bad prefix, extra lines, missing file eac
     ['wrapper missing', ({ wrap }) => rmSync(wrap), 'wrapper'],
   ];
   for (const [name, mutate, id] of cases) {
+    if (process.platform === 'win32' && (id === 'key-mode' || name === 'wrapper not executable')) continue; // POSIX modes do not exist on Windows
     const h = home(); mutate(h);
     const r = await call('meshy.mcp-doctor', { keyFile: h.key, wrapper: h.wrap });
     noKey(r);

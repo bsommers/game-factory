@@ -6,7 +6,7 @@ import { fail } from './registry.mjs';
 import { RISKS, riskOf } from './risk.mjs';
 
 // Input fields that name a filesystem location the capability reads or writes.
-export const PATH_FIELDS = ['dir', 'project', 'out', 'outDir', 'output', 'file', 'input', 'from', 'image', 'imagePath', 'glb', 'graphPath', 'recipeFile', 'scene', 'manifest', 'target', 'templatesDir', 'fromFile', 'dest', 'licenseFile', 'store', 'keyFile', 'wrapper', 'settings'];
+export const PATH_FIELDS = ['dir', 'project', 'out', 'outDir', 'output', 'file', 'input', 'from', 'image', 'imagePath', 'glb', 'graphPath', 'recipeFile', 'scene', 'manifest', 'target', 'templatesDir', 'fromFile', 'dest', 'licenseFile', 'store', 'set', 'keyFile', 'wrapper', 'settings'];
 
 // Real location of p, following symlinks through the nearest existing ancestor (so a link cannot escape).
 function real(p) {

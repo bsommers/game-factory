@@ -18,6 +18,7 @@ const USAGE = `factory <command> [args] [--json] [--yes]
                   --menu default|none (start/pause menu; default on, see docs/MENU.md in the game)
                   --genre brawler-2.5d (playable 2.5D beat-em-up overlay + its style; see docs/GENRE-BRAWLER-25D.md)
                   --genre fighter-2.5d (playable 2.5D versus fighter on three.js + its style; see docs/GENRE-FIGHTER-25D.md)
+      godot genre: --genre mystery-action-3d (no --web: Godot 4.7 third-person investigation skeleton on godot-action3d + style victorian-gaslight; see docs/GENRE-MYSTERY-ACTION-3D.md)
   test|shot|build [project]       run a project task             run <task> [--project dir]
   kits list|show <name>           content kits and engines       swarm plan|next|track|status
   styles list|show|recommend|apply|validate                      guide <sub>  (route, plan, check, ...)

@@ -86,7 +86,8 @@ export function doctorChecks({ keyFile, wrapper, settings } = {}) {
     if (uid === null) add('key-owner', 'warn', 'cannot check the owner on this platform');
     else add('key-owner', st.uid === uid ? 'pass' : 'fail', st.uid === uid ? 'owned by the current user' : `owned by uid ${st.uid}, not the current user (${uid})`);
     const mode = st.mode & 0o777;
-    add('key-mode', mode === 0o600 || mode === 0o400 ? 'pass' : 'fail', mode === 0o600 || mode === 0o400 ? `mode ${mode.toString(8)}` : `mode ${mode.toString(8)}; run chmod 600 ${shown}`);
+    if (process.platform === 'win32') add('key-mode', 'warn', 'POSIX file modes do not exist on Windows; protect the file with NTFS ACLs');
+    else add('key-mode', mode === 0o600 || mode === 0o400 ? 'pass' : 'fail', mode === 0o600 || mode === 0o400 ? `mode ${mode.toString(8)}` : `mode ${mode.toString(8)}; run chmod 600 ${shown}`);
     if (st.size > MAX_KEY_FILE) add('key-format', 'fail', `file is ${st.size} bytes; expected one short line`);
     else {
       // The content is only tested, never copied into a detail.
@@ -105,6 +106,7 @@ export function doctorChecks({ keyFile, wrapper, settings } = {}) {
   const wf = resolve(expandHome(wrapper || '~/src/fun/meshy-mcps/bin/meshy-mcp.sh')), wshown = wrapper || '~/src/fun/meshy-mcps/bin/meshy-mcp.sh';
   let ws = null; try { ws = statSync(wf); } catch { /* missing */ }
   if (!ws || !ws.isFile()) add('wrapper', 'fail', `${wshown} not found (the MCP launcher that loads the key file)`);
+  else if (process.platform === 'win32') add('wrapper', 'warn', `${wshown} exists; the executable bit does not apply on Windows`);
   else { let x = true; try { accessSync(wf, constants.X_OK); } catch { x = false; } add('wrapper', x ? 'pass' : 'fail', x ? `${wshown} is executable` : `${wshown} is not executable; chmod +x it`); }
   if (settings) {
     const sf = resolve(expandHome(settings)); let s = null;

@@ -2798,7 +2798,7 @@ impl Client {
 pub struct ProjectNewInput {
     /// target directory (must not exist)
     pub dir: String,
-    /// web only: genre overlay that makes the scaffold a small PLAYABLE game of that genre and applies its style: brawler-2.5d (playable 2.5D beat-em-up: brawler25d sim + bot, vector placeholder characters, one level, toon-2.5d-brawler style (docs/GENRE-BRAWLER-25D.md)); fighter-2.5d (playable 2.5D versus fighter: fighter2d sim + fighter-cpu opponent + bot, two procedural GLB mannequins posed by pose-lib on vendored three.js, a 2-match ladder, fighter-2.5d style (docs/GENRE-FIGHTER-25D.md))
+    /// genre overlay that starts the game from a genre template and applies its style. Web genres need web:true; Godot genres (engine godot) take no web/lang and overlay the godot-action3d scaffold: brawler-2.5d [web] (playable 2.5D beat-em-up: brawler25d sim + bot, vector placeholder characters, one level, toon-2.5d-brawler style (docs/GENRE-BRAWLER-25D.md)); fighter-2.5d [web] (playable 2.5D versus fighter: fighter2d sim + fighter-cpu opponent + bot, two procedural GLB mannequins posed by pose-lib on vendored three.js, a 2-match ladder, fighter-2.5d style (docs/GENRE-FIGHTER-25D.md)); mystery-action-3d [godot] (Godot 4.7 third-person investigation + action skeleton on godot-action3d: casebook autoload, look/v1 applier (volumetric fog, glow, tonemap, SSR/SSAO/SDFGI), fog-lit demo district, sample mystery/v1 case and dialog/v1 interview, victorian-gaslight style (docs/GENRE-MYSTERY-ACTION-3D.md))
     pub genre: Option<String>,
     /// web only: kit names to copy (same as with "kits=a,b")
     pub kits: Option<Vec<String>>,
@@ -3488,6 +3488,162 @@ impl Client {
     /// swarm.track: Append a progress event for an agent (start|progress|done|blocked|failed|note), or record a check.
     pub fn swarm_track(&self, input: &SwarmTrackInput) -> Result<Envelope, Error> {
         self.call("swarm.track", &input.to_json())
+    }
+}
+
+/// Input of `textures.audit`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct TexturesAuditInput {
+    pub budgets: Option<serde_json::Value>,
+    /// texture folder (scanned recursively, 5 levels)
+    pub dir: Option<String>,
+    /// a MANIFEST.json; its folder is audited
+    pub manifest: Option<String>,
+    /// base dir for relative paths (default .)
+    pub project: Option<String>,
+}
+
+impl TexturesAuditInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.budgets { m.insert("budgets".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dir { m.insert("dir".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.manifest { m.insert("manifest".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// textures.audit: Audit a texture folder or MANIFEST.json: resolution budgets (2k target, 4k max), power-of-two sizes, missing maps (albedo/normal/rough; variants exempt), licence recorded in a MANIFEST.json, maps of mismatched size, and the normal convention (DirectX vs OpenGL guessed from a green-channel derivative statistic; reported as a warning). Fails with TASK_FAILED when there are errors.
+    pub fn textures_audit(&self, input: &TexturesAuditInput) -> Result<Envelope, Error> {
+        self.call("textures.audit", &input.to_json())
+    }
+}
+
+/// Input of `textures.fetch`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct TexturesFetchInput {
+    /// resolve slugs through the APIs and report what would be downloaded; writes nothing
+    pub dry_run: Option<bool>,
+    /// re-download sets that are already on disk
+    pub force: Option<bool>,
+    /// with preset: fetch only these set names
+    pub only: Option<Vec<String>>,
+    /// output dir (default assets/textures)
+    pub out: Option<String>,
+    /// named set list from factory-core/textures/presets (e.g. victorian-london)
+    pub preset: Option<String>,
+    /// base dir for relative paths (default .)
+    pub project: Option<String>,
+    /// default 2k (or the preset res); falls back to lower, then higher, per map
+    pub res: Option<String>,
+    /// texture sets to fetch (or use preset)
+    pub sets: Option<Vec<serde_json::Value>>,
+}
+
+impl TexturesFetchInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.dry_run { m.insert("dryRun".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.force { m.insert("force".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.only { m.insert("only".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.out { m.insert("out".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.preset { m.insert("preset".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.res { m.insert("res".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.sets { m.insert("sets".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// textures.fetch: Fetch CC0 PBR texture sets from Poly Haven or ambientCG into <out>/<name>/<name>_{albedo,normal_gl,rough,ao,height}.<ext> with MANIFEST.json (licence CC0, source URL, slug used, sha256 per file, failed[]). Several fallback slugs per set; idempotent (sets already on disk with matching hashes are reused). Network only to api.polyhaven.com, dl.polyhaven.org, ambientcg.com, acg-download.struffelproductions.com. Presets: victorian-london.
+    pub fn textures_fetch(&self, input: &TexturesFetchInput) -> Result<Envelope, Error> {
+        self.call("textures.fetch", &input.to_json())
+    }
+}
+
+/// Input of `textures.from-image`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct TexturesFromImageInput {
+    /// source image (png, jpg, tga, tiff, webp, bmp)
+    pub image: String,
+    /// output dir
+    pub out: String,
+    /// blend ramp width as a fraction of the half tile (default 0.5)
+    pub blend: Option<f64>,
+    /// set name (default: image file name)
+    pub name: Option<String>,
+    /// default 2
+    pub normal_strength: Option<f64>,
+    pub overwrite: Option<bool>,
+    /// base dir for relative paths (default .)
+    pub project: Option<String>,
+    /// output size (default 1024)
+    pub size: Option<String>,
+    /// make it seamless (default true); false = the image already tiles
+    pub tileable: Option<bool>,
+}
+
+impl TexturesFromImageInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("image".to_string(), serde_json::to_value(&self.image).unwrap_or(Value::Null));
+        m.insert("out".to_string(), serde_json::to_value(&self.out).unwrap_or(Value::Null));
+        if let Some(v) = &self.blend { m.insert("blend".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.name { m.insert("name".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.normal_strength { m.insert("normalStrength".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.overwrite { m.insert("overwrite".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.size { m.insert("size".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.tileable { m.insert("tileable".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// textures.from-image: EXPERIMENTAL. Turn one photo or generated image into a seamless PBR set: centre crop to a power-of-two square, offset-and-blend tiling (per axis), normal_gl from a Sobel of the luma height, AO and roughness estimates. Writes <out>/<name>_{albedo,normal_gl,rough,ao,height}.png and <name>_FROM-IMAGE.json (seam scores before/after). Needs ImageMagick to decode anything but a PNG already at the target size.
+    pub fn textures_from_image(&self, input: &TexturesFromImageInput) -> Result<Envelope, Error> {
+        self.call("textures.from-image", &input.to_json())
+    }
+}
+
+/// Input of `textures.variant`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct TexturesVariantInput {
+    pub kinds: Vec<String>,
+    /// directory holding the set (<name>_albedo.* plus optional _rough/_ao/_height)
+    pub set: String,
+    /// set name when the directory holds several sets
+    pub name: Option<String>,
+    /// output dir (default <set>/variants)
+    pub out: Option<String>,
+    pub overwrite: Option<bool>,
+    /// optional overrides: {seed, wet:{darken,pow,saturation,roughScale,roughFloor}, soot:{strength,streakCoverage,topBias}, damp:{heightMeters,tileMeters,strength,roughDrop}, grime:{strength,gamma}}. Defaults: {"seed":1,"wet":{"darken":0.78,"pow":1.25,"saturation":112,"roughScale":0.45,"roughFloor":0.04},"soot":{"strength":0.65,"streakCoverage":0.45,"topBias":0.7},"damp":{"heightMeters":1,"tileMeters":2,"strength":0.45,"roughDrop":0.3},"grime":{"strength":0.55,"gamma":1.6}}
+    pub params: Option<serde_json::Value>,
+    /// base dir for relative paths (default .)
+    pub project: Option<String>,
+}
+
+impl TexturesVariantInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("kinds".to_string(), serde_json::to_value(&self.kinds).unwrap_or(Value::Null));
+        m.insert("set".to_string(), serde_json::to_value(&self.set).unwrap_or(Value::Null));
+        if let Some(v) = &self.name { m.insert("name".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.out { m.insert("out".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.overwrite { m.insert("overwrite".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.params { m.insert("params".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// textures.variant: Bake procedural weathering variants of a PBR set with ImageMagick: wet (darker albedo, roughness drop), soot (vertical streak multiply mask), grime (AO-weighted cavity darkening), damp (rising-damp gradient up to ~1 m). Seeded and deterministic: same inputs + same ImageMagick build = same bytes. Writes <out>/<name>_<kind>_{albedo,rough,mask}.png and VARIANTS.json.
+    pub fn textures_variant(&self, input: &TexturesVariantInput) -> Result<Envelope, Error> {
+        self.call("textures.variant", &input.to_json())
     }
 }
 
