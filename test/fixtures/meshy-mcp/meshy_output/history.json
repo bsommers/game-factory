@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "projects": [
+    {
+      "folder": "20261201_101500_blue_knight_a1b2c3d4",
+      "prompt": "blue knight",
+      "task_type": "text-to-3d",
+      "root_task_id": "x",
+      "created_at": "2026-12-01T00:00:00.000Z",
+      "updated_at": "2026-12-01T00:00:00.000Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261202_090000_wooden_crate_e5f6a7b8",
+      "prompt": "wooden crate",
+      "task_type": "text-to-3d",
+      "root_task_id": "x",
+      "created_at": "2026-12-01T00:00:00.000Z",
+      "updated_at": "2026-12-01T00:00:00.000Z",
+      "task_count": 1
+    }
+  ]
+}

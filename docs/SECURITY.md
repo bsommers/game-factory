@@ -32,4 +32,5 @@ With none of these set, behaviour is unchanged (no jail). If an agent that reads
 ## Limits
 - The jail checks the declared path fields. A capability that runs a project's script can still do anything that script does. For untrusted projects use `--allow-risk read`, or run the factory in a container or VM.
 - `net` capabilities (Meshy, registry, library publish) send data to the hosts they name. `meshy.*` only accepts `MESHY_*` key variables and the Meshy API host or loopback.
+- Meshy MCP server: the API key lives only in `~/.meshy-api-key.env` (mode 600, one line), loaded by a wrapper script; never pass it with `claude mcp add --env`. `meshy.mcp-doctor` (read) checks the file's owner, mode, symlink status and format and reports only pass/fail, never the key. `meshy.mcp-intake` (write) refuses symlinks that leave the output dir, file names with path separators and GLBs over 200 MB. See `docs/MESHY-MCP.md`.
 - No auth beyond the optional bearer token; no accounts; no remote hosting.

@@ -2190,6 +2190,75 @@ impl Client {
     }
 }
 
+/// Input of `meshy.mcp-doctor`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct MeshyMcpDoctorInput {
+    /// default ~/.meshy-api-key.env
+    pub key_file: Option<String>,
+    /// Claude settings JSON to check (optional)
+    pub settings: Option<String>,
+    /// MCP launcher script (default ~/src/fun/meshy-mcps/bin/meshy-mcp.sh)
+    pub wrapper: Option<String>,
+}
+
+impl MeshyMcpDoctorInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.key_file { m.insert("keyFile".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.settings { m.insert("settings".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.wrapper { m.insert("wrapper".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// meshy.mcp-doctor: Check the local Meshy MCP setup without ever returning or logging the key: key file (default ~/.meshy-api-key.env) is a regular non-symlink file owned by you, mode 600/400, exactly one line MESHY_API_KEY=msy_...; the wrapper script exists and is executable; optionally a Claude settings file keeps credit-spending meshy tools under permissions.ask/deny and denies Read of the key file. Returns {ok, checks[{id,status,detail}]}.
+    pub fn meshy_mcp_doctor(&self, input: &MeshyMcpDoctorInput) -> Result<Envelope, Error> {
+        self.call("meshy.mcp-doctor", &input.to_json())
+    }
+}
+
+/// Input of `meshy.mcp-intake`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct MeshyMcpIntakeInput {
+    /// the meshy_output/ directory, or a directory containing it
+    pub dir: String,
+    /// your Meshy plan when the models were made (sets the licence)
+    pub plan: String,
+    pub dry_run: Option<bool>,
+    /// stages to consider, in preference order (default all, animated first)
+    pub include: Option<Vec<String>>,
+    /// models dir inside the project (default assets/models)
+    pub out: Option<String>,
+    /// replace a model id whose file changed
+    pub overwrite: Option<bool>,
+    pub project: Option<String>,
+    /// one of: public, private, unknown
+    pub visibility: Option<String>,
+}
+
+impl MeshyMcpIntakeInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("dir".to_string(), serde_json::to_value(&self.dir).unwrap_or(Value::Null));
+        m.insert("plan".to_string(), serde_json::to_value(&self.plan).unwrap_or(Value::Null));
+        if let Some(v) = &self.dry_run { m.insert("dryRun".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.include { m.insert("include".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.out { m.insert("out".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.overwrite { m.insert("overwrite".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.visibility { m.insert("visibility".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// meshy.mcp-intake: Import models from a Meshy MCP server output tree (meshy_output/<folder>/metadata.json + <stage>.glb): per folder picks the best GLB by stage (animated > rigged > remeshed > retextured > refined > model > preview, or the include order) and runs meshy.import with provenance {source:"meshy-mcp", plan, visibility, jobId, prompt, sourceFile, sourceSha256}. plan is required (MCP metadata does not record it). Skips files already imported (sha256), symlinks escaping dir and files over 200 MB. dryRun lists the plan without writing. No network.
+    pub fn meshy_mcp_intake(&self, input: &MeshyMcpIntakeInput) -> Result<Envelope, Error> {
+        self.call("meshy.mcp-intake", &input.to_json())
+    }
+}
+
 /// Input of `meshy.rig-map`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct MeshyRigMapInput {
