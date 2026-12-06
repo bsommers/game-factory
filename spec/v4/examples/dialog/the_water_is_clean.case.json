@@ -1,0 +1,21 @@
+{
+  "schema": "mystery/v1",
+  "id": "the_water_is_clean",
+  "title": "The Water Is Clean (dialog example subset)",
+  "notes": "Subset of Case 1 used to check dialog ids. Full case: the game's data/cases/.",
+  "clues": [
+    { "id": "no_pump_water", "text": "Pell never drank pump water.", "tag": "how", "location": "soho:golden_square_sister", "source": "dialog", "dialog": "sister_interview" },
+    { "id": "metal_cup", "text": "A metallic smell on his cup.", "tag": "how", "location": "soho:golden_square_cup", "source": "examine" },
+    { "id": "shabby_gentleman", "text": "He met a man in a good coat gone shabby.", "tag": "who", "location": "soho:broad_street_pub", "source": "dialog", "dialog": "okafor_interview" },
+    { "id": "new_coins", "text": "The man paid in new coin.", "tag": "who", "location": "soho:broad_street_pub", "source": "dialog", "dialog": "okafor_interview" }
+  ],
+  "facts": [
+    { "id": "not_cholera", "text": "Pell was poisoned, not taken by cholera." },
+    { "id": "paid_agent", "text": "A company agent was paying someone off." }
+  ],
+  "deductions": [
+    { "id": "d_not_cholera", "requires": ["clue:no_pump_water", "clue:metal_cup"], "yields": "fact:not_cholera", "text": "No pump water and a metal cup: not cholera." }
+  ],
+  "accusations": [],
+  "gates": []
+}

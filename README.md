@@ -20,6 +20,7 @@ Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https:/
 | `examples/super-mamsclub-fighter/` | Reference game for the `fighter-2.5d` genre (versus fighter): what the factory lifted from it and a sample fighter def |
 | `factory-core/fighter/`, `spec/v4/fighter2d.md` | `fighter.validate` (schema + semantic checks over fighter JSON) and `fighter.simulate` (scripted duel or CPU-vs-CPU win matrix + frame-data table); engine contract and schema `spec/v4/schemas/fighter2d.schema.json` |
 | `examples/ratops/` | Real specimens: SWARM.md manifest, procedural Blender character/prop builders, audio synth, level converter |
+| `factory-core/dialog/`, `docs/DIALOG.md` | `dialog/v1` branching conversations: `dialog.validate` (against a mystery/v1 case), `dialog.simulate` (paths, reveals, dead ends), `dialog.graph` (Mermaid), `dialog.export` / `dialog.import` (CSV/PO voice and localisation keys) |
 | `docs/MODELS.md` | Generate/export 3D models (obj, stl, ply, glb/gltf, 3mf) for printing, Blender, engines: `models.*` capabilities, mesh library |
 | `docs/LEARNINGS.md` | Mistakes and fixes from the first build |
 | `docs/LEARNINGS-PAWFALL.md` | Mistakes and fixes from the PawFall web-game swarm |

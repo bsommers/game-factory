@@ -1,0 +1,625 @@
+{
+ "schema": "dialog-replay/v1",
+ "dialog": "okafor_interview",
+ "source": "factory dialog.simulate",
+ "paths": [
+  {
+   "start": "empty",
+   "init": {},
+   "actions": [
+    "next",
+    "choice:0",
+    "next",
+    "next",
+    "choice:5",
+    "next"
+   ],
+   "nodes": [
+    "n1",
+    "c1",
+    "n_friend",
+    "n_pell",
+    "c2",
+    "n_bye",
+    "end"
+   ],
+   "reveals": [],
+   "final": {
+    "facts": [],
+    "clues": [],
+    "items": {},
+    "flags": [
+     "met_okafor"
+    ],
+    "composure": 5
+   }
+  },
+  {
+   "start": "empty",
+   "init": {},
+   "actions": [
+    "next",
+    "choice:0",
+    "next",
+    "next",
+    "choice:0",
+    "next",
+    "choice:5",
+    "next"
+   ],
+   "nodes": [
+    "n1",
+    "c1",
+    "n_friend",
+    "n_pell",
+    "c2",
+    "n_gent",
+    "c2",
+    "n_bye",
+    "end"
+   ],
+   "reveals": [
+    "clue:shabby_gentleman"
+   ],
+   "final": {
+    "facts": [],
+    "clues": [
+     "shabby_gentleman"
+    ],
+    "items": {},
+    "flags": [
+     "met_okafor"
+    ],
+    "composure": 5
+   }
+  },
+  {
+   "start": "empty",
+   "init": {},
+   "actions": [
+    "next",
+    "choice:0",
+    "next",
+    "next",
+    "choice:0",
+    "press",
+    "next",
+    "choice:5",
+    "next"
+   ],
+   "nodes": [
+    "n1",
+    "c1",
+    "n_friend",
+    "n_pell",
+    "c2",
+    "n_gent",
+    "n_gent_press",
+    "c2",
+    "n_bye",
+    "end"
+   ],
+   "reveals": [
+    "clue:shabby_gentleman",
+    "clue:new_coins"
+   ],
+   "final": {
+    "facts": [],
+    "clues": [
+     "new_coins",
+     "shabby_gentleman"
+    ],
+    "items": {},
+    "flags": [
+     "met_okafor"
+    ],
+    "composure": 5
+   }
+  },
+  {
+   "start": "empty",
+   "init": {},
+   "actions": [
+    "next",
+    "choice:0",
+    "next",
+    "next",
+    "choice:0",
+    "next",
+    "choice:1",
+    "press",
+    "next",
+    "choice:5",
+    "next"
+   ],
+   "nodes": [
+    "n1",
+    "c1",
+    "n_friend",
+    "n_pell",
+    "c2",
+    "n_gent",
+    "c2",
+    "n_gent",
+    "n_gent_press",
+    "c2",
+    "n_bye",
+    "end"
+   ],
+   "reveals": [
+    "clue:shabby_gentleman",
+    "clue:new_coins"
+   ],
+   "final": {
+    "facts": [],
+    "clues": [
+     "new_coins",
+     "shabby_gentleman"
+    ],
+    "items": {},
+    "flags": [
+     "met_okafor"
+    ],
+    "composure": 5
+   }
+  },
+  {
+   "start": "empty",
+   "init": {},
+   "actions": [
+    "next",
+    "choice:3",
+    "next",
+    "choice:0",
+    "next",
+    "next",
+    "choice:2",
+    "next",
+    "choice:0",
+    "next",
+    "choice:1",
+    "press",
+    "next",
+    "choice:5",
+    "next"
+   ],
+   "nodes": [
+    "n1",
+    "c1",
+    "n_lie",
+    "c1",
+    "n_friend",
+    "n_pell",
+    "c2",
+    "n_fear",
+    "c2",
+    "n_gent",
+    "c2",
+    "n_gent",
+    "n_gent_press",
+    "c2",
+    "n_bye",
+    "end"
+   ],
+   "reveals": [
+    "clue:shabby_gentleman",
+    "clue:new_coins"
+   ],
+   "final": {
+    "facts": [],
+    "clues": [
+     "new_coins",
+     "shabby_gentleman"
+    ],
+    "items": {},
+    "flags": [
+     "asked_fear",
+     "lied_police",
+     "met_okafor"
+    ],
+    "composure": 4
+   }
+  },
+  {
+   "start": "full",
+   "init": {
+    "clues": [
+     "metal_cup"
+    ],
+    "items": {
+     "coin": 1
+    },
+    "facts": [
+     "not_cholera"
+    ]
+   },
+   "actions": [
+    "next",
+    "choice:0",
+    "next",
+    "next",
+    "choice:5",
+    "next"
+   ],
+   "nodes": [
+    "n1",
+    "c1",
+    "n_friend",
+    "n_pell",
+    "c2",
+    "n_bye",
+    "end"
+   ],
+   "reveals": [],
+   "final": {
+    "facts": [
+     "not_cholera"
+    ],
+    "clues": [
+     "metal_cup"
+    ],
+    "items": {
+     "coin": 1
+    },
+    "flags": [
+     "met_okafor"
+    ],
+    "composure": 5
+   }
+  },
+  {
+   "start": "full",
+   "init": {
+    "clues": [
+     "metal_cup"
+    ],
+    "items": {
+     "coin": 1
+    },
+    "facts": [
+     "not_cholera"
+    ]
+   },
+   "actions": [
+    "next",
+    "choice:1",
+    "next",
+    "next",
+    "choice:5",
+    "next"
+   ],
+   "nodes": [
+    "n1",
+    "c1",
+    "n_writer",
+    "n_pell",
+    "c2",
+    "n_bye",
+    "end"
+   ],
+   "reveals": [],
+   "final": {
+    "facts": [
+     "not_cholera"
+    ],
+    "clues": [
+     "metal_cup"
+    ],
+    "items": {},
+    "flags": [
+     "met_okafor",
+     "paid_okafor"
+    ],
+    "composure": 5
+   }
+  },
+  {
+   "start": "full",
+   "init": {
+    "clues": [
+     "metal_cup"
+    ],
+    "items": {
+     "coin": 1
+    },
+    "facts": [
+     "not_cholera"
+    ]
+   },
+   "actions": [
+    "next",
+    "choice:0",
+    "next",
+    "next",
+    "choice:0",
+    "present:clue:metal_cup",
+    "next",
+    "choice:5",
+    "next"
+   ],
+   "nodes": [
+    "n1",
+    "c1",
+    "n_friend",
+    "n_pell",
+    "c2",
+    "n_gent",
+    "n_gent_cup",
+    "c2",
+    "n_bye",
+    "end"
+   ],
+   "reveals": [
+    "clue:shabby_gentleman"
+   ],
+   "final": {
+    "facts": [
+     "not_cholera"
+    ],
+    "clues": [
+     "metal_cup",
+     "shabby_gentleman"
+    ],
+    "items": {
+     "coin": 1
+    },
+    "flags": [
+     "gent_fetched_drink",
+     "met_okafor"
+    ],
+    "composure": 5
+   }
+  },
+  {
+   "start": "full",
+   "init": {
+    "clues": [
+     "metal_cup"
+    ],
+    "items": {
+     "coin": 1
+    },
+    "facts": [
+     "not_cholera"
+    ]
+   },
+   "actions": [
+    "next",
+    "choice:1",
+    "next",
+    "next",
+    "choice:0",
+    "present:clue:metal_cup",
+    "next",
+    "choice:5",
+    "next"
+   ],
+   "nodes": [
+    "n1",
+    "c1",
+    "n_writer",
+    "n_pell",
+    "c2",
+    "n_gent",
+    "n_gent_cup",
+    "c2",
+    "n_bye",
+    "end"
+   ],
+   "reveals": [
+    "clue:shabby_gentleman"
+   ],
+   "final": {
+    "facts": [
+     "not_cholera"
+    ],
+    "clues": [
+     "metal_cup",
+     "shabby_gentleman"
+    ],
+    "items": {},
+    "flags": [
+     "gent_fetched_drink",
+     "met_okafor",
+     "paid_okafor"
+    ],
+    "composure": 5
+   }
+  },
+  {
+   "start": "full",
+   "init": {
+    "clues": [
+     "metal_cup"
+    ],
+    "items": {
+     "coin": 1
+    },
+    "facts": [
+     "not_cholera"
+    ]
+   },
+   "actions": [
+    "next",
+    "choice:0",
+    "next",
+    "next",
+    "choice:0",
+    "press",
+    "next",
+    "choice:5",
+    "next"
+   ],
+   "nodes": [
+    "n1",
+    "c1",
+    "n_friend",
+    "n_pell",
+    "c2",
+    "n_gent",
+    "n_gent_press",
+    "c2",
+    "n_bye",
+    "end"
+   ],
+   "reveals": [
+    "clue:shabby_gentleman",
+    "clue:new_coins"
+   ],
+   "final": {
+    "facts": [
+     "not_cholera"
+    ],
+    "clues": [
+     "metal_cup",
+     "new_coins",
+     "shabby_gentleman"
+    ],
+    "items": {
+     "coin": 1
+    },
+    "flags": [
+     "met_okafor"
+    ],
+    "composure": 5
+   }
+  },
+  {
+   "start": "full",
+   "init": {
+    "clues": [
+     "metal_cup"
+    ],
+    "items": {
+     "coin": 1
+    },
+    "facts": [
+     "not_cholera"
+    ]
+   },
+   "actions": [
+    "next",
+    "choice:1",
+    "next",
+    "next",
+    "choice:0",
+    "press",
+    "next",
+    "choice:5",
+    "next"
+   ],
+   "nodes": [
+    "n1",
+    "c1",
+    "n_writer",
+    "n_pell",
+    "c2",
+    "n_gent",
+    "n_gent_press",
+    "c2",
+    "n_bye",
+    "end"
+   ],
+   "reveals": [
+    "clue:shabby_gentleman",
+    "clue:new_coins"
+   ],
+   "final": {
+    "facts": [
+     "not_cholera"
+    ],
+    "clues": [
+     "metal_cup",
+     "new_coins",
+     "shabby_gentleman"
+    ],
+    "items": {},
+    "flags": [
+     "met_okafor",
+     "paid_okafor"
+    ],
+    "composure": 5
+   }
+  },
+  {
+   "start": "full",
+   "init": {
+    "clues": [
+     "metal_cup"
+    ],
+    "items": {
+     "coin": 1
+    },
+    "facts": [
+     "not_cholera"
+    ]
+   },
+   "actions": [
+    "next",
+    "choice:3",
+    "next",
+    "choice:2",
+    "next",
+    "next",
+    "choice:2",
+    "next",
+    "choice:0",
+    "next",
+    "choice:1",
+    "present:clue:metal_cup",
+    "next",
+    "choice:1",
+    "press",
+    "next",
+    "choice:5",
+    "next"
+   ],
+   "nodes": [
+    "n1",
+    "c1",
+    "n_lie",
+    "c1",
+    "n_cup",
+    "n_pell",
+    "c2",
+    "n_fear",
+    "c2",
+    "n_gent",
+    "c2",
+    "n_gent",
+    "n_gent_cup",
+    "c2",
+    "n_gent",
+    "n_gent_press",
+    "c2",
+    "n_bye",
+    "end"
+   ],
+   "reveals": [
+    "clue:shabby_gentleman",
+    "clue:new_coins"
+   ],
+   "final": {
+    "facts": [
+     "not_cholera"
+    ],
+    "clues": [
+     "metal_cup",
+     "new_coins",
+     "shabby_gentleman"
+    ],
+    "items": {
+     "coin": 1
+    },
+    "flags": [
+     "asked_fear",
+     "gent_fetched_drink",
+     "lied_police",
+     "met_okafor",
+     "okafor_saw_cup"
+    ],
+    "composure": 4
+   }
+  }
+ ]
+}
