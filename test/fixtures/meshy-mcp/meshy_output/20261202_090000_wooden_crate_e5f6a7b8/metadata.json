@@ -1,0 +1,31 @@
+{
+  "project_name": "wooden crate",
+  "folder": "20261202_090000_wooden_crate_e5f6a7b8",
+  "root_task_id": "e5f6a7b8-0000-4000-8000-000000000001",
+  "created_at": "2026-12-02T09:00:00.000Z",
+  "updated_at": "2026-12-02T09:20:00.000Z",
+  "tasks": [
+    {
+      "task_id": "e5f6a7b8-0000-4000-8000-000000000001",
+      "task_type": "text-to-3d",
+      "stage": "preview",
+      "prompt": "wooden crate",
+      "status": "SUCCEEDED",
+      "files": [
+        "preview.glb"
+      ],
+      "created_at": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "task_id": "e5f6a7b8-0000-4000-8000-000000000002",
+      "task_type": "text-to-3d",
+      "stage": "refined",
+      "prompt": "wooden crate",
+      "status": "SUCCEEDED",
+      "files": [
+        "refined.glb"
+      ],
+      "created_at": "2026-12-02T09:20:00.000Z"
+    }
+  ]
+}

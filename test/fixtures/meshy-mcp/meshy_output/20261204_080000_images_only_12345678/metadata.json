@@ -1,0 +1,17 @@
+{
+  "project_name": "concept art",
+  "folder": "20261204_080000_images_only_12345678",
+  "root_task_id": "12345678-0000-4000-8000-000000000001",
+  "tasks": [
+    {
+      "task_id": "12345678-0000-4000-8000-000000000001",
+      "task_type": "text-to-image",
+      "stage": "model",
+      "status": "SUCCEEDED",
+      "files": [
+        "model.png"
+      ],
+      "created_at": "2026-12-04T08:00:00.000Z"
+    }
+  ]
+}

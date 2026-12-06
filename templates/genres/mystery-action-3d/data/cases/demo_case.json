@@ -1,0 +1,153 @@
+{
+  "schema": "mystery/v1",
+  "id": "demo_case",
+  "title": "The Water Is Clean (demo)",
+  "notes": "Small sample of case 1 from the baby-lewis spec: 8 clues, 2 gating facts, 1 accusation. Every gating fact has two independent clue routes; passes mystery.validate.",
+  "start": "golden_square",
+  "locations": {
+    "golden_square": {
+      "name": "Golden Square",
+      "start": true
+    },
+    "broad_street_pub": {
+      "name": "Broad Street pub"
+    },
+    "cellar_yard": {
+      "name": "Cellar yard"
+    },
+    "riverfront": {
+      "name": "Riverfront"
+    }
+  },
+  "spots": {
+    "golden_square_cup": {
+      "location": "golden_square",
+      "clues": [
+        "metal_cup"
+      ]
+    },
+    "clerk_room": {
+      "location": "cellar_yard",
+      "clues": [
+        "quick_death"
+      ]
+    },
+    "cup_dregs": {
+      "location": "cellar_yard",
+      "clues": [
+        "cup_residue"
+      ]
+    },
+    "pub_ledger": {
+      "location": "broad_street_pub",
+      "clues": [
+        "ledger_entry"
+      ]
+    },
+    "yard_note": {
+      "location": "golden_square",
+      "clues": [
+        "wharf_note"
+      ]
+    }
+  },
+  "clues": {
+    "no_pump_water": {
+      "name": "He never drank pump water",
+      "source": "dialog:sister_interview"
+    },
+    "metal_cup": {
+      "name": "Metallic smell on his cup",
+      "source": "spot:golden_square_cup"
+    },
+    "shabby_gentleman": {
+      "name": "Met a man in a good coat gone shabby",
+      "source": "dialog:okafor_interview"
+    },
+    "new_coins": {
+      "name": "Paid in new coin",
+      "source": "dialog:okafor_interview"
+    },
+    "quick_death": {
+      "name": "Dead within the hour",
+      "source": "spot:clerk_room"
+    },
+    "cup_residue": {
+      "name": "White residue in the cup",
+      "source": "spot:cup_dregs"
+    },
+    "ledger_entry": {
+      "name": "Company money paid out the week he died",
+      "source": "spot:pub_ledger"
+    },
+    "wharf_note": {
+      "name": "Note naming the company agent",
+      "source": "spot:yard_note"
+    }
+  },
+  "facts": {
+    "has_coin": {
+      "name": "Clara has a coin to spend",
+      "initial": true
+    },
+    "not_cholera": {
+      "name": "The clerk was poisoned, not taken by cholera"
+    },
+    "paid_agent": {
+      "name": "A company agent paid someone off"
+    }
+  },
+  "deductions": [
+    {
+      "id": "d_not_cholera",
+      "requires": [
+        "clue:no_pump_water",
+        "clue:metal_cup"
+      ],
+      "yields": "fact:not_cholera"
+    },
+    {
+      "id": "d_paid_agent",
+      "requires": [
+        "clue:shabby_gentleman",
+        "clue:new_coins"
+      ],
+      "yields": "fact:paid_agent"
+    },
+    {
+      "id": "d_not_cholera_b",
+      "requires": [
+        "clue:quick_death",
+        "clue:cup_residue"
+      ],
+      "yields": "fact:not_cholera"
+    },
+    {
+      "id": "d_paid_agent_b",
+      "requires": [
+        "clue:ledger_entry",
+        "clue:wharf_note"
+      ],
+      "yields": "fact:paid_agent"
+    }
+  ],
+  "accusations": [
+    {
+      "id": "accuse_slade",
+      "suspect": "slade",
+      "requires": [
+        "fact:not_cholera",
+        "fact:paid_agent"
+      ],
+      "correct": true
+    }
+  ],
+  "gates": {
+    "locations": {
+      "riverfront": [
+        "fact:paid_agent"
+      ]
+    },
+    "npcs": {}
+  }
+}

@@ -133,7 +133,7 @@ async function main() {
     let port;
     while (!port) {
       if (exited) throw new Error('chrome exited early: ' + chromeErr.slice(-500));
-      if (fs.existsSync(portFile)) { const l = fs.readFileSync(portFile, 'utf8').split('\n'); if (l[0] && l[1]) port = Number(l[0]); }
+      try { const l = fs.readFileSync(portFile, 'utf8').split('\n'); if (l[0] && l[1]) port = Number(l[0]); } catch { /* not written yet, or briefly locked by Chrome (EBUSY on Windows): retry */ }
       if (!port) await sleep(50);
     }
     let pageWs;

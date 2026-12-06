@@ -19,6 +19,7 @@ const GOLDEN = [
   ['a cheese war strategy game, turn based', 'isometric-tactics'],
   ['an ascii roguelike for the terminal', 'ascii-terminal'],
   ['a high resolution voxel minecraft open world where you mine and build', 'hires-voxel-open-world'],
+  ['a victorian detective mystery in foggy gaslit london', 'victorian-gaslight'],
 ];
 for (const [idea, want] of GOLDEN) test(`golden: ${idea}`, () => {
   const r = recommend({ idea });

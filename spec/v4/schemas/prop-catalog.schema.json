@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://game-factory/spec/v4/schemas/prop-catalog.schema.json",
+  "title": "props/v1 prop catalogue",
+  "description": "A game's prop list: one entry per prop with its class budget, source, generation prompt, real-world height and pipeline status. Y-up, metres. Semantic checks (unique ids, class budgets, provenance on imported entries) are done by props.validate. Docs: docs/PROPS.md.",
+  "type": "object",
+  "required": ["schema", "props"],
+  "additionalProperties": true,
+  "properties": {
+    "schema": { "const": "props/v1" },
+    "style_suffix": { "type": "string", "description": "default look suffix appended to every Meshy prompt that has no style_suffix of its own" },
+    "negative": { "type": "string", "description": "default things to avoid, folded into every Meshy prompt that has no negative of its own" },
+    "props": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "class", "district", "source", "method", "prompt", "targetTris", "texRes", "realHeightM", "collision", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_]*$", "maxLength": 64 },
+          "class": { "enum": ["hero", "standard", "clutter"], "description": "hero <= 15000 tris / 2048 px, standard <= 5000 / 1024, clutter <= 1500 / 512 (instanced)" },
+          "district": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+          "source": { "enum": ["meshy", "cc0", "procedural"] },
+          "method": { "enum": ["text-to-3d", "image-to-3d", "cc0-download", "procedural", "decal", "manual"] },
+          "concept": { "type": "string", "description": "project-relative concept image; required when method is image-to-3d" },
+          "prompt": { "type": "string", "minLength": 1, "maxLength": 800 },
+          "negative": { "type": "string" },
+          "style_suffix": { "type": "string" },
+          "targetTris": { "type": "integer", "minimum": 100, "maximum": 300000 },
+          "texRes": { "enum": [128, 256, 512, 1024, 2048, 4096] },
+          "realHeightM": { "type": "number", "minimum": 0.001, "maximum": 100 },
+          "collision": { "enum": ["none", "box", "capsule", "convex", "trimesh"] },
+          "status": { "enum": ["planned", "generating", "imported", "rejected"] },
+          "notes": { "type": "string" },
+          "provenance": { "type": "object", "description": "required once imported: {source, taskId, plan, visibility, prompt, createdAt, licence, sourceFile, sourceSha256}" },
+          "asset": {
+            "type": "object", "description": "written by props.ingest",
+            "properties": {
+              "file": { "type": "string" }, "bytes": { "type": "integer" }, "sha256": { "type": "string" }, "tris": { "type": "integer" },
+              "height": { "type": "number" }, "scale": { "type": "number" },
+              "bounds": { "type": "object", "properties": { "min": { "type": "array", "items": { "type": "number" } }, "max": { "type": "array", "items": { "type": "number" } }, "size": { "type": "array", "items": { "type": "number" } } } },
+              "textures": { "type": "object" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

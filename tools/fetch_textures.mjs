@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // Zero-dep CC0 PBR texture + HDRI fetcher (Poly Haven API). Failures are logged and skipped (non-fatal).
+// Legacy: kept for its <biome>/<name>_{color,normal,rough}.jpg layout and HDRI skies. For new work use the
+// textures.fetch capability (Poly Haven + ambientCG, ao/height maps, sha256 manifest; docs/TEXTURES.md).
 // Usage: node tools/fetch_textures.mjs [--config sets.json] [--res 1k|2k]
 //   sets.json = { "textureSets": { "<biome>": [{ "name": "...", "slugs": ["polyhaven_slug", ...] }] }, "skies": [{ "name": "...", "slugs": [...] }] }
 //   Slugs are tried in order; the first one that has color+normal+rough wins (slugs drift, so always list fallbacks).

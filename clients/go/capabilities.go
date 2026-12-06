@@ -179,6 +179,71 @@ func (c *Client) Boss3dValidate(ctx context.Context, in Boss3dValidateInput) (*E
 	return c.Call(ctx, "boss3d.validate", in)
 }
 
+// BuildingsBakeInput is the input of buildings.bake.
+type BuildingsBakeInput struct {
+	Buildings    []any          `json:"buildings,omitempty"` // [{id?, block?, origin?:[x,y,z], rotY?, placements}] in building-local space
+	Kit          map[string]any `json:"kit,omitempty"`       // kit.json object (or its "modules" map); default: the built-in catalogue
+	KitFile      *string        `json:"kitFile,omitempty"`   // path to a kit.json (relative to project); alternative to kit
+	Lots         []any          `json:"lots,omitempty"`      // lots with origin/rotY/block; the grammar runs for each
+	Name         *string        `json:"name,omitempty"`      // file stem (default district)
+	Out          *string        `json:"out,omitempty"`       // directory inside the project (default assets/buildings/baked)
+	Overwrite    *bool          `json:"overwrite,omitempty"`
+	Placements   []any          `json:"placements,omitempty"` // one building at the origin
+	Project      *string        `json:"project,omitempty"`    // project dir (default .)
+	SkipValidate *bool          `json:"skipValidate,omitempty"`
+}
+
+// BuildingsBake calls buildings.bake: Merge building placements per block into a MultiMesh manifest for Godot: <out>/<name>.buildings.json (per block: AABB and one entry per mesh key with instance transforms [x,y,z,rotY,custom], GLB file and LOD/collision node names; one collision box per building) plus <name>.BAKE.md with loading instructions. Input: lots (run the grammar), buildings [{id,block,origin,rotY,placements}], or one placements list. Validates first; output is byte-identical for the same input.
+func (c *Client) BuildingsBake(ctx context.Context, in BuildingsBakeInput) (*Envelope, error) {
+	return c.Call(ctx, "buildings.bake", in)
+}
+
+// BuildingsFacadeInput is the input of buildings.facade.
+type BuildingsFacadeInput struct {
+	Lot     map[string]any `json:"lot"`               // building lot: {footprint:{w,d}, storeys, style, seed, id?, origin?:[x,y,z], rotY?:0|90|180|270, block?} (spec/v4/schemas/building-lot.schema.json)
+	Kit     map[string]any `json:"kit,omitempty"`     // kit.json object (or its "modules" map); default: the built-in catalogue
+	KitFile *string        `json:"kitFile,omitempty"` // path to a kit.json (relative to project); alternative to kit
+	Project *string        `json:"project,omitempty"` // project dir (default .)
+	Summary *bool          `json:"summary,omitempty"` // omit the placement list (counts, look and hash only)
+}
+
+// BuildingsFacade calls buildings.facade: Facade grammar: turn a building lot {footprint:{w,d}, storeys, style (georgian_terrace|early_victorian_shop|warehouse|workhouse), seed} into a deterministic module placement list [{module,x,y,z,rotY,variant,custom?}] on the 0.5 m grid (ground storey 3.6 m, upper 3.2 m): walls, corners, string courses, cornice, parapet, slate roof, gables, chimneys, area railings. Same seed gives byte-identical JSON.
+func (c *Client) BuildingsFacade(ctx context.Context, in BuildingsFacadeInput) (*Envelope, error) {
+	return c.Call(ctx, "buildings.facade", in)
+}
+
+// BuildingsKitGenInput is the input of buildings.kit-gen.
+type BuildingsKitGenInput struct {
+	Blender   *string `json:"blender,omitempty"` // blender executable; when given it must exist (default: $BLENDER, PATH, /snap/bin/blender)
+	DryRun    *bool   `json:"dryRun,omitempty"`
+	Engine    *string `json:"engine,omitempty"` // default blender
+	Lods      *int64  `json:"lods,omitempty"`   // LOD levels per mesh (default 3)
+	Out       *string `json:"out,omitempty"`    // directory inside the project for kit.json and kit/*.glb (default assets/buildings)
+	Overwrite *bool   `json:"overwrite,omitempty"`
+	Project   *string `json:"project,omitempty"`
+	Style     *string `json:"style,omitempty"` // module subset to emit (default all)
+	TimeoutMs *int64  `json:"timeoutMs,omitempty"`
+}
+
+// BuildingsKitGen calls buildings.kit-gen: Generate the modular brick building kit: one GLB per module (LOD0-2 plus a convex collision box per mesh, material slots brick/stucco/stone/wood/glass/iron/slate, UVs on a 0.5 m grid) and kit.json (catalogue: bounds, sockets, LODs, materials). engine "blender" runs Blender headless (tools/buildings/kit_gen.py) and fails with NOT_AVAILABLE when Blender is missing; engine "node" writes the same geometry with the built-in GLB writer. dryRun reports the plan only.
+func (c *Client) BuildingsKitGen(ctx context.Context, in BuildingsKitGenInput) (*Envelope, error) {
+	return c.Call(ctx, "buildings.kit-gen", in)
+}
+
+// BuildingsValidateInput is the input of buildings.validate.
+type BuildingsValidateInput struct {
+	Kit        map[string]any `json:"kit,omitempty"`        // kit.json object (or its "modules" map); default: the built-in catalogue
+	KitFile    *string        `json:"kitFile,omitempty"`    // path to a kit.json (relative to project); alternative to kit
+	Lot        map[string]any `json:"lot,omitempty"`        // building lot: {footprint:{w,d}, storeys, style, seed, id?, origin?:[x,y,z], rotY?:0|90|180|270, block?} (spec/v4/schemas/building-lot.schema.json)
+	Placements []any          `json:"placements,omitempty"` // placement list (buildings.facade data.placements)
+	Project    *string        `json:"project,omitempty"`    // project dir (default .)
+}
+
+// BuildingsValidate calls buildings.validate: Validate building placements: 0.5 m grid alignment, wall rows tiling every face with no gaps or overlaps (edge sockets meet), storeys stacked at 3.6/3.2 m, ground-only modules (doors, shopfronts) only on the ground floor, trims on their lines, roof covering the plan once, street furniture not overlapping. Pass placements (optionally with their lot) or just a lot to validate the grammar output.
+func (c *Client) BuildingsValidate(ctx context.Context, in BuildingsValidateInput) (*Envelope, error) {
+	return c.Call(ctx, "buildings.validate", in)
+}
+
 // Camera3dSimulateInput is the input of camera3d.simulate.
 type Camera3dSimulateInput struct {
 	Path        map[string]any `json:"path"`
@@ -1025,6 +1090,35 @@ func (c *Client) MeshyImport(ctx context.Context, in MeshyImportInput) (*Envelop
 	return c.Call(ctx, "meshy.import", in)
 }
 
+// MeshyMcpDoctorInput is the input of meshy.mcp-doctor.
+type MeshyMcpDoctorInput struct {
+	KeyFile  *string `json:"keyFile,omitempty"`  // default ~/.meshy-api-key.env
+	Settings *string `json:"settings,omitempty"` // Claude settings JSON to check (optional)
+	Wrapper  *string `json:"wrapper,omitempty"`  // MCP launcher script (default ~/src/fun/meshy-mcps/bin/meshy-mcp.sh)
+}
+
+// MeshyMcpDoctor calls meshy.mcp-doctor: Check the local Meshy MCP setup without ever returning or logging the key: key file (default ~/.meshy-api-key.env) is a regular non-symlink file owned by you, mode 600/400, exactly one line MESHY_API_KEY=msy_...; the wrapper script exists and is executable; optionally a Claude settings file keeps credit-spending meshy tools under permissions.ask/deny and denies Read of the key file. Returns {ok, checks[{id,status,detail}]}.
+func (c *Client) MeshyMcpDoctor(ctx context.Context, in MeshyMcpDoctorInput) (*Envelope, error) {
+	return c.Call(ctx, "meshy.mcp-doctor", in)
+}
+
+// MeshyMcpIntakeInput is the input of meshy.mcp-intake.
+type MeshyMcpIntakeInput struct {
+	Dir        string   `json:"dir"`  // the meshy_output/ directory, or a directory containing it
+	Plan       string   `json:"plan"` // your Meshy plan when the models were made (sets the licence)
+	DryRun     *bool    `json:"dryRun,omitempty"`
+	Include    []string `json:"include,omitempty"`   // stages to consider, in preference order (default all, animated first)
+	Out        *string  `json:"out,omitempty"`       // models dir inside the project (default assets/models)
+	Overwrite  *bool    `json:"overwrite,omitempty"` // replace a model id whose file changed
+	Project    *string  `json:"project,omitempty"`
+	Visibility *string  `json:"visibility,omitempty"` // one of: public, private, unknown
+}
+
+// MeshyMcpIntake calls meshy.mcp-intake: Import models from a Meshy MCP server output tree (meshy_output/<folder>/metadata.json + <stage>.glb): per folder picks the best GLB by stage (animated > rigged > remeshed > retextured > refined > model > preview, or the include order) and runs meshy.import with provenance {source:"meshy-mcp", plan, visibility, jobId, prompt, sourceFile, sourceSha256}. plan is required (MCP metadata does not record it). Skips files already imported (sha256), symlinks escaping dir and files over 200 MB. dryRun lists the plan without writing. No network.
+func (c *Client) MeshyMcpIntake(ctx context.Context, in MeshyMcpIntakeInput) (*Envelope, error) {
+	return c.Call(ctx, "meshy.mcp-intake", in)
+}
+
 // MeshyRigMapInput is the input of meshy.rig-map.
 type MeshyRigMapInput struct {
 	A         string  `json:"a"`             // first .glb
@@ -1198,6 +1292,39 @@ func (c *Client) ModelsVerify(ctx context.Context, in ModelsVerifyInput) (*Envel
 	return c.Call(ctx, "models.verify", in)
 }
 
+// MysterySimulateInput is the input of mystery.simulate.
+type MysterySimulateInput struct {
+	Case        map[string]any `json:"case,omitempty"`        // mystery/v1 case (spec/v4/schemas/mystery-case.schema.json)
+	DialogFiles []string       `json:"dialogFiles,omitempty"` // paths to dialog .json files (relative to project)
+	Dialogs     []any          `json:"dialogs,omitempty"`     // dialog/v1 documents whose reveals count as clue sources
+	File        *string        `json:"file,omitempty"`        // path to a case .json (relative to project)
+	Focus       *float64       `json:"focus,omitempty"`       // chance the bot prefers a new action (default 0.85)
+	Full        *bool          `json:"full,omitempty"`        // include each run's action trail
+	MaxSteps    *int64         `json:"maxSteps,omitempty"`
+	Project     *string        `json:"project,omitempty"`
+	Seeds       any            `json:"seeds,omitempty"` // seed list, or N for seeds 1..N (default 8)
+	TalkRepeats *int64         `json:"talkRepeats,omitempty"`
+}
+
+// MysterySimulate calls mystery.simulate: Seeded abstract investigator bot: explores locations, examines clue spots, talks (walking dialog choices and presses), attempts deductions (wrong links cost composure) and accuses. Reports solved runs, min/max/mean steps to solve, dead ends (an action that made clues or facts permanently unobtainable), soft-locks (the solution became unreachable or no action left) and timeouts. Deterministic per seed.
+func (c *Client) MysterySimulate(ctx context.Context, in MysterySimulateInput) (*Envelope, error) {
+	return c.Call(ctx, "mystery.simulate", in)
+}
+
+// MysteryValidateInput is the input of mystery.validate.
+type MysteryValidateInput struct {
+	Case        map[string]any `json:"case,omitempty"`        // mystery/v1 case (spec/v4/schemas/mystery-case.schema.json)
+	DialogFiles []string       `json:"dialogFiles,omitempty"` // paths to dialog .json files (relative to project)
+	Dialogs     []any          `json:"dialogs,omitempty"`     // dialog/v1 documents whose reveals count as clue sources
+	File        *string        `json:"file,omitempty"`        // path to a case .json (relative to project)
+	Project     *string        `json:"project,omitempty"`
+}
+
+// MysteryValidate calls mystery.validate: Validate a mystery/v1 case graph: schema, references, no deduction cycles, every clue has a source (a clue spot or a reveals in the supplied dialogs), every gating fact (gates a location, NPC or accusation) has at least 2 independent routes (minimal clue sets, neither a subset of the other), and every accusation is reachable. Returns errors and warnings with paths, the routes per gating fact and the reachable sets.
+func (c *Client) MysteryValidate(ctx context.Context, in MysteryValidateInput) (*Envelope, error) {
+	return c.Call(ctx, "mystery.validate", in)
+}
+
 // NavBakeInput is the input of nav.bake.
 type NavBakeInput struct {
 	CheckAssets *bool          `json:"checkAssets,omitempty"` // resolve glb piece assets as files under the project dir
@@ -1258,7 +1385,7 @@ func (c *Client) ParityRun(ctx context.Context, in ParityRunInput) (*Envelope, e
 // ProjectNewInput is the input of project.new.
 type ProjectNewInput struct {
 	Dir   string   `json:"dir"`             // target directory (must not exist)
-	Genre *string  `json:"genre,omitempty"` // web only: genre overlay that makes the scaffold a small PLAYABLE game of that genre and applies its style: brawler-2.5d (playable 2.5D beat-em-up: brawler25d sim + bot, vector placeholder characters, one level, toon-2.5d-brawler style (docs/GENRE-BRAWLER-25D.md)); fighter-2.5d (playable 2.5D versus fighter: fighter2d sim + fighter-cpu opponent + bot, two procedural GLB mannequins posed by pose-lib on vendored three.js, a 2-match ladder, fighter-2.5d style (docs/GENRE-FIGHTER-25D.md))
+	Genre *string  `json:"genre,omitempty"` // genre overlay that starts the game from a genre template and applies its style. Web genres need web:true; Godot genres (engine godot) take no web/lang and overlay the godot-action3d scaffold: brawler-2.5d [web] (playable 2.5D beat-em-up: brawler25d sim + bot, vector placeholder characters, one level, toon-2.5d-brawler style (docs/GENRE-BRAWLER-25D.md)); fighter-2.5d [web] (playable 2.5D versus fighter: fighter2d sim + fighter-cpu opponent + bot, two procedural GLB mannequins posed by pose-lib on vendored three.js, a 2-match ladder, fighter-2.5d style (docs/GENRE-FIGHTER-25D.md)); mystery-action-3d [godot] (Godot 4.7 third-person investigation + action skeleton on godot-action3d: casebook autoload, look/v1 applier (volumetric fog, glow, tonemap, SSR/SSAO/SDFGI), fog-lit demo district, sample mystery/v1 case and dialog/v1 interview, victorian-gaslight style (docs/GENRE-MYSTERY-ACTION-3D.md))
 	Kits  []string `json:"kits,omitempty"`  // web only: kit names to copy (same as with "kits=a,b")
 	Lang  *string  `json:"lang,omitempty"`  // language: gdscript|js|go|rust|python (default gdscript)
 	Libs  []string `json:"libs,omitempty"`  // web only: extra engine libs beyond the 2D core, e.g. ["collision3d","bvh"], "3d" or "all" (same as with "libs=a,b")
@@ -1314,6 +1441,69 @@ type ProjectSyncInput struct {
 // ProjectSync calls project.sync: Refresh tools/ and swarm/ in an existing game repo from this factory.
 func (c *Client) ProjectSync(ctx context.Context, in ProjectSyncInput) (*Envelope, error) {
 	return c.Call(ctx, "project.sync", in)
+}
+
+// PropsIngestInput is the input of props.ingest.
+type PropsIngestInput struct {
+	Dir        string  `json:"dir"`                  // the meshy_output/ directory or one containing it
+	Plan       string  `json:"plan"`                 // Meshy plan tier when the models were made
+	Batch      *string `json:"batch,omitempty"`      // batch-<n>.json from props.plan (limits the props and supplies results.<id>)
+	Catalog    *string `json:"catalog,omitempty"`    // catalogue path inside the project (default assets/props/catalog.json)
+	DryRun     *bool   `json:"dryRun,omitempty"`     // report matches without writing
+	Out        *string `json:"out,omitempty"`        // GLB directory inside the project (default assets/props/models)
+	Overwrite  *bool   `json:"overwrite,omitempty"`  // re-ingest props already imported
+	Project    *string `json:"project,omitempty"`    // project dir (default .)
+	Visibility *string `json:"visibility,omitempty"` // one of: public, private, unknown
+}
+
+// PropsIngest calls props.ingest: Ingest Meshy MCP downloads for a props/v1 catalogue: for each prop of the batch (or every planned/generating Meshy entry) finds its meshy_output/<folder> (results.<id>.rootTaskId or folder in the batch file, else an exact prompt match), picks the meshy_resize GLB (else remeshed > refined > model > preview), bakes the scale to realHeightM, shrinks embedded textures to texRes (ImageMagick; skipped with a warning when absent), writes <out>/<id>.glb and sets status "imported", provenance {source, taskId, plan, visibility, prompt, createdAt, licence, sourceFile, sourceSha256} and asset {file, bytes, sha256, tris, bounds, height, scale} in the catalogue, preserving its key order and formatting. plan is your Meshy plan tier (sets the licence). Deterministic; no network.
+func (c *Client) PropsIngest(ctx context.Context, in PropsIngestInput) (*Envelope, error) {
+	return c.Call(ctx, "props.ingest", in)
+}
+
+// PropsPlanInput is the input of props.plan.
+type PropsPlanInput struct {
+	MaxCredits float64  `json:"maxCredits"`        // refuse when the estimate (with retry allowance) is above this
+	AiModel    *string  `json:"aiModel,omitempty"` // Meshy model (default latest; meshy-6-lite is cheaper at 2K textures)
+	Catalog    any      `json:"catalog,omitempty"` // catalogue: a project-relative path (default assets/props/catalog.json) or the props/v1 object itself
+	District   *string  `json:"district,omitempty"`
+	DryRun     *bool    `json:"dryRun,omitempty"` // return the batch without writing it
+	Ids        []string `json:"ids,omitempty"`
+	Out        *string  `json:"out,omitempty"`     // directory for batch-<n>.json inside the project (default the catalogue's directory, else assets/props)
+	Project    *string  `json:"project,omitempty"` // project dir (default .)
+}
+
+// PropsPlan calls props.plan: Plan a Meshy MCP batch from a props/v1 catalogue (no network): selects planned source:"meshy" entries (optionally one district or a list of ids), heroes first, and gives each an ordered list of MCP tool calls: meshy_text_to_3d (or meshy_image_to_3d when a concept is given) -> meshy_text_to_3d_refine (text only) -> meshy_remesh (target_polycount = targetTris) -> meshy_resize (resize_height = realHeightM) -> meshy_download_model. Estimates credits per step and in total with a 30% retry allowance and refuses (BAD_INPUT) when the total exceeds maxCredits. Writes <out>/batch-<n>.json (n = next free number); the catalogue is not changed.
+func (c *Client) PropsPlan(ctx context.Context, in PropsPlanInput) (*Envelope, error) {
+	return c.Call(ctx, "props.plan", in)
+}
+
+// PropsSheetInput is the input of props.sheet.
+type PropsSheetInput struct {
+	Catalog any      `json:"catalog,omitempty"` // catalogue: a project-relative path (default assets/props/catalog.json) or the props/v1 object itself
+	Columns *int64   `json:"columns,omitempty"`
+	Dir     *string  `json:"dir,omitempty"` // directory of the prop GLBs (default: each entry's asset.file)
+	Ids     []string `json:"ids,omitempty"`
+	Out     *string  `json:"out,omitempty"`     // output directory inside the project (default assets/props/sheet)
+	Project *string  `json:"project,omitempty"` // project dir (default .)
+	Size    *string  `json:"size,omitempty"`    // preview size (default 384x384)
+	Yaw     *float64 `json:"yaw,omitempty"`
+}
+
+// PropsSheet calls props.sheet: Render a contact sheet of the imported props of a props/v1 catalogue: one preview PNG per GLB via the project's tools/3d/glb-preview.mjs (headless Chrome, vendored three.js), an index.html grid with id, class, tris and height, and sheet.png when ImageMagick is present. Skips gracefully (ok, skipped:true, reason) when Chrome or the preview tooling is absent.
+func (c *Client) PropsSheet(ctx context.Context, in PropsSheetInput) (*Envelope, error) {
+	return c.Call(ctx, "props.sheet", in)
+}
+
+// PropsValidateInput is the input of props.validate.
+type PropsValidateInput struct {
+	Catalog any     `json:"catalog,omitempty"` // catalogue: a project-relative path (default assets/props/catalog.json) or the props/v1 object itself
+	Project *string `json:"project,omitempty"` // project dir (default .)
+}
+
+// PropsValidate calls props.validate: Validate a props/v1 prop catalogue: JSON schema (spec/v4/schemas/prop-catalog.schema.json), unique ids, class budgets (hero <= 15k tris / 2048 px, standard <= 5k / 1024, clutter <= 1.5k / 512), image-to-3d entries have a concept, Meshy prompts fit 800 characters with the style suffix, and every imported entry has provenance. Returns errors, warnings and counts by class/status/source/district.
+func (c *Client) PropsValidate(ctx context.Context, in PropsValidateInput) (*Envelope, error) {
+	return c.Call(ctx, "props.validate", in)
 }
 
 // RegistryAddInput is the input of registry.add.
@@ -1560,6 +1750,70 @@ type SwarmTrackInput struct {
 // SwarmTrack calls swarm.track: Append a progress event for an agent (start|progress|done|blocked|failed|note), or record a check.
 func (c *Client) SwarmTrack(ctx context.Context, in SwarmTrackInput) (*Envelope, error) {
 	return c.Call(ctx, "swarm.track", in)
+}
+
+// TexturesAuditInput is the input of textures.audit.
+type TexturesAuditInput struct {
+	Budgets  map[string]any `json:"budgets,omitempty"`
+	Dir      *string        `json:"dir,omitempty"`      // texture folder (scanned recursively, 5 levels)
+	Manifest *string        `json:"manifest,omitempty"` // a MANIFEST.json; its folder is audited
+	Project  *string        `json:"project,omitempty"`  // base dir for relative paths (default .)
+}
+
+// TexturesAudit calls textures.audit: Audit a texture folder or MANIFEST.json: resolution budgets (2k target, 4k max), power-of-two sizes, missing maps (albedo/normal/rough; variants exempt), licence recorded in a MANIFEST.json, maps of mismatched size, and the normal convention (DirectX vs OpenGL guessed from a green-channel derivative statistic; reported as a warning). Fails with TASK_FAILED when there are errors.
+func (c *Client) TexturesAudit(ctx context.Context, in TexturesAuditInput) (*Envelope, error) {
+	return c.Call(ctx, "textures.audit", in)
+}
+
+// TexturesFetchInput is the input of textures.fetch.
+type TexturesFetchInput struct {
+	DryRun  *bool    `json:"dryRun,omitempty"`  // resolve slugs through the APIs and report what would be downloaded; writes nothing
+	Force   *bool    `json:"force,omitempty"`   // re-download sets that are already on disk
+	Only    []string `json:"only,omitempty"`    // with preset: fetch only these set names
+	Out     *string  `json:"out,omitempty"`     // output dir (default assets/textures)
+	Preset  *string  `json:"preset,omitempty"`  // named set list from factory-core/textures/presets (e.g. victorian-london)
+	Project *string  `json:"project,omitempty"` // base dir for relative paths (default .)
+	Res     *string  `json:"res,omitempty"`     // default 2k (or the preset res); falls back to lower, then higher, per map
+	Sets    []any    `json:"sets,omitempty"`    // texture sets to fetch (or use preset)
+}
+
+// TexturesFetch calls textures.fetch: Fetch CC0 PBR texture sets from Poly Haven or ambientCG into <out>/<name>/<name>_{albedo,normal_gl,rough,ao,height}.<ext> with MANIFEST.json (licence CC0, source URL, slug used, sha256 per file, failed[]). Several fallback slugs per set; idempotent (sets already on disk with matching hashes are reused). Network only to api.polyhaven.com, dl.polyhaven.org, ambientcg.com, acg-download.struffelproductions.com. Presets: victorian-london.
+func (c *Client) TexturesFetch(ctx context.Context, in TexturesFetchInput) (*Envelope, error) {
+	return c.Call(ctx, "textures.fetch", in)
+}
+
+// TexturesFromImageInput is the input of textures.from-image.
+type TexturesFromImageInput struct {
+	Image          string   `json:"image"`                    // source image (png, jpg, tga, tiff, webp, bmp)
+	Out            string   `json:"out"`                      // output dir
+	Blend          *float64 `json:"blend,omitempty"`          // blend ramp width as a fraction of the half tile (default 0.5)
+	Name           *string  `json:"name,omitempty"`           // set name (default: image file name)
+	NormalStrength *float64 `json:"normalStrength,omitempty"` // default 2
+	Overwrite      *bool    `json:"overwrite,omitempty"`
+	Project        *string  `json:"project,omitempty"`  // base dir for relative paths (default .)
+	Size           *string  `json:"size,omitempty"`     // output size (default 1024)
+	Tileable       *bool    `json:"tileable,omitempty"` // make it seamless (default true); false = the image already tiles
+}
+
+// TexturesFromImage calls textures.from-image: EXPERIMENTAL. Turn one photo or generated image into a seamless PBR set: centre crop to a power-of-two square, offset-and-blend tiling (per axis), normal_gl from a Sobel of the luma height, AO and roughness estimates. Writes <out>/<name>_{albedo,normal_gl,rough,ao,height}.png and <name>_FROM-IMAGE.json (seam scores before/after). Needs ImageMagick to decode anything but a PNG already at the target size.
+func (c *Client) TexturesFromImage(ctx context.Context, in TexturesFromImageInput) (*Envelope, error) {
+	return c.Call(ctx, "textures.from-image", in)
+}
+
+// TexturesVariantInput is the input of textures.variant.
+type TexturesVariantInput struct {
+	Kinds     []string       `json:"kinds"`
+	Set       string         `json:"set"`            // directory holding the set (<name>_albedo.* plus optional _rough/_ao/_height)
+	Name      *string        `json:"name,omitempty"` // set name when the directory holds several sets
+	Out       *string        `json:"out,omitempty"`  // output dir (default <set>/variants)
+	Overwrite *bool          `json:"overwrite,omitempty"`
+	Params    map[string]any `json:"params,omitempty"`  // optional overrides: {seed, wet:{darken,pow,saturation,roughScale,roughFloor}, soot:{strength,streakCoverage,topBias}, damp:{heightMeters,tileMeters,strength,roughDrop}, grime:{strength,gamma}}. Defaults: {"seed":1,"wet":{"darken":0.78,"pow":1.25,"saturation":112,"roughScale":0.45,"roughFloor":0.04},"soot":{"strength":0.65,"streakCoverage":0.45,"topBias":0.7},"damp":{"heightMeters":1,"tileMeters":2,"strength":0.45,"roughDrop":0.3},"grime":{"strength":0.55,"gamma":1.6}}
+	Project   *string        `json:"project,omitempty"` // base dir for relative paths (default .)
+}
+
+// TexturesVariant calls textures.variant: Bake procedural weathering variants of a PBR set with ImageMagick: wet (darker albedo, roughness drop), soot (vertical streak multiply mask), grime (AO-weighted cavity darkening), damp (rising-damp gradient up to ~1 m). Seeded and deterministic: same inputs + same ImageMagick build = same bytes. Writes <out>/<name>_<kind>_{albedo,rough,mask}.png and VARIANTS.json.
+func (c *Client) TexturesVariant(ctx context.Context, in TexturesVariantInput) (*Envelope, error) {
+	return c.Call(ctx, "textures.variant", in)
 }
 
 // Vfx3dSampleInput is the input of vfx3d.sample.

@@ -58,6 +58,22 @@ class Capabilities:
         """boss3d.validate: Validate a boss3d definition: structure (ids, parts, phases, enter conditions, attack timings, zone shapes, hazards) plus warnings. Returns errors with JSON paths."""
         return self.call("boss3d.validate", {"boss": boss, "file": file, "project": project})
 
+    def buildings_bake(self, *, buildings: list | None = None, kit: dict | None = None, kitFile: str | None = None, lots: list | None = None, name: str | None = None, out: str | None = None, overwrite: bool | None = None, placements: list | None = None, project: str | None = None, skipValidate: bool | None = None):
+        """buildings.bake: Merge building placements per block into a MultiMesh manifest for Godot: <out>/<name>.buildings.json (per block: AABB and one entry per mesh key with instance transforms [x,y,z,rotY,custom], GLB file and LOD/collision node names; one collision box per building) plus <name>.BAKE.md with loading instructions. Input: lots (run the grammar), buildings [{id,block,origin,rotY,placements}], or one placements list. Validates first; output is byte-identical for the same input."""
+        return self.call("buildings.bake", {"buildings": buildings, "kit": kit, "kitFile": kitFile, "lots": lots, "name": name, "out": out, "overwrite": overwrite, "placements": placements, "project": project, "skipValidate": skipValidate})
+
+    def buildings_facade(self, *, lot: dict, kit: dict | None = None, kitFile: str | None = None, project: str | None = None, summary: bool | None = None):
+        """buildings.facade: Facade grammar: turn a building lot {footprint:{w,d}, storeys, style (georgian_terrace|early_victorian_shop|warehouse|workhouse), seed} into a deterministic module placement list [{module,x,y,z,rotY,variant,custom?}] on the 0.5 m grid (ground storey 3.6 m, upper 3.2 m): walls, corners, string courses, cornice, parapet, slate roof, gables, chimneys, area railings. Same seed gives byte-identical JSON."""
+        return self.call("buildings.facade", {"lot": lot, "kit": kit, "kitFile": kitFile, "project": project, "summary": summary})
+
+    def buildings_kit_gen(self, *, blender: str | None = None, dryRun: bool | None = None, engine: str | None = None, lods: int | None = None, out: str | None = None, overwrite: bool | None = None, project: str | None = None, style: str | None = None, timeoutMs: int | None = None):
+        """buildings.kit-gen: Generate the modular brick building kit: one GLB per module (LOD0-2 plus a convex collision box per mesh, material slots brick/stucco/stone/wood/glass/iron/slate, UVs on a 0.5 m grid) and kit.json (catalogue: bounds, sockets, LODs, materials). engine "blender" runs Blender headless (tools/buildings/kit_gen.py) and fails with NOT_AVAILABLE when Blender is missing; engine "node" writes the same geometry with the built-in GLB writer. dryRun reports the plan only."""
+        return self.call("buildings.kit-gen", {"blender": blender, "dryRun": dryRun, "engine": engine, "lods": lods, "out": out, "overwrite": overwrite, "project": project, "style": style, "timeoutMs": timeoutMs})
+
+    def buildings_validate(self, *, kit: dict | None = None, kitFile: str | None = None, lot: dict | None = None, placements: list | None = None, project: str | None = None):
+        """buildings.validate: Validate building placements: 0.5 m grid alignment, wall rows tiling every face with no gaps or overlaps (edge sockets meet), storeys stacked at 3.6/3.2 m, ground-only modules (doors, shopfronts) only on the ground floor, trims on their lines, roof covering the plan once, street furniture not overlapping. Pass placements (optionally with their lot) or just a lot to validate the grammar output."""
+        return self.call("buildings.validate", {"kit": kit, "kitFile": kitFile, "lot": lot, "placements": placements, "project": project})
+
     def camera3d_simulate(self, *, path: dict, aim: bool | None = None, config: dict | None = None, fovKick: list | None = None, lock: list[float] | None = None, sampleEvery: int | None = None, trauma: list | None = None, world: dict | None = None, yawRate: float | None = None):
         """camera3d.simulate: Run a scripted target path through the camera rig at dt=1/60 and return sampled camera positions plus a collision summary (frames shortened by geometry, min/max boom length, final pose). World = boxes [{min,max}] and/or flat triangle arrays."""
         return self.call("camera3d.simulate", {"path": path, "aim": aim, "config": config, "fovKick": fovKick, "lock": lock, "sampleEvery": sampleEvery, "trauma": trauma, "world": world, "yawRate": yawRate})
@@ -290,6 +306,14 @@ class Capabilities:
         """meshy.import: Normalise and import a Meshy (or Blender-style) animated .glb into assets/models: detect units and bake centimetres to metres (no node scale left behind), check facing, tidy clip names ("Armature|walking_man|baselayer" -> "walking_man"), write the GLB and a manifest entry with provenance (plan, visibility, jobId stay "unknown" unless supplied). Deterministic: no timestamps unless createdAt is given."""
         return self.call("meshy.import", {"input": input, "clips": clips, "height": height, "id": id, "out": out, "overwrite": overwrite, "project": project, "provenance": provenance, "units": units})
 
+    def meshy_mcp_doctor(self, *, keyFile: str | None = None, settings: str | None = None, wrapper: str | None = None):
+        """meshy.mcp-doctor: Check the local Meshy MCP setup without ever returning or logging the key: key file (default ~/.meshy-api-key.env) is a regular non-symlink file owned by you, mode 600/400, exactly one line MESHY_API_KEY=msy_...; the wrapper script exists and is executable; optionally a Claude settings file keeps credit-spending meshy tools under permissions.ask/deny and denies Read of the key file. Returns {ok, checks[{id,status,detail}]}."""
+        return self.call("meshy.mcp-doctor", {"keyFile": keyFile, "settings": settings, "wrapper": wrapper})
+
+    def meshy_mcp_intake(self, *, dir: str, plan: str, dryRun: bool | None = None, include: list[str] | None = None, out: str | None = None, overwrite: bool | None = None, project: str | None = None, visibility: str | None = None):
+        """meshy.mcp-intake: Import models from a Meshy MCP server output tree (meshy_output/<folder>/metadata.json + <stage>.glb): per folder picks the best GLB by stage (animated > rigged > remeshed > retextured > refined > model > preview, or the include order) and runs meshy.import with provenance {source:"meshy-mcp", plan, visibility, jobId, prompt, sourceFile, sourceSha256}. plan is required (MCP metadata does not record it). Skips files already imported (sha256), symlinks escaping dir and files over 200 MB. dryRun lists the plan without writing. No network."""
+        return self.call("meshy.mcp-intake", {"dir": dir, "plan": plan, "dryRun": dryRun, "include": include, "out": out, "overwrite": overwrite, "project": project, "visibility": visibility})
+
     def meshy_rig_map(self, *, a: str, b: str | None = None, out: str | None = None, overwrite: bool | None = None, project: str | None = None):
         """meshy.rig-map: Compare two skeletons (rigSignature) and suggest a bone mapping a->b by exact name, humanoid role (Rigify, Mixamo, UE/Unity names) and hierarchy position, listing bones only in one rig (e.g. Bone_0NN extras) and the rest-pose delta. Also emits a Godot SkeletonProfileHumanoid BoneMap JSON for input a (or only that, when b is omitted)."""
         return self.call("meshy.rig-map", {"a": a, "b": b, "out": out, "overwrite": overwrite, "project": project})
@@ -334,6 +358,14 @@ class Capabilities:
         """models.verify: Print-readiness gate: watertight 2-manifold, positive volume (not inside-out), no degenerate faces, fits bed {x,y,z}, optional minimum wall (ray-sampled estimate). Fails with TASK_FAILED and a per-check list."""
         return self.call("models.verify", {"input": input, "bed": bed, "from": from_, "inUnits": inUnits, "inUp": inUp, "minWall": minWall, "project": project, "singleShell": singleShell})
 
+    def mystery_simulate(self, *, case: dict | None = None, dialogFiles: list[str] | None = None, dialogs: list | None = None, file: str | None = None, focus: float | None = None, full: bool | None = None, maxSteps: int | None = None, project: str | None = None, seeds: Any | None = None, talkRepeats: int | None = None):
+        """mystery.simulate: Seeded abstract investigator bot: explores locations, examines clue spots, talks (walking dialog choices and presses), attempts deductions (wrong links cost composure) and accuses. Reports solved runs, min/max/mean steps to solve, dead ends (an action that made clues or facts permanently unobtainable), soft-locks (the solution became unreachable or no action left) and timeouts. Deterministic per seed."""
+        return self.call("mystery.simulate", {"case": case, "dialogFiles": dialogFiles, "dialogs": dialogs, "file": file, "focus": focus, "full": full, "maxSteps": maxSteps, "project": project, "seeds": seeds, "talkRepeats": talkRepeats})
+
+    def mystery_validate(self, *, case: dict | None = None, dialogFiles: list[str] | None = None, dialogs: list | None = None, file: str | None = None, project: str | None = None):
+        """mystery.validate: Validate a mystery/v1 case graph: schema, references, no deduction cycles, every clue has a source (a clue spot or a reveals in the supplied dialogs), every gating fact (gates a location, NPC or accusation) has at least 2 independent routes (minimal clue sets, neither a subset of the other), and every accusation is reachable. Returns errors and warnings with paths, the routes per gating fact and the reachable sets."""
+        return self.call("mystery.validate", {"case": case, "dialogFiles": dialogFiles, "dialogs": dialogs, "file": file, "project": project})
+
     def nav_bake(self, *, checkAssets: bool | None = None, file: str | None = None, level: dict | None = None, locomotion: dict | None = None, out: str | None = None, overwrite: bool | None = None, project: str | None = None, refs: dict | None = None):
         """nav.bake: Bake only the navigation grid of a level JSON (slope/step/radius/height from the level or a locomotion3d config) to <id>.nav.json; an ai3d NavProvider (findPath/isClear/walkable) can be rebuilt from it with navFromJSON. Reports node/edge counts and reachability from player spawns."""
         return self.call("nav.bake", {"checkAssets": checkAssets, "file": file, "level": level, "locomotion": locomotion, "out": out, "overwrite": overwrite, "project": project, "refs": refs})
@@ -369,6 +401,22 @@ class Capabilities:
     def project_sync(self, *, dir: str):
         """project.sync: Refresh tools/ and swarm/ in an existing game repo from this factory."""
         return self.call("project.sync", {"dir": dir})
+
+    def props_ingest(self, *, dir: str, plan: str, batch: str | None = None, catalog: str | None = None, dryRun: bool | None = None, out: str | None = None, overwrite: bool | None = None, project: str | None = None, visibility: str | None = None):
+        """props.ingest: Ingest Meshy MCP downloads for a props/v1 catalogue: for each prop of the batch (or every planned/generating Meshy entry) finds its meshy_output/<folder> (results.<id>.rootTaskId or folder in the batch file, else an exact prompt match), picks the meshy_resize GLB (else remeshed > refined > model > preview), bakes the scale to realHeightM, shrinks embedded textures to texRes (ImageMagick; skipped with a warning when absent), writes <out>/<id>.glb and sets status "imported", provenance {source, taskId, plan, visibility, prompt, createdAt, licence, sourceFile, sourceSha256} and asset {file, bytes, sha256, tris, bounds, height, scale} in the catalogue, preserving its key order and formatting. plan is your Meshy plan tier (sets the licence). Deterministic; no network."""
+        return self.call("props.ingest", {"dir": dir, "plan": plan, "batch": batch, "catalog": catalog, "dryRun": dryRun, "out": out, "overwrite": overwrite, "project": project, "visibility": visibility})
+
+    def props_plan(self, *, maxCredits: float, aiModel: str | None = None, catalog: Any | None = None, district: str | None = None, dryRun: bool | None = None, ids: list[str] | None = None, out: str | None = None, project: str | None = None):
+        """props.plan: Plan a Meshy MCP batch from a props/v1 catalogue (no network): selects planned source:"meshy" entries (optionally one district or a list of ids), heroes first, and gives each an ordered list of MCP tool calls: meshy_text_to_3d (or meshy_image_to_3d when a concept is given) -> meshy_text_to_3d_refine (text only) -> meshy_remesh (target_polycount = targetTris) -> meshy_resize (resize_height = realHeightM) -> meshy_download_model. Estimates credits per step and in total with a 30% retry allowance and refuses (BAD_INPUT) when the total exceeds maxCredits. Writes <out>/batch-<n>.json (n = next free number); the catalogue is not changed."""
+        return self.call("props.plan", {"maxCredits": maxCredits, "aiModel": aiModel, "catalog": catalog, "district": district, "dryRun": dryRun, "ids": ids, "out": out, "project": project})
+
+    def props_sheet(self, *, catalog: Any | None = None, columns: int | None = None, dir: str | None = None, ids: list[str] | None = None, out: str | None = None, project: str | None = None, size: str | None = None, yaw: float | None = None):
+        """props.sheet: Render a contact sheet of the imported props of a props/v1 catalogue: one preview PNG per GLB via the project's tools/3d/glb-preview.mjs (headless Chrome, vendored three.js), an index.html grid with id, class, tris and height, and sheet.png when ImageMagick is present. Skips gracefully (ok, skipped:true, reason) when Chrome or the preview tooling is absent."""
+        return self.call("props.sheet", {"catalog": catalog, "columns": columns, "dir": dir, "ids": ids, "out": out, "project": project, "size": size, "yaw": yaw})
+
+    def props_validate(self, *, catalog: Any | None = None, project: str | None = None):
+        """props.validate: Validate a props/v1 prop catalogue: JSON schema (spec/v4/schemas/prop-catalog.schema.json), unique ids, class budgets (hero <= 15k tris / 2048 px, standard <= 5k / 1024, clutter <= 1.5k / 512), image-to-3d entries have a concept, Meshy prompts fit 800 characters with the style suffix, and every imported entry has provenance. Returns errors, warnings and counts by class/status/source/district."""
+        return self.call("props.validate", {"catalog": catalog, "project": project})
 
     def registry_add(self, *, source: str, home: str | None = None, id: str | None = None, note: str | None = None):
         """registry.add: Add a library source (GitHub owner/repo@ref, or a local path) to registry.json."""
@@ -445,6 +493,22 @@ class Capabilities:
     def swarm_track(self, *, agent: str, state: str, message: str | None = None, pct: int | None = None, project: str | None = None):
         """swarm.track: Append a progress event for an agent (start|progress|done|blocked|failed|note), or record a check."""
         return self.call("swarm.track", {"agent": agent, "state": state, "message": message, "pct": pct, "project": project})
+
+    def textures_audit(self, *, budgets: dict | None = None, dir: str | None = None, manifest: str | None = None, project: str | None = None):
+        """textures.audit: Audit a texture folder or MANIFEST.json: resolution budgets (2k target, 4k max), power-of-two sizes, missing maps (albedo/normal/rough; variants exempt), licence recorded in a MANIFEST.json, maps of mismatched size, and the normal convention (DirectX vs OpenGL guessed from a green-channel derivative statistic; reported as a warning). Fails with TASK_FAILED when there are errors."""
+        return self.call("textures.audit", {"budgets": budgets, "dir": dir, "manifest": manifest, "project": project})
+
+    def textures_fetch(self, *, dryRun: bool | None = None, force: bool | None = None, only: list[str] | None = None, out: str | None = None, preset: str | None = None, project: str | None = None, res: str | None = None, sets: list | None = None):
+        """textures.fetch: Fetch CC0 PBR texture sets from Poly Haven or ambientCG into <out>/<name>/<name>_{albedo,normal_gl,rough,ao,height}.<ext> with MANIFEST.json (licence CC0, source URL, slug used, sha256 per file, failed[]). Several fallback slugs per set; idempotent (sets already on disk with matching hashes are reused). Network only to api.polyhaven.com, dl.polyhaven.org, ambientcg.com, acg-download.struffelproductions.com. Presets: victorian-london."""
+        return self.call("textures.fetch", {"dryRun": dryRun, "force": force, "only": only, "out": out, "preset": preset, "project": project, "res": res, "sets": sets})
+
+    def textures_from_image(self, *, image: str, out: str, blend: float | None = None, name: str | None = None, normalStrength: float | None = None, overwrite: bool | None = None, project: str | None = None, size: str | None = None, tileable: bool | None = None):
+        """textures.from-image: EXPERIMENTAL. Turn one photo or generated image into a seamless PBR set: centre crop to a power-of-two square, offset-and-blend tiling (per axis), normal_gl from a Sobel of the luma height, AO and roughness estimates. Writes <out>/<name>_{albedo,normal_gl,rough,ao,height}.png and <name>_FROM-IMAGE.json (seam scores before/after). Needs ImageMagick to decode anything but a PNG already at the target size."""
+        return self.call("textures.from-image", {"image": image, "out": out, "blend": blend, "name": name, "normalStrength": normalStrength, "overwrite": overwrite, "project": project, "size": size, "tileable": tileable})
+
+    def textures_variant(self, *, kinds: list[str], set: str, name: str | None = None, out: str | None = None, overwrite: bool | None = None, params: dict | None = None, project: str | None = None):
+        """textures.variant: Bake procedural weathering variants of a PBR set with ImageMagick: wet (darker albedo, roughness drop), soot (vertical streak multiply mask), grime (AO-weighted cavity darkening), damp (rising-damp gradient up to ~1 m). Seeded and deterministic: same inputs + same ImageMagick build = same bytes. Writes <out>/<name>_<kind>_{albedo,rough,mask}.png and VARIANTS.json."""
+        return self.call("textures.variant", {"kinds": kinds, "set": set, "name": name, "out": out, "overwrite": overwrite, "params": params, "project": project})
 
     def vfx3d_sample(self, *, effect: dict | None = None, emitter: int | None = None, file: str | None = None, limit: int | None = None, points: list | None = None, project: str | None = None, resisting: bool | None = None, times: list[float] | None = None, what: str | None = None):
         """vfx3d.sample: Evaluate an effect at points and times: force-field vector and damage (field), Gerstner water height and normal (water), whirlpool surface height incl. funnel (surface), or live seeded particles of one emitter (particles). Same maths the Godot loader and boss3d/locomotion3d use."""
