@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://game-factory/spec/v4/schemas/mystery-case.schema.json",
+  "title": "mystery/v1 case graph",
+  "description": "An investigation case: clues, facts, deductions (requires -> yields), accusations, locations, NPCs, clue spots and gates. References are prefixed strings: clue:<id>, fact:<id>, item:<id>, flag:<id>. Semantic checks (refs, cycles, two independent routes to every gating fact, clue sources, reachable accusations) are done by mystery.validate; see docs/MYSTERY.md.",
+  "type": "object",
+  "required": ["schema", "id", "clues", "facts", "deductions", "accusations"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "mystery/v1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "title": { "type": "string" },
+    "notes": { "type": "string" },
+    "start": { "type": "string", "description": "starting location id (default: the first location with start:true, else the first location)" },
+    "composure": { "type": "object", "additionalProperties": false, "properties": { "start": { "type": "integer", "minimum": 1, "maximum": 20 } } },
+    "clues": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "required": ["name"], "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "text": { "type": "string", "description": "casebook text" },
+          "tag": { "enum": ["who", "what", "where", "when", "how", "why"] },
+          "source": { "anyOf": [
+            { "type": "string", "pattern": "^(spot|dialog):[a-z0-9_]+$" },
+            { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^(spot|dialog):[a-z0-9_]+$" } }
+          ], "description": "where the clue comes from: spot:<spotId> and/or dialog:<dialogId>" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "required": ["name"], "additionalProperties": false,
+        "properties": { "name": { "type": "string", "minLength": 1 }, "text": { "type": "string" }, "initial": { "type": "boolean" }, "notes": { "type": "string" } }
+      }
+    },
+    "items": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "required": ["name"], "additionalProperties": false,
+        "properties": { "name": { "type": "string" }, "initial": { "type": "integer", "minimum": 0 } }
+      }
+    },
+    "deductions": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "requires", "yields"], "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "name": { "type": "string" },
+          "text": { "type": "string" },
+          "requires": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^(clue|fact):[a-z0-9_]+$" } },
+          "yields": { "type": "string", "pattern": "^fact:[a-z0-9_]+$" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "accusations": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["id", "suspect", "requires", "correct"], "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "suspect": { "type": "string" },
+          "text": { "type": "string" },
+          "requires": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^(clue|fact):[a-z0-9_]+$" } },
+          "correct": { "type": "boolean" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "gates": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "locations": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string", "pattern": "^(clue|fact|item|flag):[a-z0-9_]+$" } } },
+        "npcs": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string", "pattern": "^(clue|fact|item|flag):[a-z0-9_]+$" } } }
+      }
+    },
+    "locations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "required": ["name"], "additionalProperties": false,
+        "properties": { "name": { "type": "string" }, "start": { "type": "boolean" }, "scene": { "type": "string" }, "notes": { "type": "string" } }
+      }
+    },
+    "npcs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "required": ["name", "location"], "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "location": { "type": "string" },
+          "dialog": { "anyOf": [ { "type": "string" }, { "type": "array", "items": { "type": "string" } } ] },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "spots": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "required": ["location", "clues"], "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "location": { "type": "string" },
+          "clues": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z0-9_]+$" } },
+          "requires": { "type": "array", "items": { "type": "string", "pattern": "^(clue|fact|item|flag):[a-z0-9_]+$" } },
+          "prompt": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

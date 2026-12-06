@@ -2587,6 +2587,85 @@ impl Client {
     }
 }
 
+/// Input of `mystery.simulate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct MysterySimulateInput {
+    /// mystery/v1 case (spec/v4/schemas/mystery-case.schema.json)
+    pub case: Option<serde_json::Value>,
+    /// paths to dialog .json files (relative to project)
+    pub dialog_files: Option<Vec<String>>,
+    /// dialog/v1 documents whose reveals count as clue sources
+    pub dialogs: Option<Vec<serde_json::Value>>,
+    /// path to a case .json (relative to project)
+    pub file: Option<String>,
+    /// chance the bot prefers a new action (default 0.85)
+    pub focus: Option<f64>,
+    /// include each run's action trail
+    pub full: Option<bool>,
+    pub max_steps: Option<i64>,
+    pub project: Option<String>,
+    /// seed list, or N for seeds 1..N (default 8)
+    pub seeds: Option<serde_json::Value>,
+    pub talk_repeats: Option<i64>,
+}
+
+impl MysterySimulateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.case { m.insert("case".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dialog_files { m.insert("dialogFiles".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dialogs { m.insert("dialogs".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.file { m.insert("file".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.focus { m.insert("focus".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.full { m.insert("full".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.max_steps { m.insert("maxSteps".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.seeds { m.insert("seeds".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.talk_repeats { m.insert("talkRepeats".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// mystery.simulate: Seeded abstract investigator bot: explores locations, examines clue spots, talks (walking dialog choices and presses), attempts deductions (wrong links cost composure) and accuses. Reports solved runs, min/max/mean steps to solve, dead ends (an action that made clues or facts permanently unobtainable), soft-locks (the solution became unreachable or no action left) and timeouts. Deterministic per seed.
+    pub fn mystery_simulate(&self, input: &MysterySimulateInput) -> Result<Envelope, Error> {
+        self.call("mystery.simulate", &input.to_json())
+    }
+}
+
+/// Input of `mystery.validate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct MysteryValidateInput {
+    /// mystery/v1 case (spec/v4/schemas/mystery-case.schema.json)
+    pub case: Option<serde_json::Value>,
+    /// paths to dialog .json files (relative to project)
+    pub dialog_files: Option<Vec<String>>,
+    /// dialog/v1 documents whose reveals count as clue sources
+    pub dialogs: Option<Vec<serde_json::Value>>,
+    /// path to a case .json (relative to project)
+    pub file: Option<String>,
+    pub project: Option<String>,
+}
+
+impl MysteryValidateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.case { m.insert("case".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dialog_files { m.insert("dialogFiles".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dialogs { m.insert("dialogs".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.file { m.insert("file".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// mystery.validate: Validate a mystery/v1 case graph: schema, references, no deduction cycles, every clue has a source (a clue spot or a reveals in the supplied dialogs), every gating fact (gates a location, NPC or accusation) has at least 2 independent routes (minimal clue sets, neither a subset of the other), and every accusation is reachable. Returns errors and warnings with paths, the routes per gating fact and the reachable sets.
+    pub fn mystery_validate(&self, input: &MysteryValidateInput) -> Result<Envelope, Error> {
+        self.call("mystery.validate", &input.to_json())
+    }
+}
+
 /// Input of `nav.bake`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct NavBakeInput {
