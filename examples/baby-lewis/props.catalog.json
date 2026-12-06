@@ -1,0 +1,1005 @@
+{
+  "schema": "props/v1",
+  "style_suffix": "Victorian London 1854, weathered, soot-stained, damp, physically based materials, realistic proportions, soft cinematic lighting, subtle painterly finish",
+  "negative": "ground plane, base plate, people, text overlays, modern parts, plastic",
+  "props": [
+    {
+      "id": "gas_lamp_post_bracket",
+      "class": "hero",
+      "district": [
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "Victorian cast-iron gas lamp post with square glass lantern head, ladder bar and fluted column",
+      "targetTris": 6000,
+      "texRes": 2048,
+      "realHeightM": 3.6,
+      "collision": "capsule",
+      "status": "planned"
+    },
+    {
+      "id": "gas_lamp_post_wall",
+      "class": "standard",
+      "district": [
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "Victorian wall-mounted gas lamp on a scrolled iron bracket with square glass lantern",
+      "targetTris": 3500,
+      "texRes": 1024,
+      "realHeightM": 1.2,
+      "collision": "box",
+      "status": "planned"
+    },
+    {
+      "id": "broad_st_pump",
+      "class": "hero",
+      "district": [
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "image-to-3d",
+      "concept": "assets/concepts/props/broad_st_pump.png",
+      "prompt": "cast-iron Victorian street water pump with long curved handle, fluted column, lion-head spout",
+      "targetTris": 8000,
+      "texRes": 2048,
+      "realHeightM": 2.4,
+      "collision": "convex",
+      "status": "planned"
+    },
+    {
+      "id": "horse_trough",
+      "class": "standard",
+      "district": [
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "Victorian granite horse drinking trough, long rectangular basin, chipped edges, stagnant water",
+      "targetTris": 3000,
+      "texRes": 1024,
+      "realHeightM": 0.8,
+      "collision": "box",
+      "status": "planned"
+    },
+    {
+      "id": "iron_bollard",
+      "class": "clutter",
+      "district": [
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "Victorian cast-iron cannon-style street bollard, rounded cap, flaking black paint",
+      "targetTris": 800,
+      "texRes": 512,
+      "realHeightM": 0.9,
+      "collision": "capsule",
+      "status": "planned"
+    },
+    {
+      "id": "cellar_flap",
+      "class": "clutter",
+      "district": [
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "pair of wooden cellar flap doors set in a pavement frame, iron straps and ring pull",
+      "targetTris": 600,
+      "texRes": 512,
+      "realHeightM": 0.1,
+      "collision": "box",
+      "status": "planned"
+    },
+    {
+      "id": "hand_cart",
+      "class": "standard",
+      "district": [
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "Victorian two-wheeled wooden hand cart with long shafts and spoked iron-rimmed wheels",
+      "targetTris": 4000,
+      "texRes": 1024,
+      "realHeightM": 1.1,
+      "collision": "convex",
+      "status": "planned"
+    },
+    {
+      "id": "costermonger_barrow",
+      "class": "standard",
+      "district": [
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "Victorian costermonger barrow piled with cabbages, apples and wicker baskets, two big spoked wheels",
+      "targetTris": 4500,
+      "texRes": 1024,
+      "realHeightM": 1.2,
+      "collision": "convex",
+      "status": "planned"
+    },
+    {
+      "id": "cart_wheel_loose",
+      "class": "clutter",
+      "district": [
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "single wooden spoked cartwheel with iron tyre, leaning, cracked felloe",
+      "targetTris": 1200,
+      "texRes": 512,
+      "realHeightM": 1,
+      "collision": "convex",
+      "status": "planned"
+    },
+    {
+      "id": "crate_stack_street",
+      "class": "standard",
+      "district": [
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "stack of three rough wooden packing crates with stencilled marks and rope handles",
+      "targetTris": 2000,
+      "texRes": 1024,
+      "realHeightM": 1.6,
+      "collision": "box",
+      "status": "planned"
+    },
+    {
+      "id": "sack_pile_street",
+      "class": "clutter",
+      "district": [
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "pile of four tied hessian grain sacks, lumpy and dusty",
+      "targetTris": 1400,
+      "texRes": 512,
+      "realHeightM": 0.7,
+      "collision": "convex",
+      "status": "planned"
+    },
+    {
+      "id": "barrel_oak",
+      "class": "clutter",
+      "district": [
+        "soho",
+        "pub"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "Victorian oak barrel with iron hoops, bung hole, weathered staves",
+      "targetTris": 1200,
+      "texRes": 512,
+      "realHeightM": 0.9,
+      "collision": "capsule",
+      "status": "planned"
+    },
+    {
+      "id": "barrel_tar",
+      "class": "clutter",
+      "district": [
+        "soho",
+        "riverfront"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "tar-blackened wooden barrel with rusty iron hoops, drips of pitch",
+      "targetTris": 1200,
+      "texRes": 512,
+      "realHeightM": 0.9,
+      "collision": "capsule",
+      "status": "planned"
+    },
+    {
+      "id": "barrel_small",
+      "class": "clutter",
+      "district": [
+        "soho",
+        "pub"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "small oak firkin cask lying on its side on a wooden cradle",
+      "targetTris": 1000,
+      "texRes": 512,
+      "realHeightM": 0.5,
+      "collision": "capsule",
+      "status": "planned"
+    },
+    {
+      "id": "bucket_wooden",
+      "class": "clutter",
+      "district": [
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "wooden bucket with iron bands and rope handle",
+      "targetTris": 600,
+      "texRes": 512,
+      "realHeightM": 0.35,
+      "collision": "capsule",
+      "status": "planned"
+    },
+    {
+      "id": "broom_besom",
+      "class": "clutter",
+      "district": [
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "besom broom with bundled twig head and long wooden handle",
+      "targetTris": 500,
+      "texRes": 512,
+      "realHeightM": 1.3,
+      "collision": "capsule",
+      "status": "planned"
+    },
+    {
+      "id": "laundry_line_set",
+      "class": "standard",
+      "district": [
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "washing line strung between two iron hooks with hanging shirts, sheets and petticoats",
+      "targetTris": 2500,
+      "texRes": 1024,
+      "realHeightM": 2.5,
+      "collision": "none",
+      "status": "planned"
+    },
+    {
+      "id": "wall_posters",
+      "class": "clutter",
+      "district": [
+        "soho"
+      ],
+      "source": "procedural",
+      "method": "decal",
+      "prompt": "torn Victorian playbills and printed notices pasted on brick",
+      "targetTris": 200,
+      "texRes": 512,
+      "realHeightM": 1,
+      "collision": "none",
+      "status": "planned",
+      "notes": "decal atlas tile for the street walls, not a Meshy mesh"
+    },
+    {
+      "id": "cholera_notice_board",
+      "class": "standard",
+      "district": [
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "wooden notice board on two posts with a pasted 1854 Board of Health cholera notice",
+      "targetTris": 1500,
+      "texRes": 1024,
+      "realHeightM": 2,
+      "collision": "box",
+      "status": "planned"
+    },
+    {
+      "id": "street_sign_plate",
+      "class": "clutter",
+      "district": [
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "Victorian cast-iron street name plate with raised letters, black on white, screwed to brick",
+      "targetTris": 300,
+      "texRes": 512,
+      "realHeightM": 0.3,
+      "collision": "none",
+      "status": "planned"
+    },
+    {
+      "id": "boot_scraper",
+      "class": "clutter",
+      "district": [
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "cast-iron boot scraper set beside a doorstep, scrolled ends",
+      "targetTris": 600,
+      "texRes": 512,
+      "realHeightM": 0.3,
+      "collision": "box",
+      "status": "planned"
+    },
+    {
+      "id": "coal_hole_cover",
+      "class": "clutter",
+      "district": [
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "round cast-iron coal-hole cover in the pavement with a raised star pattern",
+      "targetTris": 400,
+      "texRes": 512,
+      "realHeightM": 0.03,
+      "collision": "box",
+      "status": "planned"
+    },
+    {
+      "id": "bar_counter",
+      "class": "hero",
+      "district": [
+        "soho",
+        "pub"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "Victorian public house mahogany bar counter with panelled front, brass foot rail and zinc top",
+      "targetTris": 9000,
+      "texRes": 2048,
+      "realHeightM": 1.1,
+      "collision": "trimesh",
+      "status": "planned"
+    },
+    {
+      "id": "beer_engine_pumps",
+      "class": "standard",
+      "district": [
+        "pub"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "row of three Victorian beer engine hand pumps with porcelain handles on a brass base",
+      "targetTris": 3500,
+      "texRes": 1024,
+      "realHeightM": 0.6,
+      "collision": "box",
+      "status": "planned"
+    },
+    {
+      "id": "pewter_tankard",
+      "class": "clutter",
+      "district": [
+        "pub"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "dented pewter beer tankard with handle",
+      "targetTris": 400,
+      "texRes": 512,
+      "realHeightM": 0.15,
+      "collision": "capsule",
+      "status": "planned"
+    },
+    {
+      "id": "pub_stool",
+      "class": "clutter",
+      "district": [
+        "pub"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "simple three-legged wooden bar stool, worn seat",
+      "targetTris": 600,
+      "texRes": 512,
+      "realHeightM": 0.7,
+      "collision": "convex",
+      "status": "planned"
+    },
+    {
+      "id": "settle_bench",
+      "class": "standard",
+      "district": [
+        "pub"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "high-backed oak settle bench, dark varnish, worn arms",
+      "targetTris": 2500,
+      "texRes": 1024,
+      "realHeightM": 1.3,
+      "collision": "convex",
+      "status": "planned"
+    },
+    {
+      "id": "pub_table_round",
+      "class": "standard",
+      "district": [
+        "pub"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "round cast-iron-legged pub table with dark wooden top, beer rings",
+      "targetTris": 1500,
+      "texRes": 1024,
+      "realHeightM": 0.75,
+      "collision": "convex",
+      "status": "planned"
+    },
+    {
+      "id": "pub_table_long",
+      "class": "standard",
+      "district": [
+        "pub"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "long scrubbed deal trestle table, knife marks and stains",
+      "targetTris": 1800,
+      "texRes": 1024,
+      "realHeightM": 0.75,
+      "collision": "box",
+      "status": "planned"
+    },
+    {
+      "id": "oil_lamp",
+      "class": "clutter",
+      "district": [
+        "pub",
+        "print_shop"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "brass paraffin oil lamp with glass chimney and frosted shade",
+      "targetTris": 900,
+      "texRes": 512,
+      "realHeightM": 0.45,
+      "collision": "capsule",
+      "status": "planned"
+    },
+    {
+      "id": "fireplace_set",
+      "class": "standard",
+      "district": [
+        "pub"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "Victorian cast-iron fireplace grate with fender, coal scuttle, poker and tongs",
+      "targetTris": 4000,
+      "texRes": 1024,
+      "realHeightM": 1.2,
+      "collision": "box",
+      "status": "planned"
+    },
+    {
+      "id": "keg_stack",
+      "class": "standard",
+      "district": [
+        "pub"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "stack of small wooden beer kegs on a stillage rack",
+      "targetTris": 2500,
+      "texRes": 1024,
+      "realHeightM": 1.2,
+      "collision": "convex",
+      "status": "planned"
+    },
+    {
+      "id": "dartboard",
+      "class": "clutter",
+      "district": [
+        "pub"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "old elm wood dartboard with wire segments, hanging on a nail",
+      "targetTris": 400,
+      "texRes": 512,
+      "realHeightM": 0.45,
+      "collision": "none",
+      "status": "planned"
+    },
+    {
+      "id": "chalkboard",
+      "class": "clutter",
+      "district": [
+        "pub"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "small wooden-framed slate chalkboard with smudged prices",
+      "targetTris": 300,
+      "texRes": 512,
+      "realHeightM": 0.6,
+      "collision": "none",
+      "status": "planned"
+    },
+    {
+      "id": "hand_press",
+      "class": "hero",
+      "district": [
+        "print_shop"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "generic early-Victorian iron hand printing press, Albion-Columbian style, eagle-free plain counterweight, bed and tympan",
+      "targetTris": 12000,
+      "texRes": 2048,
+      "realHeightM": 2.1,
+      "collision": "convex",
+      "status": "planned"
+    },
+    {
+      "id": "type_cases",
+      "class": "standard",
+      "district": [
+        "print_shop"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "wooden compositor type case cabinet with slanted drawers of metal type",
+      "targetTris": 3500,
+      "texRes": 1024,
+      "realHeightM": 1.4,
+      "collision": "box",
+      "status": "planned"
+    },
+    {
+      "id": "composing_stick",
+      "class": "clutter",
+      "district": [
+        "print_shop"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "steel printer composing stick holding a line of lead type",
+      "targetTris": 300,
+      "texRes": 512,
+      "realHeightM": 0.04,
+      "collision": "none",
+      "status": "planned"
+    },
+    {
+      "id": "ink_rollers",
+      "class": "clutter",
+      "district": [
+        "print_shop"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "pair of printing ink rollers with wooden handles on an inked slab",
+      "targetTris": 500,
+      "texRes": 512,
+      "realHeightM": 0.25,
+      "collision": "convex",
+      "status": "planned"
+    },
+    {
+      "id": "paper_stacks",
+      "class": "clutter",
+      "district": [
+        "print_shop"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "stacks of printed broadsheet paper tied with string",
+      "targetTris": 600,
+      "texRes": 512,
+      "realHeightM": 0.5,
+      "collision": "box",
+      "status": "planned"
+    },
+    {
+      "id": "drying_lines_sheets",
+      "class": "standard",
+      "district": [
+        "print_shop"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "printer drying lines strung across a room with freshly printed sheets pegged on",
+      "targetTris": 2000,
+      "texRes": 1024,
+      "realHeightM": 2.2,
+      "collision": "none",
+      "status": "planned"
+    },
+    {
+      "id": "print_desk",
+      "class": "standard",
+      "district": [
+        "print_shop"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "battered Victorian clerk desk with slanted top, ink pots and quills",
+      "targetTris": 2500,
+      "texRes": 1024,
+      "realHeightM": 1,
+      "collision": "box",
+      "status": "planned"
+    },
+    {
+      "id": "lantern_hand",
+      "class": "clutter",
+      "district": [
+        "print_shop",
+        "soho"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "Victorian tin hand lantern with horn windows and ring handle",
+      "targetTris": 800,
+      "texRes": 512,
+      "realHeightM": 0.35,
+      "collision": "capsule",
+      "status": "planned"
+    },
+    {
+      "id": "jib_crane_wooden",
+      "class": "hero",
+      "district": [
+        "riverfront"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "wooden wharf jib crane with iron gearing, winding handle, chain and hook",
+      "targetTris": 10000,
+      "texRes": 2048,
+      "realHeightM": 6,
+      "collision": "convex",
+      "status": "planned"
+    },
+    {
+      "id": "mooring_bollard",
+      "class": "clutter",
+      "district": [
+        "riverfront"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "squat cast-iron mooring bollard on wharf timbers, rope-worn",
+      "targetTris": 800,
+      "texRes": 512,
+      "realHeightM": 0.7,
+      "collision": "capsule",
+      "status": "planned"
+    },
+    {
+      "id": "mooring_ring",
+      "class": "clutter",
+      "district": [
+        "riverfront"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "heavy rusted iron mooring ring on a stone plate",
+      "targetTris": 300,
+      "texRes": 512,
+      "realHeightM": 0.25,
+      "collision": "none",
+      "status": "planned"
+    },
+    {
+      "id": "rope_coil",
+      "class": "clutter",
+      "district": [
+        "riverfront"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "coil of thick hemp ship rope, frayed end",
+      "targetTris": 1200,
+      "texRes": 512,
+      "realHeightM": 0.3,
+      "collision": "convex",
+      "status": "planned"
+    },
+    {
+      "id": "anchor",
+      "class": "standard",
+      "district": [
+        "riverfront"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "rusted iron Admiralty-pattern anchor with wooden stock",
+      "targetTris": 2500,
+      "texRes": 1024,
+      "realHeightM": 1.6,
+      "collision": "convex",
+      "status": "planned"
+    },
+    {
+      "id": "thames_lighter",
+      "class": "hero",
+      "district": [
+        "riverfront"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "Thames lighter, open flat-bottomed wooden cargo barge with tarred hull and sweeps",
+      "targetTris": 12000,
+      "texRes": 2048,
+      "realHeightM": 2.2,
+      "collision": "convex",
+      "status": "planned"
+    },
+    {
+      "id": "sailing_barge_hulk",
+      "class": "hero",
+      "district": [
+        "riverfront"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "Thames sailing barge, spritsail rigged, red-brown sails, tarred black hull, moored",
+      "targetTris": 15000,
+      "texRes": 2048,
+      "realHeightM": 18,
+      "collision": "trimesh",
+      "status": "planned",
+      "notes": "background silhouette; realHeightM is mast height"
+    },
+    {
+      "id": "shipping_crates",
+      "class": "standard",
+      "district": [
+        "riverfront"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "stack of large rough timber shipping crates with merchant stencils and iron straps",
+      "targetTris": 2500,
+      "texRes": 1024,
+      "realHeightM": 1.8,
+      "collision": "box",
+      "status": "planned"
+    },
+    {
+      "id": "tea_chests",
+      "class": "standard",
+      "district": [
+        "riverfront"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "stack of plywood tea chests with metal corner strips and East India stencils",
+      "targetTris": 2000,
+      "texRes": 1024,
+      "realHeightM": 1.2,
+      "collision": "box",
+      "status": "planned"
+    },
+    {
+      "id": "grain_sacks_wet",
+      "class": "clutter",
+      "district": [
+        "riverfront"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "heap of wet muddy hessian sacks on wharf boards",
+      "targetTris": 1400,
+      "texRes": 512,
+      "realHeightM": 0.8,
+      "collision": "convex",
+      "status": "planned"
+    },
+    {
+      "id": "gangplank",
+      "class": "standard",
+      "district": [
+        "riverfront"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "long wooden gangplank with cleats and rope handrail",
+      "targetTris": 1000,
+      "texRes": 1024,
+      "realHeightM": 0.3,
+      "collision": "box",
+      "status": "planned",
+      "notes": "height is its thickness on the ground; length about 5 m"
+    },
+    {
+      "id": "brazier",
+      "class": "standard",
+      "district": [
+        "riverfront"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "iron basket brazier on three legs with glowing coals",
+      "targetTris": 2000,
+      "texRes": 1024,
+      "realHeightM": 0.9,
+      "collision": "capsule",
+      "status": "planned"
+    },
+    {
+      "id": "ships_lantern",
+      "class": "clutter",
+      "district": [
+        "riverfront"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "copper ship lantern with red glass and ring handle, salt-stained",
+      "targetTris": 1200,
+      "texRes": 512,
+      "realHeightM": 0.5,
+      "collision": "capsule",
+      "status": "planned"
+    },
+    {
+      "id": "oars",
+      "class": "clutter",
+      "district": [
+        "riverfront"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "pair of long wooden oars lying flat",
+      "targetTris": 600,
+      "texRes": 512,
+      "realHeightM": 0.1,
+      "collision": "none",
+      "status": "planned",
+      "notes": "height is lying flat"
+    },
+    {
+      "id": "fishing_net",
+      "class": "clutter",
+      "district": [
+        "riverfront"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "heaped brown fishing net with cork floats",
+      "targetTris": 1500,
+      "texRes": 512,
+      "realHeightM": 0.4,
+      "collision": "none",
+      "status": "planned"
+    },
+    {
+      "id": "iron_chain",
+      "class": "clutter",
+      "district": [
+        "riverfront"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "heavy rusted iron mooring chain lying in mud",
+      "targetTris": 1500,
+      "texRes": 512,
+      "realHeightM": 0.15,
+      "collision": "none",
+      "status": "planned"
+    },
+    {
+      "id": "timber_piles",
+      "class": "standard",
+      "district": [
+        "riverfront"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "cluster of old weed-covered timber mooring piles sticking out of mud",
+      "targetTris": 3000,
+      "texRes": 1024,
+      "realHeightM": 3,
+      "collision": "convex",
+      "status": "planned"
+    },
+    {
+      "id": "clue_metal_cup",
+      "class": "clutter",
+      "district": [
+        "soho",
+        "clues"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "battered tin drinking cup chained to a pump, close-up quality",
+      "targetTris": 600,
+      "texRes": 512,
+      "realHeightM": 0.12,
+      "collision": "capsule",
+      "status": "planned",
+      "notes": "clue item: seen close up in inspect view"
+    },
+    {
+      "id": "clue_burnt_ledger",
+      "class": "clutter",
+      "district": [
+        "soho",
+        "clues"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "half-burnt leather ledger book, charred pages, handwritten columns",
+      "targetTris": 800,
+      "texRes": 512,
+      "realHeightM": 0.04,
+      "collision": "box",
+      "status": "planned",
+      "notes": "clue item"
+    },
+    {
+      "id": "clue_new_coins",
+      "class": "clutter",
+      "district": [
+        "soho",
+        "clues"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "small pile of new-minted 1854 Victorian pennies and shillings, shiny",
+      "targetTris": 600,
+      "texRes": 512,
+      "realHeightM": 0.01,
+      "collision": "none",
+      "status": "planned",
+      "notes": "clue item"
+    },
+    {
+      "id": "clue_hatpin",
+      "class": "clutter",
+      "district": [
+        "soho",
+        "clues"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "long Victorian hatpin with jet bead head, lying flat",
+      "targetTris": 300,
+      "texRes": 512,
+      "realHeightM": 0.02,
+      "collision": "none",
+      "status": "planned",
+      "notes": "clue item; 20 cm long, height is lying flat"
+    },
+    {
+      "id": "clue_notebook",
+      "class": "clutter",
+      "district": [
+        "soho",
+        "clues"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "small leather pocket notebook with pencil, worn corners",
+      "targetTris": 500,
+      "texRes": 512,
+      "realHeightM": 0.02,
+      "collision": "box",
+      "status": "planned",
+      "notes": "clue item"
+    },
+    {
+      "id": "clue_arsenic_packet",
+      "class": "clutter",
+      "district": [
+        "soho",
+        "clues"
+      ],
+      "source": "meshy",
+      "method": "text-to-3d",
+      "prompt": "folded paper chemist packet labelled ARSENIC POISON with red wax seal",
+      "targetTris": 300,
+      "texRes": 512,
+      "realHeightM": 0.03,
+      "collision": "box",
+      "status": "planned",
+      "notes": "clue item"
+    }
+  ]
+}

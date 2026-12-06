@@ -9,6 +9,8 @@ Capabilities in `factory-core/meshy/` (CLI/HTTP/MCP/import, like all capabilitie
 | `meshy.split {input, out, ranges[{name,start,end}], clip?, unit?, fps?, keepOriginal?, only?}` | Slice a merged clip into new clips (boundary keys interpolated, CUBICSPLINE becomes LINEAR); unused data is compacted. |
 | `meshy.rig-map {a, b?, out?}` | Compare skeletons by exact name, humanoid role (Rigify, Mixamo, UE/Unity, meshyrig) and hierarchy position; lists bones only in one rig (for example `Bone_0NN` extras) and the rest-pose delta. Emits a Godot `SkeletonProfileHumanoid` map `{profile, bones:{GodotBone: skeletonBone}, missingRequired, unmappedBones}`. |
 
+Prop batches through the Meshy MCP server (plan, credit cap, ingest into a catalogue): `docs/PROPS.md`.
+
 ## Real fixture results (Meshy rigify_basic_human exports, 2026-11-21)
 - Parkway Pete: 58 joints (fingers, no index finger), 1.7 m, faces +Z, 3 clips (Running, Walking, Boxing_Practice), 45 MB (3x 4096 textures), no idle.
 - SuperColby: 45 joints, 19 `Bone_0NN` extras (no fingers), 1.7 m, faces +Z, 5 clips, 28 MB, no idle.
