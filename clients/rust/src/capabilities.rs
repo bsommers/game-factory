@@ -3172,6 +3172,158 @@ impl Client {
     }
 }
 
+/// Input of `props.ingest`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PropsIngestInput {
+    /// the meshy_output/ directory or one containing it
+    pub dir: String,
+    /// Meshy plan tier when the models were made
+    pub plan: String,
+    /// batch-<n>.json from props.plan (limits the props and supplies results.<id>)
+    pub batch: Option<String>,
+    /// catalogue path inside the project (default assets/props/catalog.json)
+    pub catalog: Option<String>,
+    /// report matches without writing
+    pub dry_run: Option<bool>,
+    /// GLB directory inside the project (default assets/props/models)
+    pub out: Option<String>,
+    /// re-ingest props already imported
+    pub overwrite: Option<bool>,
+    /// project dir (default .)
+    pub project: Option<String>,
+    /// one of: public, private, unknown
+    pub visibility: Option<String>,
+}
+
+impl PropsIngestInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("dir".to_string(), serde_json::to_value(&self.dir).unwrap_or(Value::Null));
+        m.insert("plan".to_string(), serde_json::to_value(&self.plan).unwrap_or(Value::Null));
+        if let Some(v) = &self.batch { m.insert("batch".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.catalog { m.insert("catalog".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dry_run { m.insert("dryRun".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.out { m.insert("out".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.overwrite { m.insert("overwrite".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.visibility { m.insert("visibility".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// props.ingest: Ingest Meshy MCP downloads for a props/v1 catalogue: for each prop of the batch (or every planned/generating Meshy entry) finds its meshy_output/<folder> (results.<id>.rootTaskId or folder in the batch file, else an exact prompt match), picks the meshy_resize GLB (else remeshed > refined > model > preview), bakes the scale to realHeightM, shrinks embedded textures to texRes (ImageMagick; skipped with a warning when absent), writes <out>/<id>.glb and sets status "imported", provenance {source, taskId, plan, visibility, prompt, createdAt, licence, sourceFile, sourceSha256} and asset {file, bytes, sha256, tris, bounds, height, scale} in the catalogue, preserving its key order and formatting. plan is your Meshy plan tier (sets the licence). Deterministic; no network.
+    pub fn props_ingest(&self, input: &PropsIngestInput) -> Result<Envelope, Error> {
+        self.call("props.ingest", &input.to_json())
+    }
+}
+
+/// Input of `props.plan`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PropsPlanInput {
+    /// refuse when the estimate (with retry allowance) is above this
+    pub max_credits: f64,
+    /// Meshy model (default latest; meshy-6-lite is cheaper at 2K textures)
+    pub ai_model: Option<String>,
+    /// catalogue: a project-relative path (default assets/props/catalog.json) or the props/v1 object itself
+    pub catalog: Option<serde_json::Value>,
+    pub district: Option<String>,
+    /// return the batch without writing it
+    pub dry_run: Option<bool>,
+    pub ids: Option<Vec<String>>,
+    /// directory for batch-<n>.json inside the project (default the catalogue's directory, else assets/props)
+    pub out: Option<String>,
+    /// project dir (default .)
+    pub project: Option<String>,
+}
+
+impl PropsPlanInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("maxCredits".to_string(), serde_json::to_value(&self.max_credits).unwrap_or(Value::Null));
+        if let Some(v) = &self.ai_model { m.insert("aiModel".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.catalog { m.insert("catalog".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.district { m.insert("district".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dry_run { m.insert("dryRun".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.ids { m.insert("ids".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.out { m.insert("out".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// props.plan: Plan a Meshy MCP batch from a props/v1 catalogue (no network): selects planned source:"meshy" entries (optionally one district or a list of ids), heroes first, and gives each an ordered list of MCP tool calls: meshy_text_to_3d (or meshy_image_to_3d when a concept is given) -> meshy_text_to_3d_refine (text only) -> meshy_remesh (target_polycount = targetTris) -> meshy_resize (resize_height = realHeightM) -> meshy_download_model. Estimates credits per step and in total with a 30% retry allowance and refuses (BAD_INPUT) when the total exceeds maxCredits. Writes <out>/batch-<n>.json (n = next free number); the catalogue is not changed.
+    pub fn props_plan(&self, input: &PropsPlanInput) -> Result<Envelope, Error> {
+        self.call("props.plan", &input.to_json())
+    }
+}
+
+/// Input of `props.sheet`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PropsSheetInput {
+    /// catalogue: a project-relative path (default assets/props/catalog.json) or the props/v1 object itself
+    pub catalog: Option<serde_json::Value>,
+    pub columns: Option<i64>,
+    /// directory of the prop GLBs (default: each entry's asset.file)
+    pub dir: Option<String>,
+    pub ids: Option<Vec<String>>,
+    /// output directory inside the project (default assets/props/sheet)
+    pub out: Option<String>,
+    /// project dir (default .)
+    pub project: Option<String>,
+    /// preview size (default 384x384)
+    pub size: Option<String>,
+    pub yaw: Option<f64>,
+}
+
+impl PropsSheetInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.catalog { m.insert("catalog".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.columns { m.insert("columns".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dir { m.insert("dir".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.ids { m.insert("ids".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.out { m.insert("out".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.size { m.insert("size".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.yaw { m.insert("yaw".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// props.sheet: Render a contact sheet of the imported props of a props/v1 catalogue: one preview PNG per GLB via the project's tools/3d/glb-preview.mjs (headless Chrome, vendored three.js), an index.html grid with id, class, tris and height, and sheet.png when ImageMagick is present. Skips gracefully (ok, skipped:true, reason) when Chrome or the preview tooling is absent.
+    pub fn props_sheet(&self, input: &PropsSheetInput) -> Result<Envelope, Error> {
+        self.call("props.sheet", &input.to_json())
+    }
+}
+
+/// Input of `props.validate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PropsValidateInput {
+    /// catalogue: a project-relative path (default assets/props/catalog.json) or the props/v1 object itself
+    pub catalog: Option<serde_json::Value>,
+    /// project dir (default .)
+    pub project: Option<String>,
+}
+
+impl PropsValidateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.catalog { m.insert("catalog".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// props.validate: Validate a props/v1 prop catalogue: JSON schema (spec/v4/schemas/prop-catalog.schema.json), unique ids, class budgets (hero <= 15k tris / 2048 px, standard <= 5k / 1024, clutter <= 1.5k / 512), image-to-3d entries have a concept, Meshy prompts fit 800 characters with the style suffix, and every imported entry has provenance. Returns errors, warnings and counts by class/status/source/district.
+    pub fn props_validate(&self, input: &PropsValidateInput) -> Result<Envelope, Error> {
+        self.call("props.validate", &input.to_json())
+    }
+}
+
 /// Input of `registry.add`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct RegistryAddInput {

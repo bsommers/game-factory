@@ -1365,6 +1365,69 @@ func (c *Client) ProjectSync(ctx context.Context, in ProjectSyncInput) (*Envelop
 	return c.Call(ctx, "project.sync", in)
 }
 
+// PropsIngestInput is the input of props.ingest.
+type PropsIngestInput struct {
+	Dir        string  `json:"dir"`                  // the meshy_output/ directory or one containing it
+	Plan       string  `json:"plan"`                 // Meshy plan tier when the models were made
+	Batch      *string `json:"batch,omitempty"`      // batch-<n>.json from props.plan (limits the props and supplies results.<id>)
+	Catalog    *string `json:"catalog,omitempty"`    // catalogue path inside the project (default assets/props/catalog.json)
+	DryRun     *bool   `json:"dryRun,omitempty"`     // report matches without writing
+	Out        *string `json:"out,omitempty"`        // GLB directory inside the project (default assets/props/models)
+	Overwrite  *bool   `json:"overwrite,omitempty"`  // re-ingest props already imported
+	Project    *string `json:"project,omitempty"`    // project dir (default .)
+	Visibility *string `json:"visibility,omitempty"` // one of: public, private, unknown
+}
+
+// PropsIngest calls props.ingest: Ingest Meshy MCP downloads for a props/v1 catalogue: for each prop of the batch (or every planned/generating Meshy entry) finds its meshy_output/<folder> (results.<id>.rootTaskId or folder in the batch file, else an exact prompt match), picks the meshy_resize GLB (else remeshed > refined > model > preview), bakes the scale to realHeightM, shrinks embedded textures to texRes (ImageMagick; skipped with a warning when absent), writes <out>/<id>.glb and sets status "imported", provenance {source, taskId, plan, visibility, prompt, createdAt, licence, sourceFile, sourceSha256} and asset {file, bytes, sha256, tris, bounds, height, scale} in the catalogue, preserving its key order and formatting. plan is your Meshy plan tier (sets the licence). Deterministic; no network.
+func (c *Client) PropsIngest(ctx context.Context, in PropsIngestInput) (*Envelope, error) {
+	return c.Call(ctx, "props.ingest", in)
+}
+
+// PropsPlanInput is the input of props.plan.
+type PropsPlanInput struct {
+	MaxCredits float64  `json:"maxCredits"`        // refuse when the estimate (with retry allowance) is above this
+	AiModel    *string  `json:"aiModel,omitempty"` // Meshy model (default latest; meshy-6-lite is cheaper at 2K textures)
+	Catalog    any      `json:"catalog,omitempty"` // catalogue: a project-relative path (default assets/props/catalog.json) or the props/v1 object itself
+	District   *string  `json:"district,omitempty"`
+	DryRun     *bool    `json:"dryRun,omitempty"` // return the batch without writing it
+	Ids        []string `json:"ids,omitempty"`
+	Out        *string  `json:"out,omitempty"`     // directory for batch-<n>.json inside the project (default the catalogue's directory, else assets/props)
+	Project    *string  `json:"project,omitempty"` // project dir (default .)
+}
+
+// PropsPlan calls props.plan: Plan a Meshy MCP batch from a props/v1 catalogue (no network): selects planned source:"meshy" entries (optionally one district or a list of ids), heroes first, and gives each an ordered list of MCP tool calls: meshy_text_to_3d (or meshy_image_to_3d when a concept is given) -> meshy_text_to_3d_refine (text only) -> meshy_remesh (target_polycount = targetTris) -> meshy_resize (resize_height = realHeightM) -> meshy_download_model. Estimates credits per step and in total with a 30% retry allowance and refuses (BAD_INPUT) when the total exceeds maxCredits. Writes <out>/batch-<n>.json (n = next free number); the catalogue is not changed.
+func (c *Client) PropsPlan(ctx context.Context, in PropsPlanInput) (*Envelope, error) {
+	return c.Call(ctx, "props.plan", in)
+}
+
+// PropsSheetInput is the input of props.sheet.
+type PropsSheetInput struct {
+	Catalog any      `json:"catalog,omitempty"` // catalogue: a project-relative path (default assets/props/catalog.json) or the props/v1 object itself
+	Columns *int64   `json:"columns,omitempty"`
+	Dir     *string  `json:"dir,omitempty"` // directory of the prop GLBs (default: each entry's asset.file)
+	Ids     []string `json:"ids,omitempty"`
+	Out     *string  `json:"out,omitempty"`     // output directory inside the project (default assets/props/sheet)
+	Project *string  `json:"project,omitempty"` // project dir (default .)
+	Size    *string  `json:"size,omitempty"`    // preview size (default 384x384)
+	Yaw     *float64 `json:"yaw,omitempty"`
+}
+
+// PropsSheet calls props.sheet: Render a contact sheet of the imported props of a props/v1 catalogue: one preview PNG per GLB via the project's tools/3d/glb-preview.mjs (headless Chrome, vendored three.js), an index.html grid with id, class, tris and height, and sheet.png when ImageMagick is present. Skips gracefully (ok, skipped:true, reason) when Chrome or the preview tooling is absent.
+func (c *Client) PropsSheet(ctx context.Context, in PropsSheetInput) (*Envelope, error) {
+	return c.Call(ctx, "props.sheet", in)
+}
+
+// PropsValidateInput is the input of props.validate.
+type PropsValidateInput struct {
+	Catalog any     `json:"catalog,omitempty"` // catalogue: a project-relative path (default assets/props/catalog.json) or the props/v1 object itself
+	Project *string `json:"project,omitempty"` // project dir (default .)
+}
+
+// PropsValidate calls props.validate: Validate a props/v1 prop catalogue: JSON schema (spec/v4/schemas/prop-catalog.schema.json), unique ids, class budgets (hero <= 15k tris / 2048 px, standard <= 5k / 1024, clutter <= 1.5k / 512), image-to-3d entries have a concept, Meshy prompts fit 800 characters with the style suffix, and every imported entry has provenance. Returns errors, warnings and counts by class/status/source/district.
+func (c *Client) PropsValidate(ctx context.Context, in PropsValidateInput) (*Envelope, error) {
+	return c.Call(ctx, "props.validate", in)
+}
+
 // RegistryAddInput is the input of registry.add.
 type RegistryAddInput struct {
 	Source string  `json:"source"`         // owner/repo[@ref] or local path
