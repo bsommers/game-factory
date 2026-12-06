@@ -2,18 +2,22 @@
 // Headless Chrome screenshot/driver (zero deps): CDP over Node's built-in WebSocket.
 // node tools/shot.mjs --url "/index.html?autostart=1" --out out/shots/x.png [--size 1280x720] [--wait-for "<js>"] [--wait ms]
 //   [--eval "<js>"] [--keys "w:800,ArrowLeft:300"] [--click x,y] [--frames N --interval ms] [--timeout ms] [--strict]
-//   [--touch] [--gpu vulkan|gl|swiftshader|none] [--chrome path]
+//   [--touch] [--gpu vulkan|gl|swiftshader|none (default: vulkan on Linux, none elsewhere)] [--chrome path|$CHROME]
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { startStatic, REPO_ROOT } from './serve.mjs';
+import { findChrome } from './find-chrome.mjs';
 
 const SCRATCH = process.env.SCRATCH || path.join(os.tmpdir(), 'game-shot');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// Vulkan ANGLE is the fast headless path on Linux; macOS and Windows fail with it, so they keep Chrome's own default (Metal/D3D).
+export const DEFAULT_GPU = process.platform === 'linux' ? 'vulkan' : 'none';
+
 function parseArgs(argv) {
-  const o = { size: '1280x720', wait: 0, timeout: 30000, frames: 1, interval: 500, gpu: 'vulkan', strict: false, keys: '' };
+  const o = { size: '1280x720', wait: 0, timeout: 30000, frames: 1, interval: 500, gpu: DEFAULT_GPU, strict: false, keys: '' };
   const flags = new Set(['strict', 'help', 'touch']);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -113,7 +117,7 @@ async function main() {
 
     fs.mkdirSync(SCRATCH, { recursive: true });
     profile = fs.mkdtempSync(path.join(fs.existsSync(SCRATCH) ? SCRATCH : os.tmpdir(), 'shot-profile-'));
-    const chromeBin = o.chrome ?? ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'].map(n => ['/usr/bin/', '/usr/local/bin/'].map(d => d + n).find(p => fs.existsSync(p))).find(Boolean) ?? 'google-chrome';
+    const chromeBin = o.chrome ?? findChrome() ?? 'google-chrome';
     const args = ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check',
       '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
       '--autoplay-policy=no-user-gesture-required', '--hide-scrollbars', '--mute-audio', '--disable-extensions', '--disable-sync',

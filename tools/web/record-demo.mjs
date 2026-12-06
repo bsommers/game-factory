@@ -170,7 +170,7 @@ async function main() {
   try { o = parseArgs(process.argv.slice(2)); } catch (e) { console.error('record-demo: ' + e.message + '\n' + HELP); return 2; }
   if (o.help) { console.log(HELP); return 0; }
   if (!need('ffmpeg')) { console.error('record-demo: ffmpeg not found'); return 1; }
-  const chromeBin = o.chrome ?? ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'].map(n => ['/usr/bin/', '/usr/local/bin/'].map(d => d + n).find(p => fs.existsSync(p))).find(Boolean);
+  const chromeBin = o.chrome ?? (await import('./find-chrome.mjs')).findChrome();
   if (!chromeBin || !fs.existsSync(chromeBin)) { console.error('record-demo: Chrome/Chromium not found (use --chrome PATH)'); return 1; }
   const { startStatic, REPO_ROOT } = await import('./serve.mjs');
   const outRoot = path.join(REPO_ROOT, 'out'); fs.mkdirSync(outRoot, { recursive: true });
