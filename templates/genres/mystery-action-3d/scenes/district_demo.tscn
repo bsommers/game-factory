@@ -1,0 +1,101 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/look/look_apply.gd" id="1_look"]
+
+[sub_resource type="Environment" id="Environment_gaslight"]
+background_mode = 1
+background_color = Color(0.106, 0.141, 0.188, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.106, 0.141, 0.188, 1)
+ambient_light_energy = 0.35
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.035
+volumetric_fog_albedo = Color(0.431, 0.498, 0.525, 1)
+volumetric_fog_anisotropy = 0.6
+volumetric_fog_length = 64.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_street"]
+size = Vector2(40, 40)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cobbles"]
+albedo_color = Color(0.227, 0.204, 0.184, 1)
+roughness = 0.35
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_street"]
+size = Vector3(40, 0.2, 40)
+
+[sub_resource type="SphereMesh" id="SphereMesh_lamphead"]
+radius = 0.15
+height = 0.3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lamphead"]
+emission_enabled = true
+emission = Color(1, 0.706, 0.353, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="FogMaterial" id="FogMaterial_bank"]
+density = 0.4
+albedo = Color(0.431, 0.498, 0.525, 1)
+
+[node name="DistrictDemo" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_gaslight")
+script = ExtResource("1_look")
+look_path = "res://data/look/victorian-gaslight.json"
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 20, 0)
+light_color = Color(0.616, 0.706, 0.847, 1)
+light_energy = 0.08
+shadow_enabled = true
+directional_shadow_max_distance = 60.0
+
+[node name="Street" type="StaticBody3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Street"]
+mesh = SubResource("PlaneMesh_street")
+surface_material_override/0 = SubResource("StandardMaterial3D_cobbles")
+
+[node name="Collision" type="CollisionShape3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("BoxShape3D_street")
+
+[node name="GasLampA" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.2, 2)
+light_color = Color(1, 0.706, 0.353, 1)
+light_energy = 1.2
+light_temperature = 2000.0
+light_volumetric_fog_energy = 2.5
+shadow_enabled = true
+omni_range = 8.0
+
+[node name="Head" type="MeshInstance3D" parent="GasLampA"]
+mesh = SubResource("SphereMesh_lamphead")
+surface_material_override/0 = SubResource("StandardMaterial3D_lamphead")
+
+[node name="GasLampB" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.2, -6)
+light_color = Color(1, 0.706, 0.353, 1)
+light_energy = 1.2
+light_temperature = 2000.0
+light_volumetric_fog_energy = 2.5
+shadow_enabled = true
+omni_range = 8.0
+
+[node name="Head" type="MeshInstance3D" parent="GasLampB"]
+mesh = SubResource("SphereMesh_lamphead")
+surface_material_override/0 = SubResource("StandardMaterial3D_lamphead")
+
+[node name="FogBank" type="FogVolume" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -10)
+size = Vector3(30, 3, 8)
+shape = 3
+material = SubResource("FogMaterial_bank")
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 6)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.966, 0.259, 0, -0.259, 0.966, 0, 2.5, 12)
+current = true

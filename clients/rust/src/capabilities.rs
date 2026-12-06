@@ -407,6 +407,163 @@ impl Client {
     }
 }
 
+/// Input of `buildings.bake`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct BuildingsBakeInput {
+    /// [{id?, block?, origin?:[x,y,z], rotY?, placements}] in building-local space
+    pub buildings: Option<Vec<serde_json::Value>>,
+    /// kit.json object (or its "modules" map); default: the built-in catalogue
+    pub kit: Option<serde_json::Value>,
+    /// path to a kit.json (relative to project); alternative to kit
+    pub kit_file: Option<String>,
+    /// lots with origin/rotY/block; the grammar runs for each
+    pub lots: Option<Vec<serde_json::Value>>,
+    /// file stem (default district)
+    pub name: Option<String>,
+    /// directory inside the project (default assets/buildings/baked)
+    pub out: Option<String>,
+    pub overwrite: Option<bool>,
+    /// one building at the origin
+    pub placements: Option<Vec<serde_json::Value>>,
+    /// project dir (default .)
+    pub project: Option<String>,
+    pub skip_validate: Option<bool>,
+}
+
+impl BuildingsBakeInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.buildings { m.insert("buildings".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.kit { m.insert("kit".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.kit_file { m.insert("kitFile".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.lots { m.insert("lots".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.name { m.insert("name".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.out { m.insert("out".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.overwrite { m.insert("overwrite".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.placements { m.insert("placements".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.skip_validate { m.insert("skipValidate".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// buildings.bake: Merge building placements per block into a MultiMesh manifest for Godot: <out>/<name>.buildings.json (per block: AABB and one entry per mesh key with instance transforms [x,y,z,rotY,custom], GLB file and LOD/collision node names; one collision box per building) plus <name>.BAKE.md with loading instructions. Input: lots (run the grammar), buildings [{id,block,origin,rotY,placements}], or one placements list. Validates first; output is byte-identical for the same input.
+    pub fn buildings_bake(&self, input: &BuildingsBakeInput) -> Result<Envelope, Error> {
+        self.call("buildings.bake", &input.to_json())
+    }
+}
+
+/// Input of `buildings.facade`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct BuildingsFacadeInput {
+    /// building lot: {footprint:{w,d}, storeys, style, seed, id?, origin?:[x,y,z], rotY?:0|90|180|270, block?} (spec/v4/schemas/building-lot.schema.json)
+    pub lot: serde_json::Value,
+    /// kit.json object (or its "modules" map); default: the built-in catalogue
+    pub kit: Option<serde_json::Value>,
+    /// path to a kit.json (relative to project); alternative to kit
+    pub kit_file: Option<String>,
+    /// project dir (default .)
+    pub project: Option<String>,
+    /// omit the placement list (counts, look and hash only)
+    pub summary: Option<bool>,
+}
+
+impl BuildingsFacadeInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("lot".to_string(), serde_json::to_value(&self.lot).unwrap_or(Value::Null));
+        if let Some(v) = &self.kit { m.insert("kit".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.kit_file { m.insert("kitFile".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.summary { m.insert("summary".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// buildings.facade: Facade grammar: turn a building lot {footprint:{w,d}, storeys, style (georgian_terrace|early_victorian_shop|warehouse|workhouse), seed} into a deterministic module placement list [{module,x,y,z,rotY,variant,custom?}] on the 0.5 m grid (ground storey 3.6 m, upper 3.2 m): walls, corners, string courses, cornice, parapet, slate roof, gables, chimneys, area railings. Same seed gives byte-identical JSON.
+    pub fn buildings_facade(&self, input: &BuildingsFacadeInput) -> Result<Envelope, Error> {
+        self.call("buildings.facade", &input.to_json())
+    }
+}
+
+/// Input of `buildings.kit-gen`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct BuildingsKitGenInput {
+    /// blender executable; when given it must exist (default: $BLENDER, PATH, /snap/bin/blender)
+    pub blender: Option<String>,
+    pub dry_run: Option<bool>,
+    /// default blender
+    pub engine: Option<String>,
+    /// LOD levels per mesh (default 3)
+    pub lods: Option<i64>,
+    /// directory inside the project for kit.json and kit/*.glb (default assets/buildings)
+    pub out: Option<String>,
+    pub overwrite: Option<bool>,
+    pub project: Option<String>,
+    /// module subset to emit (default all)
+    pub style: Option<String>,
+    pub timeout_ms: Option<i64>,
+}
+
+impl BuildingsKitGenInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.blender { m.insert("blender".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dry_run { m.insert("dryRun".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.engine { m.insert("engine".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.lods { m.insert("lods".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.out { m.insert("out".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.overwrite { m.insert("overwrite".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.style { m.insert("style".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.timeout_ms { m.insert("timeoutMs".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// buildings.kit-gen: Generate the modular brick building kit: one GLB per module (LOD0-2 plus a convex collision box per mesh, material slots brick/stucco/stone/wood/glass/iron/slate, UVs on a 0.5 m grid) and kit.json (catalogue: bounds, sockets, LODs, materials). engine "blender" runs Blender headless (tools/buildings/kit_gen.py) and fails with NOT_AVAILABLE when Blender is missing; engine "node" writes the same geometry with the built-in GLB writer. dryRun reports the plan only.
+    pub fn buildings_kit_gen(&self, input: &BuildingsKitGenInput) -> Result<Envelope, Error> {
+        self.call("buildings.kit-gen", &input.to_json())
+    }
+}
+
+/// Input of `buildings.validate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct BuildingsValidateInput {
+    /// kit.json object (or its "modules" map); default: the built-in catalogue
+    pub kit: Option<serde_json::Value>,
+    /// path to a kit.json (relative to project); alternative to kit
+    pub kit_file: Option<String>,
+    /// building lot: {footprint:{w,d}, storeys, style, seed, id?, origin?:[x,y,z], rotY?:0|90|180|270, block?} (spec/v4/schemas/building-lot.schema.json)
+    pub lot: Option<serde_json::Value>,
+    /// placement list (buildings.facade data.placements)
+    pub placements: Option<Vec<serde_json::Value>>,
+    /// project dir (default .)
+    pub project: Option<String>,
+}
+
+impl BuildingsValidateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.kit { m.insert("kit".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.kit_file { m.insert("kitFile".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.lot { m.insert("lot".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.placements { m.insert("placements".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// buildings.validate: Validate building placements: 0.5 m grid alignment, wall rows tiling every face with no gaps or overlaps (edge sockets meet), storeys stacked at 3.6/3.2 m, ground-only modules (doors, shopfronts) only on the ground floor, trims on their lines, roof covering the plan once, street furniture not overlapping. Pass placements (optionally with their lot) or just a lot to validate the grammar output.
+    pub fn buildings_validate(&self, input: &BuildingsValidateInput) -> Result<Envelope, Error> {
+        self.call("buildings.validate", &input.to_json())
+    }
+}
+
 /// Input of `camera3d.simulate`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Camera3dSimulateInput {
@@ -2587,6 +2744,85 @@ impl Client {
     }
 }
 
+/// Input of `mystery.simulate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct MysterySimulateInput {
+    /// mystery/v1 case (spec/v4/schemas/mystery-case.schema.json)
+    pub case: Option<serde_json::Value>,
+    /// paths to dialog .json files (relative to project)
+    pub dialog_files: Option<Vec<String>>,
+    /// dialog/v1 documents whose reveals count as clue sources
+    pub dialogs: Option<Vec<serde_json::Value>>,
+    /// path to a case .json (relative to project)
+    pub file: Option<String>,
+    /// chance the bot prefers a new action (default 0.85)
+    pub focus: Option<f64>,
+    /// include each run's action trail
+    pub full: Option<bool>,
+    pub max_steps: Option<i64>,
+    pub project: Option<String>,
+    /// seed list, or N for seeds 1..N (default 8)
+    pub seeds: Option<serde_json::Value>,
+    pub talk_repeats: Option<i64>,
+}
+
+impl MysterySimulateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.case { m.insert("case".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dialog_files { m.insert("dialogFiles".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dialogs { m.insert("dialogs".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.file { m.insert("file".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.focus { m.insert("focus".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.full { m.insert("full".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.max_steps { m.insert("maxSteps".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.seeds { m.insert("seeds".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.talk_repeats { m.insert("talkRepeats".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// mystery.simulate: Seeded abstract investigator bot: explores locations, examines clue spots, talks (walking dialog choices and presses), attempts deductions (wrong links cost composure) and accuses. Reports solved runs, min/max/mean steps to solve, dead ends (an action that made clues or facts permanently unobtainable), soft-locks (the solution became unreachable or no action left) and timeouts. Deterministic per seed.
+    pub fn mystery_simulate(&self, input: &MysterySimulateInput) -> Result<Envelope, Error> {
+        self.call("mystery.simulate", &input.to_json())
+    }
+}
+
+/// Input of `mystery.validate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct MysteryValidateInput {
+    /// mystery/v1 case (spec/v4/schemas/mystery-case.schema.json)
+    pub case: Option<serde_json::Value>,
+    /// paths to dialog .json files (relative to project)
+    pub dialog_files: Option<Vec<String>>,
+    /// dialog/v1 documents whose reveals count as clue sources
+    pub dialogs: Option<Vec<serde_json::Value>>,
+    /// path to a case .json (relative to project)
+    pub file: Option<String>,
+    pub project: Option<String>,
+}
+
+impl MysteryValidateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.case { m.insert("case".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dialog_files { m.insert("dialogFiles".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dialogs { m.insert("dialogs".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.file { m.insert("file".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// mystery.validate: Validate a mystery/v1 case graph: schema, references, no deduction cycles, every clue has a source (a clue spot or a reveals in the supplied dialogs), every gating fact (gates a location, NPC or accusation) has at least 2 independent routes (minimal clue sets, neither a subset of the other), and every accusation is reachable. Returns errors and warnings with paths, the routes per gating fact and the reachable sets.
+    pub fn mystery_validate(&self, input: &MysteryValidateInput) -> Result<Envelope, Error> {
+        self.call("mystery.validate", &input.to_json())
+    }
+}
+
 /// Input of `nav.bake`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct NavBakeInput {
@@ -2729,7 +2965,7 @@ impl Client {
 pub struct ProjectNewInput {
     /// target directory (must not exist)
     pub dir: String,
-    /// web only: genre overlay that makes the scaffold a small PLAYABLE game of that genre and applies its style: brawler-2.5d (playable 2.5D beat-em-up: brawler25d sim + bot, vector placeholder characters, one level, toon-2.5d-brawler style (docs/GENRE-BRAWLER-25D.md)); fighter-2.5d (playable 2.5D versus fighter: fighter2d sim + fighter-cpu opponent + bot, two procedural GLB mannequins posed by pose-lib on vendored three.js, a 2-match ladder, fighter-2.5d style (docs/GENRE-FIGHTER-25D.md))
+    /// genre overlay that starts the game from a genre template and applies its style. Web genres need web:true; Godot genres (engine godot) take no web/lang and overlay the godot-action3d scaffold: brawler-2.5d [web] (playable 2.5D beat-em-up: brawler25d sim + bot, vector placeholder characters, one level, toon-2.5d-brawler style (docs/GENRE-BRAWLER-25D.md)); fighter-2.5d [web] (playable 2.5D versus fighter: fighter2d sim + fighter-cpu opponent + bot, two procedural GLB mannequins posed by pose-lib on vendored three.js, a 2-match ladder, fighter-2.5d style (docs/GENRE-FIGHTER-25D.md)); mystery-action-3d [godot] (Godot 4.7 third-person investigation + action skeleton on godot-action3d: casebook autoload, look/v1 applier (volumetric fog, glow, tonemap, SSR/SSAO/SDFGI), fog-lit demo district, sample mystery/v1 case and dialog/v1 interview, victorian-gaslight style (docs/GENRE-MYSTERY-ACTION-3D.md))
     pub genre: Option<String>,
     /// web only: kit names to copy (same as with "kits=a,b")
     pub kits: Option<Vec<String>>,
@@ -3571,6 +3807,162 @@ impl Client {
     /// swarm.track: Append a progress event for an agent (start|progress|done|blocked|failed|note), or record a check.
     pub fn swarm_track(&self, input: &SwarmTrackInput) -> Result<Envelope, Error> {
         self.call("swarm.track", &input.to_json())
+    }
+}
+
+/// Input of `textures.audit`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct TexturesAuditInput {
+    pub budgets: Option<serde_json::Value>,
+    /// texture folder (scanned recursively, 5 levels)
+    pub dir: Option<String>,
+    /// a MANIFEST.json; its folder is audited
+    pub manifest: Option<String>,
+    /// base dir for relative paths (default .)
+    pub project: Option<String>,
+}
+
+impl TexturesAuditInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.budgets { m.insert("budgets".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dir { m.insert("dir".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.manifest { m.insert("manifest".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// textures.audit: Audit a texture folder or MANIFEST.json: resolution budgets (2k target, 4k max), power-of-two sizes, missing maps (albedo/normal/rough; variants exempt), licence recorded in a MANIFEST.json, maps of mismatched size, and the normal convention (DirectX vs OpenGL guessed from a green-channel derivative statistic; reported as a warning). Fails with TASK_FAILED when there are errors.
+    pub fn textures_audit(&self, input: &TexturesAuditInput) -> Result<Envelope, Error> {
+        self.call("textures.audit", &input.to_json())
+    }
+}
+
+/// Input of `textures.fetch`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct TexturesFetchInput {
+    /// resolve slugs through the APIs and report what would be downloaded; writes nothing
+    pub dry_run: Option<bool>,
+    /// re-download sets that are already on disk
+    pub force: Option<bool>,
+    /// with preset: fetch only these set names
+    pub only: Option<Vec<String>>,
+    /// output dir (default assets/textures)
+    pub out: Option<String>,
+    /// named set list from factory-core/textures/presets (e.g. victorian-london)
+    pub preset: Option<String>,
+    /// base dir for relative paths (default .)
+    pub project: Option<String>,
+    /// default 2k (or the preset res); falls back to lower, then higher, per map
+    pub res: Option<String>,
+    /// texture sets to fetch (or use preset)
+    pub sets: Option<Vec<serde_json::Value>>,
+}
+
+impl TexturesFetchInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.dry_run { m.insert("dryRun".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.force { m.insert("force".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.only { m.insert("only".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.out { m.insert("out".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.preset { m.insert("preset".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.res { m.insert("res".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.sets { m.insert("sets".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// textures.fetch: Fetch CC0 PBR texture sets from Poly Haven or ambientCG into <out>/<name>/<name>_{albedo,normal_gl,rough,ao,height}.<ext> with MANIFEST.json (licence CC0, source URL, slug used, sha256 per file, failed[]). Several fallback slugs per set; idempotent (sets already on disk with matching hashes are reused). Network only to api.polyhaven.com, dl.polyhaven.org, ambientcg.com, acg-download.struffelproductions.com. Presets: victorian-london.
+    pub fn textures_fetch(&self, input: &TexturesFetchInput) -> Result<Envelope, Error> {
+        self.call("textures.fetch", &input.to_json())
+    }
+}
+
+/// Input of `textures.from-image`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct TexturesFromImageInput {
+    /// source image (png, jpg, tga, tiff, webp, bmp)
+    pub image: String,
+    /// output dir
+    pub out: String,
+    /// blend ramp width as a fraction of the half tile (default 0.5)
+    pub blend: Option<f64>,
+    /// set name (default: image file name)
+    pub name: Option<String>,
+    /// default 2
+    pub normal_strength: Option<f64>,
+    pub overwrite: Option<bool>,
+    /// base dir for relative paths (default .)
+    pub project: Option<String>,
+    /// output size (default 1024)
+    pub size: Option<String>,
+    /// make it seamless (default true); false = the image already tiles
+    pub tileable: Option<bool>,
+}
+
+impl TexturesFromImageInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("image".to_string(), serde_json::to_value(&self.image).unwrap_or(Value::Null));
+        m.insert("out".to_string(), serde_json::to_value(&self.out).unwrap_or(Value::Null));
+        if let Some(v) = &self.blend { m.insert("blend".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.name { m.insert("name".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.normal_strength { m.insert("normalStrength".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.overwrite { m.insert("overwrite".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.size { m.insert("size".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.tileable { m.insert("tileable".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// textures.from-image: EXPERIMENTAL. Turn one photo or generated image into a seamless PBR set: centre crop to a power-of-two square, offset-and-blend tiling (per axis), normal_gl from a Sobel of the luma height, AO and roughness estimates. Writes <out>/<name>_{albedo,normal_gl,rough,ao,height}.png and <name>_FROM-IMAGE.json (seam scores before/after). Needs ImageMagick to decode anything but a PNG already at the target size.
+    pub fn textures_from_image(&self, input: &TexturesFromImageInput) -> Result<Envelope, Error> {
+        self.call("textures.from-image", &input.to_json())
+    }
+}
+
+/// Input of `textures.variant`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct TexturesVariantInput {
+    pub kinds: Vec<String>,
+    /// directory holding the set (<name>_albedo.* plus optional _rough/_ao/_height)
+    pub set: String,
+    /// set name when the directory holds several sets
+    pub name: Option<String>,
+    /// output dir (default <set>/variants)
+    pub out: Option<String>,
+    pub overwrite: Option<bool>,
+    /// optional overrides: {seed, wet:{darken,pow,saturation,roughScale,roughFloor}, soot:{strength,streakCoverage,topBias}, damp:{heightMeters,tileMeters,strength,roughDrop}, grime:{strength,gamma}}. Defaults: {"seed":1,"wet":{"darken":0.78,"pow":1.25,"saturation":112,"roughScale":0.45,"roughFloor":0.04},"soot":{"strength":0.65,"streakCoverage":0.45,"topBias":0.7},"damp":{"heightMeters":1,"tileMeters":2,"strength":0.45,"roughDrop":0.3},"grime":{"strength":0.55,"gamma":1.6}}
+    pub params: Option<serde_json::Value>,
+    /// base dir for relative paths (default .)
+    pub project: Option<String>,
+}
+
+impl TexturesVariantInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("kinds".to_string(), serde_json::to_value(&self.kinds).unwrap_or(Value::Null));
+        m.insert("set".to_string(), serde_json::to_value(&self.set).unwrap_or(Value::Null));
+        if let Some(v) = &self.name { m.insert("name".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.out { m.insert("out".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.overwrite { m.insert("overwrite".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.params { m.insert("params".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// textures.variant: Bake procedural weathering variants of a PBR set with ImageMagick: wet (darker albedo, roughness drop), soot (vertical streak multiply mask), grime (AO-weighted cavity darkening), damp (rising-damp gradient up to ~1 m). Seeded and deterministic: same inputs + same ImageMagick build = same bytes. Writes <out>/<name>_<kind>_{albedo,rough,mask}.png and VARIANTS.json.
+    pub fn textures_variant(&self, input: &TexturesVariantInput) -> Result<Envelope, Error> {
+        self.call("textures.variant", &input.to_json())
     }
 }
 

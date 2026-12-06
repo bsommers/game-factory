@@ -42,6 +42,7 @@ const (
 	ErrInvalidTheme      = "INVALID_THEME"
 	ErrLicenseBlocked    = "LICENSE_BLOCKED"
 	ErrMissingTemplate   = "MISSING_TEMPLATE"
+	ErrNotAvailable      = "NOT_AVAILABLE"
 	ErrNotFetched        = "NOT_FETCHED"
 	ErrNotFound          = "NOT_FOUND"
 	ErrNoLock            = "NO_LOCK"

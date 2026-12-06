@@ -22,6 +22,7 @@ Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https:/
 | `examples/ratops/` | Real specimens: SWARM.md manifest, procedural Blender character/prop builders, audio synth, level converter |
 | `docs/MODELS.md` | Generate/export 3D models (obj, stl, ply, glb/gltf, 3mf) for printing, Blender, engines: `models.*` capabilities, mesh library |
 | `docs/PROPS.md` | Prop catalogues (`props/v1`): `props.validate/plan/ingest/sheet`, Meshy MCP batches with credit caps, seed list `examples/baby-lewis/props.catalog.json` |
+| `docs/BUILDINGS.md` | Modular brick building kit (Blender or Node GLBs + `kit.json`), facade grammar for four period styles, validator, per-block MultiMesh bake: `buildings.*` |
 | `docs/LEARNINGS.md` | Mistakes and fixes from the first build |
 | `docs/LEARNINGS-PAWFALL.md` | Mistakes and fixes from the PawFall web-game swarm |
 | `docs/LEARNINGS-CHEESEMAGEDDON.md` | Bevy 0.20 API changes, Solari RT, headless GPU shots, cost routing from the Rust FPS swarm |
@@ -40,6 +41,7 @@ Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https:/
 | `src/lore/lore.json`, `tools/validate-lore.mjs` | game lore convention `lore/v1` (world + characters with owned `art[]`); the validator checks it against `ART`, and the library adapter reuses the descriptions |
 | `templates/genres/brawler-2.5d/`, `src/lib/{brawler25d,view25d,vec-toon,biped-rig}.js` | `--genre brawler-2.5d`: playable 2.5D beat-em-up overlay (sim, bot, renderer, level, style `toon-2.5d-brawler`); see docs/GENRE-BRAWLER-25D.md and docs/LEARNINGS-CLUBPHARMACY.md |
 | `templates/genres/fighter-2.5d/`, `src/lib/{fighter2d,fighter-cpu}.js` | `--genre fighter-2.5d`: playable 2.5D versus fighter overlay (two procedural GLB mannequins posed by pose-lib on vendored three.js, CPU opponent, bot, 2-match ladder, versus mode, HUD, style `fighter-2.5d`); see docs/GENRE-FIGHTER-25D.md |
+| `templates/genres/mystery-action-3d/` (`genre.json` `engine: godot`), `styles/presets/victorian-gaslight/` | `--genre mystery-action-3d` (no `--web`): Godot 4.7 third-person investigation skeleton, Godot project in `game/` on `templates/godot-action3d` (Casebook autoload, look/v1 applier for volumetric fog/glow/AgX/SSR/SSAO/SDFGI, fog-lit demo district, sample mystery/v1 case and dialog/v1 interview, style `victorian-gaslight`); see docs/GENRE-MYSTERY-ACTION-3D.md |
 | `tools/menu-smoke.mjs`, `src/ui/touch.js` | menu click-through smoke (headless Chrome, `--strict`); touch controls (floating stick, hold zone, tap buttons) |
 | `scripts/verify.sh` (`npm run verify`) | post-build gate: lint:imports, tests, validate every `src/levels/*.json`, botplay each level |
 | `web.*` capabilities | `web.validate-level`, `web.botplay`, `web.sheet`, `web.verify`, `web.serve` drive the tools above through CLI (`factory call`), HTTP, MCP and the generated clients; they run the *project's own* `tools/*.mjs`, so a game can customise them |

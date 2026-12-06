@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://game-factory/spec/v4/schemas/building-kit.schema.json",
+  "title": "building kit catalogue (kit.json)",
+  "description": "Written by buildings.kit-gen next to kit/<module>.glb. One GLB per module; each mesh (module x variant x storey height) has LOD nodes and a convex collision node. Units metres, +Y up, facades face +Z, modules run along +X from their origin.",
+  "type": "object",
+  "required": ["format", "units", "up", "front", "grid", "storey", "groundStorey", "lods", "materials", "modules"],
+  "additionalProperties": true,
+  "properties": {
+    "format": { "const": "building-kit/v1" },
+    "style": { "type": "string", "enum": ["all", "georgian_terrace", "early_victorian_shop", "warehouse", "workhouse"] },
+    "engine": { "type": "string", "enum": ["blender", "node"] },
+    "generator": { "type": "string" },
+    "units": { "const": "m" }, "up": { "const": "+Y" }, "front": { "const": "+Z" },
+    "grid": { "const": 0.5 }, "storey": { "const": 3.2 }, "groundStorey": { "const": 3.6 },
+    "lods": { "type": "integer", "minimum": 1, "maximum": 3 },
+    "uv": { "type": "object", "properties": { "metresPerUnit": { "type": "number" }, "rule": { "type": "string" } } },
+    "materials": {
+      "type": "object", "required": ["brick", "stucco", "stone", "wood", "glass", "iron", "slate"],
+      "additionalProperties": { "type": "object", "required": ["color"], "properties": { "color": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 4, "maxItems": 4 }, "roughness": { "type": "number" }, "metallic": { "type": "number" } } }
+    },
+    "modules": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "required": ["layer", "variants", "file", "meshes"],
+        "properties": {
+          "layer": { "type": "string", "enum": ["wall", "corner", "trim", "gable", "roof", "roofcap", "chimney", "street", "attach"] },
+          "width": { "type": "number", "minimum": 0 },
+          "heights": { "type": "array", "items": { "type": "number" } },
+          "groundOnly": { "type": "boolean" },
+          "variants": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "file": { "type": "string", "pattern": "^kit/[a-z0-9_]+\\.glb$" },
+          "summary": { "type": "string" },
+          "meshes": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "required": ["key", "variant", "height", "bounds", "nodes", "tris", "materials", "sockets"],
+              "properties": {
+                "key": { "type": "string", "pattern": "^[a-z0-9_]+\\|[A-Za-z0-9_]+\\|h[0-9]+$" },
+                "variant": { "type": "string" }, "height": { "type": "number" },
+                "bounds": { "type": "object", "required": ["min", "max"], "properties": { "min": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }, "max": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 } } },
+                "nodes": { "type": "object", "required": ["lods", "collision"], "properties": { "lods": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 3 }, "collision": { "type": "string", "pattern": "-convcolonly$" } } },
+                "tris": { "type": "array", "items": { "type": "integer", "minimum": 1 } },
+                "materials": { "type": "array", "items": { "type": "string", "enum": ["brick", "stucco", "stone", "wood", "glass", "iron", "slate"] } },
+                "sockets": { "type": "array", "items": { "type": "object", "required": ["name", "pos", "type"], "properties": { "name": { "type": "string" }, "pos": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }, "type": { "type": "string" } } } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

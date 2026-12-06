@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "count": 37,
+  "count": 41,
   "skills": [
     {
       "name": "add-fx",
@@ -388,6 +388,71 @@
         "street",
         "up",
         "wave"
+      ]
+    },
+    {
+      "name": "brick-buildings",
+      "description": "Build period brick streets from a modular kit and a facade grammar, skinned with sooted PBR brick and interior-mapped windows.",
+      "triggers": [
+        "brick buildings",
+        "victorian street",
+        "terraced houses",
+        "building kit",
+        "facades",
+        "warehouse",
+        "georgian terrace",
+        "shopfront",
+        "workhouse",
+        "modular buildings",
+        "multimesh district"
+      ],
+      "needs": [
+        "Blender 4.x+ (or engine node)",
+        "Node 22+",
+        "Godot 4.x"
+      ],
+      "outputs": [
+        "assets/buildings/kit/*.glb",
+        "assets/buildings/kit.json",
+        "assets/buildings/baked/*.buildings.json"
+      ],
+      "model": "sonnet",
+      "cost": "medium",
+      "capabilities": [
+        "buildings.kit-gen",
+        "buildings.facade",
+        "buildings.validate",
+        "buildings.bake"
+      ],
+      "kits": [],
+      "file": "brick-buildings.md",
+      "commands": [],
+      "steps": [
+        "`buildings.kit-gen {\"lods\":3}` on the build host (Blender headless); without Blender pass `\"engine\":\"node\"`. Check `verified` in the result.",
+        "Author lots `{id, footprint:{w,d}, storeys, style, seed, origin, rotY, block}`; `buildings.facade {lot}` previews the placements, look and counts.",
+        "`buildings.validate {lot}` (or `{placements, lot}` after hand edits), then `buildings.bake {lots, kitFile:\"assets/buildings/kit.json\", name:\"soho\"}`.",
+        "Load the bake in Godot with the steps in `<name>.BAKE.md`: one MultiMesh per mesh key and LOD, one node per block.",
+        "Swap the kit's material slots for the brick set (`brick_london_stock` / `brick_red_flemish`) with soot/damp masks; use the interior-mapped window shader on `glass`.",
+        "Screenshot the district at street level and from 40 m; compare against the look checklist."
+      ],
+      "keywords": [
+        "brick",
+        "build",
+        "building",
+        "district",
+        "facade",
+        "georgian",
+        "house",
+        "kit",
+        "modular",
+        "multimesh",
+        "shopfront",
+        "street",
+        "terrace",
+        "terraced",
+        "victorian",
+        "warehouse",
+        "workhouse"
       ]
     },
     {
@@ -1223,6 +1288,81 @@
       ]
     },
     {
+      "name": "make-mystery-action-3d",
+      "description": "Start a Godot 4.7 third-person investigation + action game (detective, noir, Victorian, steampunk, foggy city) from the mystery-action-3d genre: casebook, mystery/v1 case graph, dialog/v1 interviews, look/v1 fog and gaslight environment, demo district.",
+      "triggers": [
+        "mystery game",
+        "detective game",
+        "victorian mystery",
+        "noir game",
+        "investigation game",
+        "foggy city",
+        "gaslight",
+        "sherlock like",
+        "clue",
+        "deduction",
+        "casebook",
+        "dialog tree",
+        "mystery action 3d"
+      ],
+      "needs": [
+        "Node 22+",
+        "Godot 4.7 for headless tests and shots (see docs/GODOT.md)"
+      ],
+      "outputs": [
+        "game repo with the Godot project in game/ (godot-action3d + game/scenes/district_demo.tscn",
+        "game/scripts/investigation/casebook.gd",
+        "game/scripts/look/look_apply.gd",
+        "game/data/{cases",
+        "dialog",
+        "look}/*.json)",
+        "tools/run_tests.sh",
+        "config/style.json"
+      ],
+      "model": "sonnet",
+      "cost": "high",
+      "capabilities": [
+        "project.new",
+        "styles.apply",
+        "styles.show",
+        "godot.test",
+        "godot.shot",
+        "godot.import-check"
+      ],
+      "kits": [],
+      "file": "make-mystery-action-3d.md",
+      "commands": [],
+      "steps": [
+        "**Scaffold**: `factory new <dir> \"<Title>\" --genre mystery-action-3d` (no `--web`; the genre's `genre.json` says `engine: \"godot\"`). You get",
+        "**Contract** (`ARCHITECTURE.md`): autoloads and signals (`Casebook.clue_added`, `fact_added`, `deduction_made`), the `mystery/v1`,",
+        "**Case first**: write `data/cases/<id>.json` (clues, facts, deductions with `requires`/`yields`, accusations, gates). Give every gating fact",
+        "**Dialog**: one `dialog/v1` file per interview; conditions and effects use `clue:` / `fact:` / `item:`; `reveals` writes clues; `present`",
+        "**Look**: tune `data/look/<look>.json` on a GPU host (`godot.shot`) against the preset's verification list (`factory styles show",
+        "**Assets**: Meshy prompts end with the preset's `art.settings.meshyLookSuffix`; check every GLB with `godot.import-check`.",
+        "**Tests**: `tools/install_godot.sh` (or `GODOT_BIN`), then `tools/run_tests.sh` runs `game/tests/run_all.gd` (genre, locomotion, level,"
+      ],
+      "keywords": [
+        "3d",
+        "action",
+        "casebook",
+        "city",
+        "clue",
+        "deduction",
+        "detective",
+        "dialog",
+        "foggy",
+        "game",
+        "gaslight",
+        "investigation",
+        "like",
+        "mystery",
+        "noir",
+        "sherlock",
+        "tree",
+        "victorian"
+      ]
+    },
+    {
       "name": "make-sprites-characters",
       "description": "Make pixel-art sprites, tiles and animated characters with art-kit and character-kit, palette locked and viewed at x6.",
       "triggers": [
@@ -1483,6 +1623,62 @@
       ]
     },
     {
+      "name": "mystery-case-design",
+      "description": "Design and check a detective/mystery case graph (mystery/v1): clues, facts, deductions, accusations, clue spots and NPC dialogs, with two independent routes to every gating fact and a seeded solver bot.",
+      "triggers": [
+        "mystery case",
+        "case graph",
+        "detective case",
+        "investigation",
+        "clues",
+        "deduction",
+        "deduction board",
+        "accusation",
+        "casebook",
+        "soft-lock",
+        "whodunit",
+        "clue spot"
+      ],
+      "needs": [
+        "Node 22+"
+      ],
+      "outputs": [
+        "data/cases/*.json"
+      ],
+      "model": "sonnet",
+      "cost": "low",
+      "capabilities": [
+        "mystery.validate",
+        "mystery.simulate"
+      ],
+      "kits": [],
+      "file": "mystery-case-design.md",
+      "commands": [],
+      "steps": [
+        "List the truth, then the clues: each has one physical source (`spots.<id>.clues` or a dialog `reveals`), casebook `text` and a `tag` (who/what/where/when/how/why).",
+        "Mark the gating facts (in `gates` or accusation `requires`) and write two deductions for each from different clue sets (2-3 inputs each).",
+        "`mystery.validate {file, dialogFiles}`; fix `SINGLE_ROUTE`, `ORPHAN_CLUE`, `CYCLE`, `UNREACHABLE_ACCUSATION`; read `BOTTLENECK_CLUE` warnings.",
+        "`mystery.simulate {file, dialogFiles, seeds: 50}`; no soft-locks; check every dead end (spent item, closed branch) is survivable."
+      ],
+      "keywords": [
+        "accusation",
+        "board",
+        "case",
+        "casebook",
+        "clue",
+        "deduction",
+        "design",
+        "detective",
+        "graph",
+        "investigation",
+        "lock",
+        "mystery",
+        "soft",
+        "spot",
+        "whodunit"
+      ]
+    },
+    {
       "name": "nvidia-windows-portability",
       "description": "Make a Rust/Bevy (wgpu) game run on NVIDIA, AMD and Windows 11 without Linux-only assumptions, with ray tracing as an opt-in that degrades to raster.",
       "triggers": [
@@ -1643,6 +1839,72 @@
         "preset",
         "sky",
         "texture"
+      ]
+    },
+    {
+      "name": "photoreal-textures",
+      "description": "Fetch CC0 PBR texture sets (Poly Haven, ambientCG) with licence manifests, bake wet/soot/grime/damp variants, turn a photo into a seamless PBR set, and audit budgets and normal conventions.",
+      "triggers": [
+        "photoreal textures",
+        "pbr textures",
+        "pbr from photo",
+        "wet cobbles",
+        "grime",
+        "weathering",
+        "soot",
+        "rising damp",
+        "texture variants",
+        "texture audit",
+        "ambientcg",
+        "victorian textures",
+        "seamless texture from photo"
+      ],
+      "needs": [
+        "Node 22+",
+        "network for fetch",
+        "ImageMagick for variant and from-image"
+      ],
+      "outputs": [
+        "assets/textures/<set>/*",
+        "assets/textures/MANIFEST.json",
+        "variants/VARIANTS.json"
+      ],
+      "model": "sonnet",
+      "cost": "medium",
+      "capabilities": [
+        "textures.fetch",
+        "textures.variant",
+        "textures.audit",
+        "textures.from-image"
+      ],
+      "kits": [],
+      "file": "photoreal-textures.md",
+      "commands": [],
+      "steps": [
+        "Plan the sets. Start from a preset (`victorian-london`) or list `sets:[{name, slugs, source}]` with three or more fallback slugs each, since slugs drift. `ambientcg:<Id>` lets a set fall back across sources. Run `textures.fetch` with `dryRun:true` to see which slug wins.",
+        "Fetch: `textures.fetch {preset|sets, res:\"2k\", out:\"assets/textures\"}`. Read `failed[]` and add slugs until it is empty. Re-runs reuse what is on disk.",
+        "Weather: run `textures.variant {set:\"assets/textures/<name>\", kinds:[...]}` with soot, damp and grime on brick and stucco, wet on setts, cobbles, flagstones, slate and planks, and grime on rope and canvas. Tune `params` (`damp.tileMeters` = the world height of one tile) and keep the seed fixed.",
+        "Photo reference (optional, experimental): `textures.from-image {image, out, size:1024}`. Check `seam.after` (about 1 means seamless) and record the source licence in a MANIFEST entry.",
+        "Gate: run `textures.audit {manifest:\"assets/textures/MANIFEST.json\"}`, then `textures.audit` on each variants folder. Fix errors such as non-POT sizes, missing maps, a missing licence or oversize maps. Read the warnings, especially DirectX-looking normals.",
+        "In the engine, blend the base and wet maps by a global `wetness` uniform (0 to 1) and use `_mask.png` for decals. Check at 5 m and 40 m for visible tiling (look-dev checklist)."
+      ],
+      "keywords": [
+        "ambientcg",
+        "audit",
+        "cobble",
+        "damp",
+        "grime",
+        "pbr",
+        "photo",
+        "photoreal",
+        "ris",
+        "seamless",
+        "soot",
+        "texture",
+        "variant",
+        "victorian",
+        "weather",
+        "wet"
       ]
     },
     {
