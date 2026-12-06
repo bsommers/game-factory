@@ -947,6 +947,35 @@ func (c *Client) MeshyImport(ctx context.Context, in MeshyImportInput) (*Envelop
 	return c.Call(ctx, "meshy.import", in)
 }
 
+// MeshyMcpDoctorInput is the input of meshy.mcp-doctor.
+type MeshyMcpDoctorInput struct {
+	KeyFile  *string `json:"keyFile,omitempty"`  // default ~/.meshy-api-key.env
+	Settings *string `json:"settings,omitempty"` // Claude settings JSON to check (optional)
+	Wrapper  *string `json:"wrapper,omitempty"`  // MCP launcher script (default ~/src/fun/meshy-mcps/bin/meshy-mcp.sh)
+}
+
+// MeshyMcpDoctor calls meshy.mcp-doctor: Check the local Meshy MCP setup without ever returning or logging the key: key file (default ~/.meshy-api-key.env) is a regular non-symlink file owned by you, mode 600/400, exactly one line MESHY_API_KEY=msy_...; the wrapper script exists and is executable; optionally a Claude settings file keeps credit-spending meshy tools under permissions.ask/deny and denies Read of the key file. Returns {ok, checks[{id,status,detail}]}.
+func (c *Client) MeshyMcpDoctor(ctx context.Context, in MeshyMcpDoctorInput) (*Envelope, error) {
+	return c.Call(ctx, "meshy.mcp-doctor", in)
+}
+
+// MeshyMcpIntakeInput is the input of meshy.mcp-intake.
+type MeshyMcpIntakeInput struct {
+	Dir        string   `json:"dir"`  // the meshy_output/ directory, or a directory containing it
+	Plan       string   `json:"plan"` // your Meshy plan when the models were made (sets the licence)
+	DryRun     *bool    `json:"dryRun,omitempty"`
+	Include    []string `json:"include,omitempty"`   // stages to consider, in preference order (default all, animated first)
+	Out        *string  `json:"out,omitempty"`       // models dir inside the project (default assets/models)
+	Overwrite  *bool    `json:"overwrite,omitempty"` // replace a model id whose file changed
+	Project    *string  `json:"project,omitempty"`
+	Visibility *string  `json:"visibility,omitempty"` // one of: public, private, unknown
+}
+
+// MeshyMcpIntake calls meshy.mcp-intake: Import models from a Meshy MCP server output tree (meshy_output/<folder>/metadata.json + <stage>.glb): per folder picks the best GLB by stage (animated > rigged > remeshed > retextured > refined > model > preview, or the include order) and runs meshy.import with provenance {source:"meshy-mcp", plan, visibility, jobId, prompt, sourceFile, sourceSha256}. plan is required (MCP metadata does not record it). Skips files already imported (sha256), symlinks escaping dir and files over 200 MB. dryRun lists the plan without writing. No network.
+func (c *Client) MeshyMcpIntake(ctx context.Context, in MeshyMcpIntakeInput) (*Envelope, error) {
+	return c.Call(ctx, "meshy.mcp-intake", in)
+}
+
 // MeshyRigMapInput is the input of meshy.rig-map.
 type MeshyRigMapInput struct {
 	A         string  `json:"a"`             // first .glb
