@@ -14,7 +14,7 @@ export function chromeCandidates({ env = process.env, home = os.homedir() } = {}
   const c = [];
   if (env.CHROME) c.push(env.CHROME);
   for (const d of ['/usr/bin/', '/usr/local/bin/', '/snap/bin/']) for (const n of LINUX_NAMES) c.push(d + n);
-  for (const root of ['/Applications', path.join(home, 'Applications')]) for (const [app, exe] of MAC_APPS) c.push(path.join(root, app, 'Contents', 'MacOS', exe));
+  for (const root of ['/Applications', path.posix.join(home, 'Applications')]) for (const [app, exe] of MAC_APPS) c.push(path.posix.join(root, app, 'Contents', 'MacOS', exe));
   for (const pf of [env.PROGRAMFILES, env['PROGRAMFILES(X86)'], env.LOCALAPPDATA].filter(Boolean)) {
     c.push(path.join(pf, 'Google', 'Chrome', 'Application', 'chrome.exe'), path.join(pf, 'Chromium', 'Application', 'chrome.exe'));
   }
