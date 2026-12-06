@@ -16,6 +16,8 @@
 //              cameraClampX(cam,x,margin) · cameraNoteMove(cam) (clears GO once the camera has advanced)
 //   Boss frame (opt-in) bossCameraStep(cam,{heroX,bossX,entered},dt,{range,speed}) slides the LOCKED window toward the hero/boss midpoint ·
 //              bossKeepInFrame(cam,x,{margin}) keeps a boss a margin inside the frame (skip it while the boss is still entering)
+//              bossHomeStep(cam,{x,retreat},dt,{speed}) -> {x,retreat,moving}: a pinned boss steps back from 80% to 70% of the frame ·
+//              bossStandoffX(cam,bossX,reach) / bossStandoffDx(heroX,bossX,spotX): autopilot standoff on the screen-centre side of the boss
 //   Waves      waveCreate(waves) · waveTrigger(wd,camX) -> wave|null (starts it) · waveDue(wd,dt) -> spawn entries now due ·
 //              waveCleared(wd,aliveFoes) -> true once (advances) · waveAllDone(wd)
 //   Dialogue   dlgCreate(secondsPerLine) · dlgPush(q,lines) · dlgStep(q,dt,skip) · dlgCurrent(q) -> {who,text,t}|null
@@ -174,6 +176,32 @@ export function bossCameraStep(cam, { heroX = 0, bossX = null, entered = true } 
 /** Clamp a boss x to [cam.x + margin, cam.x + viewW - margin] so knockdowns never fling it out of frame. Do not call during its entrance. */
 export function bossKeepInFrame(cam, x, { margin = BOSS_CAM.margin } = {}) {
   return clamp(x, cam.x + margin, Math.max(cam.x + margin, cam.x + cam.viewW - margin));
+}
+
+// Boss edge-pinning fix: a boss that reaches the keep-in-frame clamp line (~80% of the frame) steps back toward a home line (~70%)
+// instead of standing pinned against the edge. Pure: pass {x, retreat} and a speed, get the next {x, retreat, moving}.
+export const BOSS_EDGE_FRAC = 0.8, BOSS_HOME_FRAC = 0.7;
+export function bossHomeStep(cam, boss, dt = 1 / 60, { speed = 100, edgeFrac = BOSS_EDGE_FRAC, homeFrac = BOSS_HOME_FRAC } = {}) {
+  const edge = cam.x + cam.viewW * edgeFrac, home = cam.x + cam.viewW * homeFrac;
+  let retreat = !!boss.retreat;
+  const x = boss.x;
+  if (x >= edge - 2) retreat = true;
+  if (retreat) {
+    if (x <= home) retreat = false;
+    else return { x: Math.max(home, x - speed * dt), retreat: true, moving: true };
+  }
+  return { x, retreat, moving: false };
+}
+/** Where the hero should stand in a locked boss fight: on the screen-centre side of the boss, `reach * factor` away (never past it). */
+export function bossStandoffX(cam, bossX, reach, { factor = 0.8 } = {}) {
+  const side = bossX > cam.x + cam.viewW / 2 ? -1 : 1;
+  return bossX + side * reach * factor;
+}
+/** Autopilot move axis (-1..1) toward the standoff spot: proportional ramp, dead zone `tol`, then a faint nudge toward the boss so the hero keeps facing it. */
+export function bossStandoffDx(heroX, bossX, spotX, { tol = 8, ramp = 30, nudge = 0.06 } = {}) {
+  const err = spotX - heroX;
+  if (Math.abs(err) > tol) return sign(err) * Math.min(1, Math.abs(err) / ramp);
+  return nudge * sign(bossX - heroX);
 }
 
 // ---------------------------------------------------------------- wave director

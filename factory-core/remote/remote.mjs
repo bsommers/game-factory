@@ -14,7 +14,7 @@ export const UNREACHABLE = 75; // EX_TEMPFAIL, same as tools/remote/rexec.sh in 
 export const REMOTE_BASE = '.cache/game-factory/remote';
 // Never synced: VCS, deps, build output, trackers, agent installs, engine/language caches. .gitignore files are honoured too.
 export const EXCLUDES = ['.git/', 'node_modules/', 'out/', 'dist/', 'target/', '.tracker/', '.godot/', '.import/', '.venv/', 'venv/',
-  '__pycache__/', '.cache/', '.parcel-cache/', '.next/', '.turbo/', 'coverage/', '.claude/', '.agents/', '.cursor/', '.opencode/', '.pi/', '*.pyc', '.DS_Store'];
+  '__pycache__/', '.cache/', '.parcel-cache/', '.next/', '.turbo/', 'coverage/', '/.claude/', '/.agents/', '/.cursor/', '/.opencode/', '/.pi/', '*.pyc', '.DS_Store'];
 const SSH_BASE = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8'];
 const NAME = /^[A-Za-z0-9_.-]+$/;
 

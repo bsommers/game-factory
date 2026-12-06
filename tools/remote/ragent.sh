@@ -40,7 +40,7 @@ SSH=(ssh -o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=30 -o Contr
 RHOME=$("${SSH[@]}" "$HOST" 'printf %s "$HOME"') RDIR_REL="$BASE/$REPO-agent-$ID"; RDIR="$RHOME/$RDIR_REL"
 "${SSH[@]}" "$HOST" "mkdir -p $RDIR_REL"
 rsync -a --delete -e "${SSH[*]}" --exclude .git/ --exclude node_modules/ --exclude dist/ --exclude out/ \
-  --exclude '.tracker/events/' --exclude .claude/skills/ --exclude .agents/ --exclude .cursor/ --exclude .opencode/ --exclude .pi/ \
+  --exclude '.tracker/events/' --exclude /.claude/skills/ --exclude /.agents/ --exclude /.cursor/ --exclude /.opencode/ --exclude /.pi/ \
   ./ "$HOST:$RDIR_REL/"
 TMPP=$(mktemp); trap 'rm -f "$TMPP"' EXIT
 { printf 'NOTE: you are running ON the build host %s in %s (a synced copy of the repo). Run every command directly; do NOT use tools/remote/rexec.sh. SCRATCH and TRACKER_ROOT are already exported: NEVER prefix commands with VAR=value and never wrap them in `bash -c` or scripts; run plain commands such as `node tools/shot.mjs ...` (only allow-listed commands run: node, npm, ls, mkdir, cat, head, tail, wc, grep, find, date, montage, convert, identify, cp, mv, sleep, test, echo, diff; plus Read/Write/Edit/Glob/Grep). Only these paths are copied back when you finish: %s\n\n' \
