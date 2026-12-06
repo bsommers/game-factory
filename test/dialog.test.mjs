@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { buildRegistry } from '../factory-core/index.mjs';
 import { riskOf } from '../factory-core/risk.mjs';
@@ -32,7 +33,7 @@ test('golden: the Okafor example validates against the case', async () => {
   const r = await call('dialog.validate', { dialog: OKAFOR, case: CASE });
   assert.ok(r.ok); assert.equal(r.data.valid, true, JSON.stringify(r.data)); assert.equal(r.data.checkedAgainstCase, true);
   golden('validate.okafor.json', r.data);
-  const byPath = await call('dialog.validate', { file: 'okafor_interview.dialog.json', case: 'the_water_is_clean.case.json', project: new URL('.', EX).pathname });
+  const byPath = await call('dialog.validate', { file: 'okafor_interview.dialog.json', case: 'the_water_is_clean.case.json', project: fileURLToPath(new URL('.', EX)) });
   assert.deepEqual(byPath.data, r.data);
 });
 
