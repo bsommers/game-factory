@@ -1,0 +1,2976 @@
+{
+ "engine": "buildings",
+ "version": 1,
+ "cases": [
+  {
+   "name": "facade georgian_terrace 6.5x10 4 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 10,
+      "w": 6.5
+     },
+     "seed": 1,
+     "storeys": 4,
+     "style": "georgian_terrace"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 15.95,
+    "counts": {
+     "area_railing": 9,
+     "area_steps": 1,
+     "chimney_stack_4": 2,
+     "corner_out": 16,
+     "cornice": 26,
+     "downpipe": 4,
+     "parapet": 13,
+     "pilaster": 8,
+     "roof_slate_gable": 260,
+     "roof_slate_ridge": 13,
+     "roof_slate_slope": 260,
+     "string_course": 26,
+     "wall_door_georgian": 2,
+     "wall_plain": 80,
+     "wall_window_sash": 22
+    },
+    "hash": "96c7c6ce",
+    "head": [
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_door_georgian",
+      "rotY": 0,
+      "variant": "fanlight",
+      "x": 0.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0.5,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2.5,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4.5,
+      "y": 6.8,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_london_stock",
+     "soot": 3,
+     "stucco": true
+    },
+    "n": 742,
+    "roofBase": 13.45,
+    "wallTop": 13.2
+   }
+  },
+  {
+   "name": "facade georgian_terrace 8x9 3 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 9,
+      "w": 8
+     },
+     "seed": 8,
+     "storeys": 3,
+     "style": "georgian_terrace"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 12.5,
+    "counts": {
+     "area_railing": 12,
+     "area_steps": 1,
+     "chimney_stack_6": 2,
+     "corner_out": 12,
+     "cornice": 32,
+     "downpipe": 3,
+     "parapet": 16,
+     "roof_slate_gable": 216,
+     "roof_slate_ridge": 16,
+     "roof_slate_slope": 288,
+     "string_course": 32,
+     "wall_door_georgian": 2,
+     "wall_plain": 54,
+     "wall_window_sash": 22
+    },
+    "hash": "16cf3ce0",
+    "head": [
+     {
+      "module": "wall_door_georgian",
+      "rotY": 0,
+      "variant": "fanlight",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 2,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 6,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 6,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 6,
+      "y": 6.8,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_london_stock",
+     "soot": 2,
+     "stucco": false
+    },
+    "n": 708,
+    "roofBase": 10.25,
+    "wallTop": 10
+   }
+  },
+  {
+   "name": "facade georgian_terrace 2x4 1 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 4,
+      "w": 2
+     },
+     "seed": 15,
+     "storeys": 1,
+     "style": "georgian_terrace"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 4.85,
+    "counts": {
+     "area_steps": 1,
+     "chimney_stack_4": 2,
+     "corner_out": 4,
+     "cornice": 8,
+     "downpipe": 1,
+     "parapet": 4,
+     "roof_slate_gable": 56,
+     "roof_slate_ridge": 4,
+     "roof_slate_slope": 32,
+     "wall_door_georgian": 2,
+     "wall_plain": 8
+    },
+    "hash": "0a6a34b9",
+    "head": [
+     {
+      "module": "wall_door_georgian",
+      "rotY": 0,
+      "variant": "fanlight",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": -1
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": -2
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": -3
+     },
+     {
+      "module": "wall_door_georgian",
+      "rotY": 180,
+      "variant": "plain",
+      "x": 2,
+      "y": 0,
+      "z": -4
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 270,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": -4
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 270,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": -3
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 270,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": -2
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 270,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": -1
+     },
+     {
+      "module": "corner_out",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "corner_out",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_red_flemish",
+     "soot": 1,
+     "stucco": false
+    },
+    "n": 122,
+    "roofBase": 3.85,
+    "wallTop": 3.6
+   }
+  },
+  {
+   "name": "facade georgian_terrace 13.5x12 5 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 12,
+      "w": 13.5
+     },
+     "seed": 22,
+     "storeys": 5,
+     "style": "georgian_terrace"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 19.65,
+    "counts": {
+     "area_railing": 23,
+     "area_steps": 1,
+     "chimney_stack_6": 2,
+     "corner_out": 20,
+     "cornice": 54,
+     "downpipe": 5,
+     "parapet": 27,
+     "pilaster": 10,
+     "roof_slate_gable": 360,
+     "roof_slate_ridge": 27,
+     "roof_slate_slope": 648,
+     "string_course": 54,
+     "wall_door_georgian": 2,
+     "wall_plain": 138,
+     "wall_window_sash": 54
+    },
+    "hash": "4d6d42c4",
+    "head": [
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_door_georgian",
+      "rotY": 0,
+      "variant": "fanlight",
+      "x": 0.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 1,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 2,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 6.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 8.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 10.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 0,
+      "variant": "default",
+      "x": 12.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4.5,
+      "y": 3.6,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_london_stock",
+     "soot": 1,
+     "stucco": false
+    },
+    "n": 1425,
+    "roofBase": 16.65,
+    "wallTop": 16.4
+   }
+  },
+  {
+   "name": "facade georgian_terrace 20x6 2 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 6,
+      "w": 20
+     },
+     "seed": "string-seed",
+     "storeys": 2,
+     "style": "georgian_terrace"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 8.55,
+    "counts": {
+     "area_railing": 36,
+     "area_steps": 1,
+     "chimney_stack_6": 2,
+     "corner_out": 8,
+     "cornice": 80,
+     "downpipe": 2,
+     "parapet": 40,
+     "roof_slate_gable": 108,
+     "roof_slate_ridge": 40,
+     "roof_slate_slope": 480,
+     "string_course": 80,
+     "wall_door_georgian": 2,
+     "wall_plain": 26,
+     "wall_window_sash": 37
+    },
+    "hash": "338250df",
+    "head": [
+     {
+      "module": "wall_door_georgian",
+      "rotY": 0,
+      "variant": "fanlight",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 6,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 8,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 10,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 12,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 14,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 16,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 18,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2,
+      "y": 3.6,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_red_flemish",
+     "soot": 1,
+     "stucco": true
+    },
+    "n": 942,
+    "roofBase": 7.05,
+    "wallTop": 6.8
+   }
+  },
+  {
+   "name": "facade early_victorian_shop 6.5x10 4 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 10,
+      "w": 6.5
+     },
+     "seed": 1,
+     "storeys": 4,
+     "style": "early_victorian_shop"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 15.95,
+    "counts": {
+     "cellar_flap": 1,
+     "chimney_stack_4": 2,
+     "corner_out": 16,
+     "cornice": 26,
+     "downpipe": 4,
+     "pilaster": 8,
+     "roof_slate_gable": 260,
+     "roof_slate_ridge": 13,
+     "roof_slate_slope": 260,
+     "shopfront_narrow": 3,
+     "string_course": 26,
+     "wall_door_georgian": 1,
+     "wall_plain": 80,
+     "wall_window_bay": 1,
+     "wall_window_sash": 19
+    },
+    "hash": "9ba0b4cd",
+    "head": [
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 16,
+      "module": "shopfront_narrow",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 8,
+      "module": "shopfront_narrow",
+      "rotY": 0,
+      "variant": "default",
+      "x": 2.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 20,
+      "module": "shopfront_narrow",
+      "rotY": 0,
+      "variant": "default",
+      "x": 4.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "custom": 1,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 0.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_bay",
+      "rotY": 0,
+      "variant": "default",
+      "x": 2.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 4.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 0.5,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 2.5,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 4.5,
+      "y": 6.8,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_london_stock",
+     "soot": 0,
+     "stucco": false
+    },
+    "n": 720,
+    "roofBase": 13.45,
+    "wallTop": 13.2
+   }
+  },
+  {
+   "name": "facade early_victorian_shop 8x9 3 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 9,
+      "w": 8
+     },
+     "seed": 8,
+     "storeys": 3,
+     "style": "early_victorian_shop"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 12.5,
+    "counts": {
+     "cellar_flap": 1,
+     "chimney_stack_2": 2,
+     "corner_out": 12,
+     "cornice": 32,
+     "downpipe": 3,
+     "roof_slate_gable": 216,
+     "roof_slate_ridge": 16,
+     "roof_slate_slope": 288,
+     "shopfront_narrow": 2,
+     "shopfront_wide": 1,
+     "string_course": 32,
+     "wall_door_georgian": 1,
+     "wall_plain": 54,
+     "wall_window_bay": 1,
+     "wall_window_sash": 18
+    },
+    "hash": "cae87060",
+    "head": [
+     {
+      "custom": 8,
+      "module": "shopfront_wide",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 20,
+      "module": "shopfront_narrow",
+      "rotY": 0,
+      "variant": "default",
+      "x": 4,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 8,
+      "module": "shopfront_narrow",
+      "rotY": 0,
+      "variant": "default",
+      "x": 6,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 0,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 2,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "custom": 1,
+      "module": "wall_window_bay",
+      "rotY": 0,
+      "variant": "default",
+      "x": 4,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 6,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 0,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 2,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "custom": 1,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 4,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 6,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 90,
+      "variant": "default",
+      "x": 8,
+      "y": 0,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_red_flemish",
+     "soot": 0,
+     "stucco": false
+    },
+    "n": 679,
+    "roofBase": 10.25,
+    "wallTop": 10
+   }
+  },
+  {
+   "name": "facade early_victorian_shop 2x4 1 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 4,
+      "w": 2
+     },
+     "seed": 15,
+     "storeys": 1,
+     "style": "early_victorian_shop"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 4.85,
+    "counts": {
+     "cellar_flap": 1,
+     "chimney_stack_2": 2,
+     "corner_out": 4,
+     "cornice": 8,
+     "downpipe": 1,
+     "roof_slate_gable": 56,
+     "roof_slate_ridge": 4,
+     "roof_slate_slope": 32,
+     "shopfront_narrow": 1,
+     "wall_door_georgian": 1,
+     "wall_plain": 8
+    },
+    "hash": "93388d84",
+    "head": [
+     {
+      "custom": 4,
+      "module": "shopfront_narrow",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": -1
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": -2
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": -3
+     },
+     {
+      "module": "wall_door_georgian",
+      "rotY": 180,
+      "variant": "plain",
+      "x": 2,
+      "y": 0,
+      "z": -4
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 270,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": -4
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 270,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": -3
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 270,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": -2
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 270,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": -1
+     },
+     {
+      "module": "corner_out",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "corner_out",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_london_stock",
+     "soot": 1,
+     "stucco": false
+    },
+    "n": 118,
+    "roofBase": 3.85,
+    "wallTop": 3.6
+   }
+  },
+  {
+   "name": "facade early_victorian_shop 13.5x12 5 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 12,
+      "w": 13.5
+     },
+     "seed": 22,
+     "storeys": 5,
+     "style": "early_victorian_shop"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 19.65,
+    "counts": {
+     "cellar_flap": 1,
+     "chimney_stack_4": 2,
+     "corner_out": 20,
+     "cornice": 54,
+     "downpipe": 5,
+     "pilaster": 10,
+     "roof_slate_gable": 360,
+     "roof_slate_ridge": 27,
+     "roof_slate_slope": 648,
+     "shopfront_wide": 3,
+     "string_course": 54,
+     "wall_door_georgian": 1,
+     "wall_plain": 130,
+     "wall_window_sash": 53
+    },
+    "hash": "111af03c",
+    "head": [
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 12,
+      "module": "shopfront_wide",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 8,
+      "module": "shopfront_wide",
+      "rotY": 0,
+      "variant": "default",
+      "x": 4.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 8,
+      "module": "shopfront_wide",
+      "rotY": 0,
+      "variant": "default",
+      "x": 8.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 0,
+      "variant": "default",
+      "x": 12.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 0.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 2.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 4.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 6.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 8.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 10.5,
+      "y": 3.6,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_london_stock",
+     "soot": 1,
+     "stucco": false
+    },
+    "n": 1368,
+    "roofBase": 16.65,
+    "wallTop": 16.4
+   }
+  },
+  {
+   "name": "facade early_victorian_shop 20x6 2 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 6,
+      "w": 20
+     },
+     "seed": "string-seed",
+     "storeys": 2,
+     "style": "early_victorian_shop"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 8.55,
+    "counts": {
+     "cellar_flap": 1,
+     "chimney_stack_4": 2,
+     "corner_out": 8,
+     "cornice": 80,
+     "downpipe": 2,
+     "roof_slate_gable": 108,
+     "roof_slate_ridge": 40,
+     "roof_slate_slope": 480,
+     "shopfront_narrow": 2,
+     "shopfront_wide": 4,
+     "string_course": 80,
+     "wall_door_georgian": 1,
+     "wall_plain": 24,
+     "wall_window_bay": 1,
+     "wall_window_sash": 28
+    },
+    "hash": "ab2f417c",
+    "head": [
+     {
+      "custom": 12,
+      "module": "shopfront_narrow",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 20,
+      "module": "shopfront_wide",
+      "rotY": 0,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 20,
+      "module": "shopfront_wide",
+      "rotY": 0,
+      "variant": "default",
+      "x": 6,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 4,
+      "module": "shopfront_wide",
+      "rotY": 0,
+      "variant": "default",
+      "x": 10,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 4,
+      "module": "shopfront_narrow",
+      "rotY": 0,
+      "variant": "default",
+      "x": 14,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 8,
+      "module": "shopfront_wide",
+      "rotY": 0,
+      "variant": "default",
+      "x": 16,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 2,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 0,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 2,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 4,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 6,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "2over2",
+      "x": 8,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_bay",
+      "rotY": 0,
+      "variant": "default",
+      "x": 10,
+      "y": 3.6,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_london_stock",
+     "soot": 3,
+     "stucco": false
+    },
+    "n": 861,
+    "roofBase": 7.05,
+    "wallTop": 6.8
+   }
+  },
+  {
+   "name": "facade warehouse 6.5x10 4 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 10,
+      "w": 6.5
+     },
+     "seed": 1,
+     "storeys": 4,
+     "style": "warehouse"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 15.95,
+    "counts": {
+     "chimney_stack_2": 1,
+     "corner_out": 16,
+     "cornice": 26,
+     "downpipe": 4,
+     "pilaster": 8,
+     "roof_slate_gable": 260,
+     "roof_slate_ridge": 13,
+     "roof_slate_slope": 260,
+     "wall_door_georgian": 2,
+     "wall_plain": 80,
+     "wall_window_sash": 22
+    },
+    "hash": "74bf9cd2",
+    "head": [
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_door_georgian",
+      "rotY": 0,
+      "variant": "plain",
+      "x": 4.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "custom": 1,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0.5,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2.5,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4.5,
+      "y": 6.8,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_red_flemish",
+     "soot": 1,
+     "stucco": false
+    },
+    "n": 692,
+    "roofBase": 13.45,
+    "wallTop": 13.2
+   }
+  },
+  {
+   "name": "facade warehouse 8x9 3 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 9,
+      "w": 8
+     },
+     "seed": 8,
+     "storeys": 3,
+     "style": "warehouse"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 12.5,
+    "counts": {
+     "chimney_stack_2": 1,
+     "corner_out": 12,
+     "cornice": 32,
+     "downpipe": 3,
+     "roof_slate_gable": 216,
+     "roof_slate_ridge": 16,
+     "roof_slate_slope": 288,
+     "wall_door_georgian": 2,
+     "wall_plain": 54,
+     "wall_window_sash": 22
+    },
+    "hash": "b862d7d0",
+    "head": [
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_door_georgian",
+      "rotY": 0,
+      "variant": "plain",
+      "x": 2,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 2,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 6,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 2,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "custom": 3,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "custom": 2,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 6,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "custom": 1,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "custom": 2,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 6,
+      "y": 6.8,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_red_flemish",
+     "soot": 3,
+     "stucco": false
+    },
+    "n": 646,
+    "roofBase": 10.25,
+    "wallTop": 10
+   }
+  },
+  {
+   "name": "facade warehouse 2x4 1 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 4,
+      "w": 2
+     },
+     "seed": 15,
+     "storeys": 1,
+     "style": "warehouse"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 4.85,
+    "counts": {
+     "chimney_stack_2": 1,
+     "corner_out": 4,
+     "cornice": 8,
+     "downpipe": 1,
+     "roof_slate_gable": 56,
+     "roof_slate_ridge": 4,
+     "roof_slate_slope": 32,
+     "wall_door_georgian": 2,
+     "wall_plain": 8
+    },
+    "hash": "41ca44b2",
+    "head": [
+     {
+      "module": "wall_door_georgian",
+      "rotY": 0,
+      "variant": "plain",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": -1
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": -2
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": -3
+     },
+     {
+      "module": "wall_door_georgian",
+      "rotY": 180,
+      "variant": "plain",
+      "x": 2,
+      "y": 0,
+      "z": -4
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 270,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": -4
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 270,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": -3
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 270,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": -2
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 270,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": -1
+     },
+     {
+      "module": "corner_out",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "corner_out",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_red_flemish",
+     "soot": 0,
+     "stucco": false
+    },
+    "n": 116,
+    "roofBase": 3.85,
+    "wallTop": 3.6
+   }
+  },
+  {
+   "name": "facade warehouse 13.5x12 5 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 12,
+      "w": 13.5
+     },
+     "seed": 22,
+     "storeys": 5,
+     "style": "warehouse"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 19.65,
+    "counts": {
+     "chimney_stack_2": 1,
+     "corner_out": 20,
+     "cornice": 54,
+     "downpipe": 5,
+     "pilaster": 10,
+     "roof_slate_gable": 360,
+     "roof_slate_ridge": 27,
+     "roof_slate_slope": 648,
+     "wall_door_georgian": 2,
+     "wall_plain": 130,
+     "wall_window_sash": 58
+    },
+    "hash": "6822c1b6",
+    "head": [
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 2,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 6.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_door_georgian",
+      "rotY": 0,
+      "variant": "plain",
+      "x": 8.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 10.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 0,
+      "variant": "default",
+      "x": 12.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "custom": 1,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4.5,
+      "y": 3.6,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_london_stock",
+     "soot": 2,
+     "stucco": false
+    },
+    "n": 1315,
+    "roofBase": 16.65,
+    "wallTop": 16.4
+   }
+  },
+  {
+   "name": "facade warehouse 20x6 2 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 6,
+      "w": 20
+     },
+     "seed": "string-seed",
+     "storeys": 2,
+     "style": "warehouse"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 8.55,
+    "counts": {
+     "chimney_stack_2": 1,
+     "corner_out": 8,
+     "cornice": 80,
+     "downpipe": 2,
+     "roof_slate_gable": 108,
+     "roof_slate_ridge": 40,
+     "roof_slate_slope": 480,
+     "wall_door_georgian": 2,
+     "wall_plain": 24,
+     "wall_window_sash": 38
+    },
+    "hash": "4d0ae256",
+    "head": [
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 6,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 8,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_door_georgian",
+      "rotY": 0,
+      "variant": "plain",
+      "x": 10,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 2,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 12,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 14,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 16,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 18,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 2,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2,
+      "y": 3.6,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_london_stock",
+     "soot": 1,
+     "stucco": false
+    },
+    "n": 783,
+    "roofBase": 7.05,
+    "wallTop": 6.8
+   }
+  },
+  {
+   "name": "facade workhouse 6.5x10 4 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 10,
+      "w": 6.5
+     },
+     "seed": 1,
+     "storeys": 4,
+     "style": "workhouse"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 17.2,
+    "counts": {
+     "chimney_stack_6": 2,
+     "corner_out": 16,
+     "cornice": 26,
+     "downpipe": 4,
+     "parapet": 26,
+     "pilaster": 8,
+     "roof_slate_gable": 440,
+     "roof_slate_mansard": 26,
+     "roof_slate_ridge": 13,
+     "roof_slate_slope": 234,
+     "string_course": 78,
+     "wall_door_georgian": 2,
+     "wall_plain": 80,
+     "wall_window_sash": 22
+    },
+    "hash": "bbc643e0",
+    "head": [
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_door_georgian",
+      "rotY": 0,
+      "variant": "fanlight",
+      "x": 2.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "custom": 2,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0.5,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2.5,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4.5,
+      "y": 6.8,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_red_flemish",
+     "soot": 2,
+     "stucco": false
+    },
+    "n": 977,
+    "roofBase": 13.45,
+    "wallTop": 13.2
+   }
+  },
+  {
+   "name": "facade workhouse 8x9 3 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 9,
+      "w": 8
+     },
+     "seed": 8,
+     "storeys": 3,
+     "style": "workhouse"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 13.75,
+    "counts": {
+     "chimney_stack_6": 2,
+     "corner_out": 12,
+     "cornice": 32,
+     "downpipe": 3,
+     "parapet": 32,
+     "roof_slate_gable": 376,
+     "roof_slate_mansard": 32,
+     "roof_slate_ridge": 16,
+     "roof_slate_slope": 256,
+     "string_course": 64,
+     "wall_door_georgian": 2,
+     "wall_plain": 54,
+     "wall_window_sash": 22
+    },
+    "hash": "3b1fdcfa",
+    "head": [
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_door_georgian",
+      "rotY": 0,
+      "variant": "fanlight",
+      "x": 4,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 6,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 6,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "custom": 2,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4,
+      "y": 6.8,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 6,
+      "y": 6.8,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_red_flemish",
+     "soot": 2,
+     "stucco": false
+    },
+    "n": 903,
+    "roofBase": 10.25,
+    "wallTop": 10
+   }
+  },
+  {
+   "name": "facade workhouse 2x4 1 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 4,
+      "w": 2
+     },
+     "seed": 15,
+     "storeys": 1,
+     "style": "workhouse"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 6.1,
+    "counts": {
+     "chimney_stack_6": 2,
+     "corner_out": 4,
+     "cornice": 8,
+     "downpipe": 1,
+     "parapet": 8,
+     "roof_slate_gable": 116,
+     "roof_slate_mansard": 8,
+     "roof_slate_ridge": 4,
+     "roof_slate_slope": 24,
+     "wall_door_georgian": 2,
+     "wall_plain": 8
+    },
+    "hash": "ad3f632e",
+    "head": [
+     {
+      "module": "wall_door_georgian",
+      "rotY": 0,
+      "variant": "fanlight",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": -1
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": -2
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": -3
+     },
+     {
+      "module": "wall_door_georgian",
+      "rotY": 180,
+      "variant": "plain",
+      "x": 2,
+      "y": 0,
+      "z": -4
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 270,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": -4
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 270,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": -3
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 270,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": -2
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 270,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": -1
+     },
+     {
+      "module": "corner_out",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "corner_out",
+      "rotY": 90,
+      "variant": "default",
+      "x": 2,
+      "y": 0,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_red_flemish",
+     "soot": 0,
+     "stucco": false
+    },
+    "n": 185,
+    "roofBase": 3.85,
+    "wallTop": 3.6
+   }
+  },
+  {
+   "name": "facade workhouse 13.5x12 5 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 12,
+      "w": 13.5
+     },
+     "seed": 22,
+     "storeys": 5,
+     "style": "workhouse"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 20.9,
+    "counts": {
+     "chimney_stack_6": 2,
+     "corner_out": 20,
+     "cornice": 54,
+     "downpipe": 5,
+     "parapet": 54,
+     "pilaster": 10,
+     "roof_slate_gable": 580,
+     "roof_slate_mansard": 54,
+     "roof_slate_ridge": 27,
+     "roof_slate_slope": 594,
+     "string_course": 216,
+     "wall_door_georgian": 2,
+     "wall_plain": 130,
+     "wall_window_sash": 58
+    },
+    "hash": "bbeae19a",
+    "head": [
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_door_georgian",
+      "rotY": 0,
+      "variant": "fanlight",
+      "x": 6.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 8.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 10.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_plain",
+      "rotY": 0,
+      "variant": "default",
+      "x": 12.5,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "pilaster",
+      "rotY": 0,
+      "variant": "default",
+      "x": 0,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2.5,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "custom": 1,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4.5,
+      "y": 3.6,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_london_stock",
+     "soot": 3,
+     "stucco": false
+    },
+    "n": 1806,
+    "roofBase": 16.65,
+    "wallTop": 16.4
+   }
+  },
+  {
+   "name": "facade workhouse 20x6 2 storeys",
+   "input": {
+    "lot": {
+     "footprint": {
+      "d": 6,
+      "w": 20
+     },
+     "seed": "string-seed",
+     "storeys": 2,
+     "style": "workhouse"
+    },
+    "op": "facade"
+   },
+   "expect": {
+    "apex": 9.8,
+    "counts": {
+     "chimney_stack_6": 2,
+     "corner_out": 8,
+     "cornice": 80,
+     "downpipe": 2,
+     "parapet": 80,
+     "roof_slate_gable": 208,
+     "roof_slate_mansard": 80,
+     "roof_slate_ridge": 40,
+     "roof_slate_slope": 400,
+     "string_course": 80,
+     "wall_door_georgian": 2,
+     "wall_plain": 24,
+     "wall_window_sash": 38
+    },
+    "hash": "eeb546e0",
+    "head": [
+     {
+      "custom": 2,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 2,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 4,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 6,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 8,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_door_georgian",
+      "rotY": 0,
+      "variant": "fanlight",
+      "x": 10,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "custom": 3,
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 12,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 14,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 16,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 18,
+      "y": 0,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 0,
+      "y": 3.6,
+      "z": 0
+     },
+     {
+      "module": "wall_window_sash",
+      "rotY": 0,
+      "variant": "6over6",
+      "x": 2,
+      "y": 3.6,
+      "z": 0
+     }
+    ],
+    "look": {
+     "brick": "brick_red_flemish",
+     "soot": 2,
+     "stucco": false
+    },
+    "n": 1044,
+    "roofBase": 7.05,
+    "wallTop": 6.8
+   }
+  },
+  {
+   "name": "validate georgian_terrace defect none",
+   "input": {
+    "defect": "none",
+    "lot": {
+     "footprint": {
+      "d": 10,
+      "w": 6.5
+     },
+     "seed": 12,
+     "storeys": 4,
+     "style": "georgian_terrace"
+    },
+    "op": "validate"
+   },
+   "expect": {
+    "errors": 0,
+    "first": []
+   }
+  },
+  {
+   "name": "validate georgian_terrace defect overlap",
+   "input": {
+    "defect": "overlap",
+    "lot": {
+     "footprint": {
+      "d": 10,
+      "w": 6.5
+     },
+     "seed": 12,
+     "storeys": 4,
+     "style": "georgian_terrace"
+    },
+    "op": "validate"
+   },
+   "expect": {
+    "errors": 1,
+    "first": [
+     "placements[742] (pilaster): overlaps placements[0] (pilaster) on face 0@0 storey y=0 (s 0 < 0.5)"
+    ]
+   }
+  },
+  {
+   "name": "validate georgian_terrace defect offgrid",
+   "input": {
+    "defect": "offgrid",
+    "lot": {
+     "footprint": {
+      "d": 10,
+      "w": 6.5
+     },
+     "seed": 12,
+     "storeys": 4,
+     "style": "georgian_terrace"
+    },
+    "op": "validate"
+   },
+   "expect": {
+    "errors": 3,
+    "first": [
+     "placements[0] (pilaster): off the 0.5 m grid at x=0.25, z=0",
+     "face 0@0 storey y=0: gap from s=0 to s=0.25 (no socket at the face start)",
+     "placements[1] (wall_window_sash): overlaps placements[0] (pilaster) on face 0@0 storey y=0 (s 0.5 < 0.75)"
+    ]
+   }
+  },
+  {
+   "name": "validate georgian_terrace defect door_up",
+   "input": {
+    "defect": "door_up",
+    "lot": {
+     "footprint": {
+      "d": 10,
+      "w": 6.5
+     },
+     "seed": 12,
+     "storeys": 4,
+     "style": "georgian_terrace"
+    },
+    "op": "validate"
+   },
+   "expect": {
+    "errors": 4,
+    "first": [
+     "placements[3] (wall_door_georgian): ground-floor-only module at y=6.8 (storey 2)",
+     "placements[3] (wall_door_georgian): no 3.2 m tall mesh in the kit (heights 3.6)",
+     "face 0@0 storey y=0: gap from s=4.5 to s=6.5 (row ends short of the face)"
+    ]
+   }
+  },
+  {
+   "name": "validate georgian_terrace defect gap",
+   "input": {
+    "defect": "gap",
+    "lot": {
+     "footprint": {
+      "d": 10,
+      "w": 6.5
+     },
+     "seed": 12,
+     "storeys": 4,
+     "style": "georgian_terrace"
+    },
+    "op": "validate"
+   },
+   "expect": {
+    "errors": 1,
+    "first": [
+     "face 0@0 storey y=0: gap between s=0.5 and s=2.5 (right socket of placements[0] (pilaster) meets nothing)"
+    ]
+   }
+  },
+  {
+   "name": "validate georgian_terrace defect storey",
+   "input": {
+    "defect": "storey",
+    "lot": {
+     "footprint": {
+      "d": 10,
+      "w": 6.5
+     },
+     "seed": 12,
+     "storeys": 4,
+     "style": "georgian_terrace"
+    },
+    "op": "validate"
+   },
+   "expect": {
+    "errors": 2,
+    "first": [
+     "placements[0] (pilaster): y=0.4 is not a storey line (0, 3.6, then every 3.2 m)",
+     "face 0@0 storey y=0: gap from s=0 to s=0.5 (no socket at the face start)"
+    ]
+   }
+  }
+ ]
+}

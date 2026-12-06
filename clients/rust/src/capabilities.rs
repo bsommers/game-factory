@@ -407,6 +407,163 @@ impl Client {
     }
 }
 
+/// Input of `buildings.bake`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct BuildingsBakeInput {
+    /// [{id?, block?, origin?:[x,y,z], rotY?, placements}] in building-local space
+    pub buildings: Option<Vec<serde_json::Value>>,
+    /// kit.json object (or its "modules" map); default: the built-in catalogue
+    pub kit: Option<serde_json::Value>,
+    /// path to a kit.json (relative to project); alternative to kit
+    pub kit_file: Option<String>,
+    /// lots with origin/rotY/block; the grammar runs for each
+    pub lots: Option<Vec<serde_json::Value>>,
+    /// file stem (default district)
+    pub name: Option<String>,
+    /// directory inside the project (default assets/buildings/baked)
+    pub out: Option<String>,
+    pub overwrite: Option<bool>,
+    /// one building at the origin
+    pub placements: Option<Vec<serde_json::Value>>,
+    /// project dir (default .)
+    pub project: Option<String>,
+    pub skip_validate: Option<bool>,
+}
+
+impl BuildingsBakeInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.buildings { m.insert("buildings".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.kit { m.insert("kit".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.kit_file { m.insert("kitFile".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.lots { m.insert("lots".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.name { m.insert("name".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.out { m.insert("out".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.overwrite { m.insert("overwrite".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.placements { m.insert("placements".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.skip_validate { m.insert("skipValidate".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// buildings.bake: Merge building placements per block into a MultiMesh manifest for Godot: <out>/<name>.buildings.json (per block: AABB and one entry per mesh key with instance transforms [x,y,z,rotY,custom], GLB file and LOD/collision node names; one collision box per building) plus <name>.BAKE.md with loading instructions. Input: lots (run the grammar), buildings [{id,block,origin,rotY,placements}], or one placements list. Validates first; output is byte-identical for the same input.
+    pub fn buildings_bake(&self, input: &BuildingsBakeInput) -> Result<Envelope, Error> {
+        self.call("buildings.bake", &input.to_json())
+    }
+}
+
+/// Input of `buildings.facade`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct BuildingsFacadeInput {
+    /// building lot: {footprint:{w,d}, storeys, style, seed, id?, origin?:[x,y,z], rotY?:0|90|180|270, block?} (spec/v4/schemas/building-lot.schema.json)
+    pub lot: serde_json::Value,
+    /// kit.json object (or its "modules" map); default: the built-in catalogue
+    pub kit: Option<serde_json::Value>,
+    /// path to a kit.json (relative to project); alternative to kit
+    pub kit_file: Option<String>,
+    /// project dir (default .)
+    pub project: Option<String>,
+    /// omit the placement list (counts, look and hash only)
+    pub summary: Option<bool>,
+}
+
+impl BuildingsFacadeInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("lot".to_string(), serde_json::to_value(&self.lot).unwrap_or(Value::Null));
+        if let Some(v) = &self.kit { m.insert("kit".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.kit_file { m.insert("kitFile".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.summary { m.insert("summary".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// buildings.facade: Facade grammar: turn a building lot {footprint:{w,d}, storeys, style (georgian_terrace|early_victorian_shop|warehouse|workhouse), seed} into a deterministic module placement list [{module,x,y,z,rotY,variant,custom?}] on the 0.5 m grid (ground storey 3.6 m, upper 3.2 m): walls, corners, string courses, cornice, parapet, slate roof, gables, chimneys, area railings. Same seed gives byte-identical JSON.
+    pub fn buildings_facade(&self, input: &BuildingsFacadeInput) -> Result<Envelope, Error> {
+        self.call("buildings.facade", &input.to_json())
+    }
+}
+
+/// Input of `buildings.kit-gen`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct BuildingsKitGenInput {
+    /// blender executable; when given it must exist (default: $BLENDER, PATH, /snap/bin/blender)
+    pub blender: Option<String>,
+    pub dry_run: Option<bool>,
+    /// default blender
+    pub engine: Option<String>,
+    /// LOD levels per mesh (default 3)
+    pub lods: Option<i64>,
+    /// directory inside the project for kit.json and kit/*.glb (default assets/buildings)
+    pub out: Option<String>,
+    pub overwrite: Option<bool>,
+    pub project: Option<String>,
+    /// module subset to emit (default all)
+    pub style: Option<String>,
+    pub timeout_ms: Option<i64>,
+}
+
+impl BuildingsKitGenInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.blender { m.insert("blender".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dry_run { m.insert("dryRun".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.engine { m.insert("engine".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.lods { m.insert("lods".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.out { m.insert("out".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.overwrite { m.insert("overwrite".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.style { m.insert("style".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.timeout_ms { m.insert("timeoutMs".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// buildings.kit-gen: Generate the modular brick building kit: one GLB per module (LOD0-2 plus a convex collision box per mesh, material slots brick/stucco/stone/wood/glass/iron/slate, UVs on a 0.5 m grid) and kit.json (catalogue: bounds, sockets, LODs, materials). engine "blender" runs Blender headless (tools/buildings/kit_gen.py) and fails with NOT_AVAILABLE when Blender is missing; engine "node" writes the same geometry with the built-in GLB writer. dryRun reports the plan only.
+    pub fn buildings_kit_gen(&self, input: &BuildingsKitGenInput) -> Result<Envelope, Error> {
+        self.call("buildings.kit-gen", &input.to_json())
+    }
+}
+
+/// Input of `buildings.validate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct BuildingsValidateInput {
+    /// kit.json object (or its "modules" map); default: the built-in catalogue
+    pub kit: Option<serde_json::Value>,
+    /// path to a kit.json (relative to project); alternative to kit
+    pub kit_file: Option<String>,
+    /// building lot: {footprint:{w,d}, storeys, style, seed, id?, origin?:[x,y,z], rotY?:0|90|180|270, block?} (spec/v4/schemas/building-lot.schema.json)
+    pub lot: Option<serde_json::Value>,
+    /// placement list (buildings.facade data.placements)
+    pub placements: Option<Vec<serde_json::Value>>,
+    /// project dir (default .)
+    pub project: Option<String>,
+}
+
+impl BuildingsValidateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.kit { m.insert("kit".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.kit_file { m.insert("kitFile".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.lot { m.insert("lot".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.placements { m.insert("placements".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// buildings.validate: Validate building placements: 0.5 m grid alignment, wall rows tiling every face with no gaps or overlaps (edge sockets meet), storeys stacked at 3.6/3.2 m, ground-only modules (doors, shopfronts) only on the ground floor, trims on their lines, roof covering the plan once, street furniture not overlapping. Pass placements (optionally with their lot) or just a lot to validate the grammar output.
+    pub fn buildings_validate(&self, input: &BuildingsValidateInput) -> Result<Envelope, Error> {
+        self.call("buildings.validate", &input.to_json())
+    }
+}
+
 /// Input of `camera3d.simulate`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Camera3dSimulateInput {
@@ -2653,6 +2810,85 @@ impl Client {
     /// models.verify: Print-readiness gate: watertight 2-manifold, positive volume (not inside-out), no degenerate faces, fits bed {x,y,z}, optional minimum wall (ray-sampled estimate). Fails with TASK_FAILED and a per-check list.
     pub fn models_verify(&self, input: &ModelsVerifyInput) -> Result<Envelope, Error> {
         self.call("models.verify", &input.to_json())
+    }
+}
+
+/// Input of `mystery.simulate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct MysterySimulateInput {
+    /// mystery/v1 case (spec/v4/schemas/mystery-case.schema.json)
+    pub case: Option<serde_json::Value>,
+    /// paths to dialog .json files (relative to project)
+    pub dialog_files: Option<Vec<String>>,
+    /// dialog/v1 documents whose reveals count as clue sources
+    pub dialogs: Option<Vec<serde_json::Value>>,
+    /// path to a case .json (relative to project)
+    pub file: Option<String>,
+    /// chance the bot prefers a new action (default 0.85)
+    pub focus: Option<f64>,
+    /// include each run's action trail
+    pub full: Option<bool>,
+    pub max_steps: Option<i64>,
+    pub project: Option<String>,
+    /// seed list, or N for seeds 1..N (default 8)
+    pub seeds: Option<serde_json::Value>,
+    pub talk_repeats: Option<i64>,
+}
+
+impl MysterySimulateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.case { m.insert("case".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dialog_files { m.insert("dialogFiles".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dialogs { m.insert("dialogs".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.file { m.insert("file".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.focus { m.insert("focus".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.full { m.insert("full".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.max_steps { m.insert("maxSteps".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.seeds { m.insert("seeds".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.talk_repeats { m.insert("talkRepeats".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// mystery.simulate: Seeded abstract investigator bot: explores locations, examines clue spots, talks (walking dialog choices and presses), attempts deductions (wrong links cost composure) and accuses. Reports solved runs, min/max/mean steps to solve, dead ends (an action that made clues or facts permanently unobtainable), soft-locks (the solution became unreachable or no action left) and timeouts. Deterministic per seed.
+    pub fn mystery_simulate(&self, input: &MysterySimulateInput) -> Result<Envelope, Error> {
+        self.call("mystery.simulate", &input.to_json())
+    }
+}
+
+/// Input of `mystery.validate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct MysteryValidateInput {
+    /// mystery/v1 case (spec/v4/schemas/mystery-case.schema.json)
+    pub case: Option<serde_json::Value>,
+    /// paths to dialog .json files (relative to project)
+    pub dialog_files: Option<Vec<String>>,
+    /// dialog/v1 documents whose reveals count as clue sources
+    pub dialogs: Option<Vec<serde_json::Value>>,
+    /// path to a case .json (relative to project)
+    pub file: Option<String>,
+    pub project: Option<String>,
+}
+
+impl MysteryValidateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.case { m.insert("case".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dialog_files { m.insert("dialogFiles".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dialogs { m.insert("dialogs".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.file { m.insert("file".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// mystery.validate: Validate a mystery/v1 case graph: schema, references, no deduction cycles, every clue has a source (a clue spot or a reveals in the supplied dialogs), every gating fact (gates a location, NPC or accusation) has at least 2 independent routes (minimal clue sets, neither a subset of the other), and every accusation is reachable. Returns errors and warnings with paths, the routes per gating fact and the reachable sets.
+    pub fn mystery_validate(&self, input: &MysteryValidateInput) -> Result<Envelope, Error> {
+        self.call("mystery.validate", &input.to_json())
     }
 }
 
