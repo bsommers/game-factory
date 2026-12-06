@@ -179,6 +179,71 @@ func (c *Client) Boss3dValidate(ctx context.Context, in Boss3dValidateInput) (*E
 	return c.Call(ctx, "boss3d.validate", in)
 }
 
+// BuildingsBakeInput is the input of buildings.bake.
+type BuildingsBakeInput struct {
+	Buildings    []any          `json:"buildings,omitempty"` // [{id?, block?, origin?:[x,y,z], rotY?, placements}] in building-local space
+	Kit          map[string]any `json:"kit,omitempty"`       // kit.json object (or its "modules" map); default: the built-in catalogue
+	KitFile      *string        `json:"kitFile,omitempty"`   // path to a kit.json (relative to project); alternative to kit
+	Lots         []any          `json:"lots,omitempty"`      // lots with origin/rotY/block; the grammar runs for each
+	Name         *string        `json:"name,omitempty"`      // file stem (default district)
+	Out          *string        `json:"out,omitempty"`       // directory inside the project (default assets/buildings/baked)
+	Overwrite    *bool          `json:"overwrite,omitempty"`
+	Placements   []any          `json:"placements,omitempty"` // one building at the origin
+	Project      *string        `json:"project,omitempty"`    // project dir (default .)
+	SkipValidate *bool          `json:"skipValidate,omitempty"`
+}
+
+// BuildingsBake calls buildings.bake: Merge building placements per block into a MultiMesh manifest for Godot: <out>/<name>.buildings.json (per block: AABB and one entry per mesh key with instance transforms [x,y,z,rotY,custom], GLB file and LOD/collision node names; one collision box per building) plus <name>.BAKE.md with loading instructions. Input: lots (run the grammar), buildings [{id,block,origin,rotY,placements}], or one placements list. Validates first; output is byte-identical for the same input.
+func (c *Client) BuildingsBake(ctx context.Context, in BuildingsBakeInput) (*Envelope, error) {
+	return c.Call(ctx, "buildings.bake", in)
+}
+
+// BuildingsFacadeInput is the input of buildings.facade.
+type BuildingsFacadeInput struct {
+	Lot     map[string]any `json:"lot"`               // building lot: {footprint:{w,d}, storeys, style, seed, id?, origin?:[x,y,z], rotY?:0|90|180|270, block?} (spec/v4/schemas/building-lot.schema.json)
+	Kit     map[string]any `json:"kit,omitempty"`     // kit.json object (or its "modules" map); default: the built-in catalogue
+	KitFile *string        `json:"kitFile,omitempty"` // path to a kit.json (relative to project); alternative to kit
+	Project *string        `json:"project,omitempty"` // project dir (default .)
+	Summary *bool          `json:"summary,omitempty"` // omit the placement list (counts, look and hash only)
+}
+
+// BuildingsFacade calls buildings.facade: Facade grammar: turn a building lot {footprint:{w,d}, storeys, style (georgian_terrace|early_victorian_shop|warehouse|workhouse), seed} into a deterministic module placement list [{module,x,y,z,rotY,variant,custom?}] on the 0.5 m grid (ground storey 3.6 m, upper 3.2 m): walls, corners, string courses, cornice, parapet, slate roof, gables, chimneys, area railings. Same seed gives byte-identical JSON.
+func (c *Client) BuildingsFacade(ctx context.Context, in BuildingsFacadeInput) (*Envelope, error) {
+	return c.Call(ctx, "buildings.facade", in)
+}
+
+// BuildingsKitGenInput is the input of buildings.kit-gen.
+type BuildingsKitGenInput struct {
+	Blender   *string `json:"blender,omitempty"` // blender executable; when given it must exist (default: $BLENDER, PATH, /snap/bin/blender)
+	DryRun    *bool   `json:"dryRun,omitempty"`
+	Engine    *string `json:"engine,omitempty"` // default blender
+	Lods      *int64  `json:"lods,omitempty"`   // LOD levels per mesh (default 3)
+	Out       *string `json:"out,omitempty"`    // directory inside the project for kit.json and kit/*.glb (default assets/buildings)
+	Overwrite *bool   `json:"overwrite,omitempty"`
+	Project   *string `json:"project,omitempty"`
+	Style     *string `json:"style,omitempty"` // module subset to emit (default all)
+	TimeoutMs *int64  `json:"timeoutMs,omitempty"`
+}
+
+// BuildingsKitGen calls buildings.kit-gen: Generate the modular brick building kit: one GLB per module (LOD0-2 plus a convex collision box per mesh, material slots brick/stucco/stone/wood/glass/iron/slate, UVs on a 0.5 m grid) and kit.json (catalogue: bounds, sockets, LODs, materials). engine "blender" runs Blender headless (tools/buildings/kit_gen.py) and fails with NOT_AVAILABLE when Blender is missing; engine "node" writes the same geometry with the built-in GLB writer. dryRun reports the plan only.
+func (c *Client) BuildingsKitGen(ctx context.Context, in BuildingsKitGenInput) (*Envelope, error) {
+	return c.Call(ctx, "buildings.kit-gen", in)
+}
+
+// BuildingsValidateInput is the input of buildings.validate.
+type BuildingsValidateInput struct {
+	Kit        map[string]any `json:"kit,omitempty"`        // kit.json object (or its "modules" map); default: the built-in catalogue
+	KitFile    *string        `json:"kitFile,omitempty"`    // path to a kit.json (relative to project); alternative to kit
+	Lot        map[string]any `json:"lot,omitempty"`        // building lot: {footprint:{w,d}, storeys, style, seed, id?, origin?:[x,y,z], rotY?:0|90|180|270, block?} (spec/v4/schemas/building-lot.schema.json)
+	Placements []any          `json:"placements,omitempty"` // placement list (buildings.facade data.placements)
+	Project    *string        `json:"project,omitempty"`    // project dir (default .)
+}
+
+// BuildingsValidate calls buildings.validate: Validate building placements: 0.5 m grid alignment, wall rows tiling every face with no gaps or overlaps (edge sockets meet), storeys stacked at 3.6/3.2 m, ground-only modules (doors, shopfronts) only on the ground floor, trims on their lines, roof covering the plan once, street furniture not overlapping. Pass placements (optionally with their lot) or just a lot to validate the grammar output.
+func (c *Client) BuildingsValidate(ctx context.Context, in BuildingsValidateInput) (*Envelope, error) {
+	return c.Call(ctx, "buildings.validate", in)
+}
+
 // Camera3dSimulateInput is the input of camera3d.simulate.
 type Camera3dSimulateInput struct {
 	Path        map[string]any `json:"path"`

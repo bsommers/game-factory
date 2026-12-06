@@ -21,6 +21,7 @@ Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https:/
 | `factory-core/fighter/`, `spec/v4/fighter2d.md` | `fighter.validate` (schema + semantic checks over fighter JSON) and `fighter.simulate` (scripted duel or CPU-vs-CPU win matrix + frame-data table); engine contract and schema `spec/v4/schemas/fighter2d.schema.json` |
 | `examples/ratops/` | Real specimens: SWARM.md manifest, procedural Blender character/prop builders, audio synth, level converter |
 | `docs/MODELS.md` | Generate/export 3D models (obj, stl, ply, glb/gltf, 3mf) for printing, Blender, engines: `models.*` capabilities, mesh library |
+| `docs/BUILDINGS.md` | Modular brick building kit (Blender or Node GLBs + `kit.json`), facade grammar for four period styles, validator, per-block MultiMesh bake: `buildings.*` |
 | `docs/LEARNINGS.md` | Mistakes and fixes from the first build |
 | `docs/LEARNINGS-PAWFALL.md` | Mistakes and fixes from the PawFall web-game swarm |
 | `docs/LEARNINGS-CHEESEMAGEDDON.md` | Bevy 0.20 API changes, Solari RT, headless GPU shots, cost routing from the Rust FPS swarm |

@@ -35,6 +35,7 @@ pub mod codes {
     pub const INVALID_THEME: &str = "INVALID_THEME";
     pub const LICENSE_BLOCKED: &str = "LICENSE_BLOCKED";
     pub const MISSING_TEMPLATE: &str = "MISSING_TEMPLATE";
+    pub const NOT_AVAILABLE: &str = "NOT_AVAILABLE";
     pub const NOT_FETCHED: &str = "NOT_FETCHED";
     pub const NOT_FOUND: &str = "NOT_FOUND";
     pub const NO_LOCK: &str = "NO_LOCK";

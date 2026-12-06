@@ -9,6 +9,7 @@ import * as phys from './reference/platformer-physics.mjs';
 import * as haz from './reference/hazard-kit.mjs';
 import * as wg from './reference/world-gen.mjs';
 import * as ap from './reference/autopilot.mjs';
+import * as bld from './reference/buildings.mjs';
 
 export const VERSION = 1;
 const here = dirname(fileURLToPath(import.meta.url));
@@ -253,9 +254,17 @@ function apCases() {
   return c;
 }
 
+// ---------------- buildings (facade grammar + validator) ----------------
+function bldCases() {
+  const c = [], lots = [[6.5, 10, 4], [8, 9, 3], [2, 4, 1], [13.5, 12, 5], [20, 6, 2]];
+  for (const style of ['georgian_terrace', 'early_victorian_shop', 'warehouse', 'workhouse']) lots.forEach(([w, d, storeys], k) => c.push({ name: `facade ${style} ${w}x${d} ${storeys} storeys`, input: { op: 'facade', lot: { footprint: { w, d }, storeys, style, seed: k === 4 ? 'string-seed' : k * 7 + 1 } } }));
+  for (const defect of ['none', 'overlap', 'offgrid', 'door_up', 'gap', 'storey']) c.push({ name: `validate georgian_terrace defect ${defect}`, input: { op: 'validate', defect, lot: { footprint: { w: 6.5, d: 10 }, storeys: 4, style: 'georgian_terrace', seed: 12 } } });
+  return c;
+}
+
 const ENGINES = [
   ['rng', rngRef, rngCases], ['platformer-physics', phys, physCases], ['hazard-kit', haz, hazCases],
-  ['world-gen', wg, wgCases], ['autopilot', ap, apCases],
+  ['world-gen', wg, wgCases], ['autopilot', ap, apCases], ['buildings', bld, bldCases],
 ];
 export function buildAll() {
   const out = {};
