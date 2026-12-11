@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "count": 42,
+  "count": 46,
   "skills": [
     {
       "name": "add-fx",
@@ -1301,6 +1301,44 @@
       ]
     },
     {
+      "name": "labeled-cast-sheet",
+      "description": "Assemble a contact sheet of existing images with exact captions drawn by ImageMagick, from a JSON manifest.",
+      "triggers": [
+        "labeled sheet",
+        "cast sheet",
+        "concept plate sheet",
+        "labeled-sheet",
+        "exact captions"
+      ],
+      "needs": [
+        "tools/labeled-sheet.mjs",
+        "ImageMagick"
+      ],
+      "outputs": [
+        "contact-sheet.png"
+      ],
+      "model": "haiku",
+      "cost": "low",
+      "capabilities": [],
+      "kits": [],
+      "file": "labeled-cast-sheet.md",
+      "commands": [],
+      "steps": [
+        "Write a manifest: `{ \"title\", \"columns\", \"cells\": [{ \"src\", \"label\" }] }`. `src` may be relative to the manifest file.",
+        "Run `node tools/labeled-sheet.mjs manifest.json out.png`.",
+        "Read the PNG and check every caption against the manifest. Fix the manifest, not the image model, if a word is wrong."
+      ],
+      "keywords": [
+        "caption",
+        "cast",
+        "concept",
+        "exact",
+        "labeled",
+        "plate",
+        "sheet"
+      ]
+    },
+    {
       "name": "limb-vfx-level-3d",
       "description": "Author 3D limb damage and dismemberment rules, VFX presets and level layouts: validate, simulate or sample, and bake level data.",
       "triggers": [
@@ -1584,6 +1622,45 @@
       ]
     },
     {
+      "name": "medieval-bed-and-clash",
+      "description": "Render a deterministic medieval music bed and a sword-clash hit with audio-kit. No network and no API key.",
+      "triggers": [
+        "medieval music",
+        "sword clash",
+        "sword clashing",
+        "medieval bed",
+        "dorian loop"
+      ],
+      "needs": [
+        "templates/web-project/src/kits/audio-kit"
+      ],
+      "outputs": [
+        "medieval-bed.wav",
+        "sword-clash.wav"
+      ],
+      "model": "haiku",
+      "cost": "low",
+      "capabilities": [],
+      "kits": [],
+      "file": "medieval-bed-and-clash.md",
+      "commands": [],
+      "steps": [
+        "Recipes live in `templates/web-project/src/kits/audio-kit/medieval.js`: `MEDIEVAL_BED` and `COMBAT_SFX['sword-clash']`.",
+        "Render with `node tools/render-medieval-audio.mjs --out <dir>`.",
+        "Tag both cues `theme:medieval`. The shared library is `examples/medieval-audio` (`node tools/register-medieval-library.mjs`): `medieval.bed`, `medieval.sword-clash`, and `medieval.style`. A game library keeps its own ids and the same tag.",
+        "Paid Lyria or Flow tracks, if wanted later, go through `audio-build-subsys` and stay out of this tool."
+      ],
+      "keywords": [
+        "bed",
+        "clash",
+        "dorian",
+        "loop",
+        "medieval",
+        "music",
+        "sword"
+      ]
+    },
+    {
       "name": "meshy-intake-generate",
       "description": "Bring Meshy models into a project: generate from text or image, poll status, import, split, map rigs and verify the resulting .glb files.",
       "triggers": [
@@ -1692,6 +1769,51 @@
         "meshy",
         "prop",
         "run"
+      ]
+    },
+    {
+      "name": "minifig-character",
+      "description": "Turn a picture or a text description into a construction-toy minifigure spec and an image prompt with locked anatomy.",
+      "triggers": [
+        "minifig",
+        "minifigure",
+        "lego-style character",
+        "character from text",
+        "c-shaped hands",
+        "construction-toy character"
+      ],
+      "needs": [
+        "tools/minifig.mjs"
+      ],
+      "outputs": [
+        "spec.json",
+        "prompt.txt"
+      ],
+      "model": "sonnet",
+      "cost": "low",
+      "capabilities": [],
+      "kits": [],
+      "file": "minifig-character.md",
+      "commands": [],
+      "steps": [
+        "From text: `node tools/minifig.mjs from-text --text \"<description>\" --out <dir>`.",
+        "From a picture: Read the image, then `node tools/minifig.mjs from-image --image <file> --out <dir> --notes \"<what changes>\"`. Add `--preset good-knight`, `bad-knight`, or `villager` when it matches one of those three.",
+        "Read `spec.json`. If a trait is wrong, edit it, keep `traits.hands` as `c-shaped`, and run `node tools/minifig.mjs validate <dir>/spec.json`.",
+        "A concept picture, when the user asked for one, uses `prompt.txt` and the reference image. Do not put a brand name in the prompt.",
+        "A mesh is a later Meshy step. Do not spend credits unless the user said to."
+      ],
+      "keywords": [
+        "c",
+        "character",
+        "construction",
+        "hand",
+        "lego",
+        "minifig",
+        "minifigure",
+        "shaped",
+        "style",
+        "text",
+        "toy"
       ]
     },
     {
@@ -2539,6 +2661,51 @@
         "project",
         "scaffold",
         "start"
+      ]
+    },
+    {
+      "name": "stud-open-world",
+      "description": "Build a construction-toy open world on a stud grid, where bricks have a footprint and quarter-turn yaw. Not the voxel-craft Minecraft loop.",
+      "triggers": [
+        "stud grid",
+        "stud-open-world",
+        "construction-toy",
+        "lego-style",
+        "minifigure",
+        "brick footprint",
+        "plate height"
+      ],
+      "needs": [],
+      "outputs": [
+        "src/lib/stud-grid.js"
+      ],
+      "model": "sonnet",
+      "cost": "medium",
+      "capabilities": [],
+      "kits": [],
+      "file": "stud-open-world.md",
+      "commands": [],
+      "steps": [
+        "There is no `--genre stud-open-world`. Add the lib with `--libs stud-grid`, or copy `templates/web-project/src/lib/stud-grid.js`.",
+        "Keep `STUD_PITCH_UM` at 200000 unless the game's contract says otherwise. Brick height is 6/5 of the pitch. A plate is 1/3 of a brick. Yaw is 0, 90, 180, or 270.",
+        "Store occupancy as a set of `\"x,y,z\"` keys from `place`. Do not mutate the set you were given.",
+        "Cast sheets of existing images go through `node tools/labeled-sheet.mjs manifest.json out.png` (skill `labeled-cast-sheet`). Do not ask an image model to draw the captions.",
+        "Reference photos stay in `input/` and out of git. Mesh and music calls wait until a person approves the spend."
+      ],
+      "keywords": [
+        "brick",
+        "construction",
+        "footprint",
+        "grid",
+        "height",
+        "lego",
+        "minifigure",
+        "open",
+        "plate",
+        "stud",
+        "style",
+        "toy",
+        "world"
       ]
     },
     {

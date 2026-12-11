@@ -1,0 +1,40 @@
+{
+  "id": "medieval",
+  "name": "Medieval",
+  "description": "Ink and gold for a construction-toy castle. Music is a D dorian bed; the hit is a sword clash.",
+  "compatibleStyles": ["cartoon-vector", "cel-shaded-toon-3d", "lowpoly-3d"],
+  "palette": {
+    "colors": {
+      "ink": "#12100e",
+      "parchment": "#f3e6c8",
+      "gold": "#e0b44a",
+      "blood": "#d64545",
+      "steel": "#8aa0b2",
+      "field": "#2f5d3a",
+      "stone": "#6e6256"
+    },
+    "roles": {
+      "background": "ink",
+      "text": "parchment",
+      "accent": "gold",
+      "danger": "blood",
+      "good": "field",
+      "sky": "steel",
+      "ground": "stone"
+    }
+  },
+  "typography": { "fontKit": "font5x7", "titleScale": 4, "bodyScale": 1, "case": "mixed", "shadow": true },
+  "ui": { "skin": "stud-plate", "panel": "bevel", "cursor": "sword", "cornerStyle": "square" },
+  "audio": {
+    "sfxMood": "short metal sword clash",
+    "musicMood": "dorian drone with a pulse melody",
+    "scale": "D dorian",
+    "bpm": 92
+  },
+  "title": {
+    "layout": "logo-over-scene",
+    "tagline": "Build the castle. Raise the sword.",
+    "background": "studded keep at dusk",
+    "logoPlacement": "top-center"
+  }
+}

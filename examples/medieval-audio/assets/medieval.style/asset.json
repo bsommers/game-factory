@@ -1,0 +1,44 @@
+{
+  "id": "medieval.style",
+  "type": "doc",
+  "license": "UNLICENSED",
+  "author": "Non",
+  "tags": [
+    "doc",
+    "medieval",
+    "stud-open-world",
+    "synth",
+    "theme:medieval"
+  ],
+  "name": "Medieval style",
+  "description": "Theme id, scale, tempo, and the soundtrack map for the medieval bed and sword clash.",
+  "format": "json",
+  "provenance": {
+    "source": "templates/web-project/src/kits/audio-kit/medieval.js",
+    "generator": "audio-kit",
+    "game": "stud-open-world",
+    "tool": "tools/register-medieval-library.mjs",
+    "note": "Shared medieval theme. Credit cost 0. Not a recording.",
+    "plan": "free"
+  },
+  "licenseInfo": {
+    "spdx": "UNLICENSED",
+    "status": "needs-review",
+    "redistribute": false,
+    "commercialUse": false
+  },
+  "ipReview": {
+    "status": "unchecked",
+    "notes": "Original synth. Do not publish until the owner sets a license."
+  },
+  "files": [
+    {
+      "path": "style.json",
+      "sha256": "a7b3d982446320cf53c51e0af6d8f009585e8d7ff98f5a323d4c084c12fb940b",
+      "bytes": 273
+    }
+  ],
+  "hash": "ffae278db153c894e4c932ea02b3d217515e8fb76b246ac68f40fb11a3026350",
+  "contentId": "ffae278db153c894e4c932ea02b3d217515e8fb76b246ac68f40fb11a3026350",
+  "version": "1.0.0"
+}

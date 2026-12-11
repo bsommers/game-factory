@@ -1,6 +1,6 @@
 # Genres
 
-Games and asset libraries next to `game-factory` in `/home/bill/src/fun`, grouped by family. Family comes from each project's README (first 30 lines); an entry is `other` when the README does not say enough to place it. "Closest style" names a preset in [STYLES.md](STYLES.md) only where the comparison table or a README ties them; `-` means unknown.
+Games and asset libraries in the same parent directory as this repo, grouped by family. Family comes from each project's README (first 30 lines); an entry is `other` when the README does not say enough to place it. "Closest style" names a preset in [STYLES.md](STYLES.md) only where the comparison table or a README ties them; `-` means unknown.
 
 Genre starters: `factory new <dir> "<Title>" --web --genre <id>` scaffolds a small playable game of a family, with its libs, kits and style preset. Godot genres (descriptor `templates/genres/<id>/genre.json` with `"engine": "godot"`) take no `--web`: `factory new <dir> "<Title>" --genre <id>`.
 
@@ -10,7 +10,9 @@ Genre starters: `factory new <dir> "<Title>" --web --genre <id>` scaffolds a sma
 | `fighter-2.5d` | versus fighter | one-on-one fighter: `fighter2d` + `fighter-cpu`, two procedural GLB mannequins (rushdown Red, zoner Blue) posed by pose-lib on vendored three.js, 2-match ladder, versus mode, HUD, style `fighter-2.5d` | [GENRE-FIGHTER-25D.md](GENRE-FIGHTER-25D.md) |
 | `mystery-action-3d` | mystery-action | Godot 4.7 third-person investigation + action skeleton, Godot project in `game/` on `templates/godot-action3d`: `Casebook` autoload, `look/v1` applier (volumetric fog, glow, AgX, SSR/SSAO/SDFGI), fog-lit demo district with gas lamps, sample `mystery/v1` case and `dialog/v1` interview, style `victorian-gaslight` (wave 0: no clue spots, deduction board or dialog player yet) | [GENRE-MYSTERY-ACTION-3D.md](GENRE-MYSTERY-ACTION-3D.md) |
 
-Families: side-scroller, brawler, versus fighter, top-down pixel, 3d, mystery-action (3D investigation + action), first-person shooter, voxel block, photoreal, asset-library, demo, other.
+`stud-open-world` is not a `--genre` overlay. It is the optional lib `stud-grid` (`--libs stud-grid`) plus the skill of the same name. A playable starter waits until a Godot scene exists. See [GENRE-STUD-OPEN-WORLD.md](GENRE-STUD-OPEN-WORLD.md).
+
+Families: side-scroller, brawler, versus fighter, top-down pixel, 3d, mystery-action (3D investigation + action), first-person shooter, voxel block, stud brick, photoreal, asset-library, demo, other.
 
 | Directory | Family | Notes |
 |---|---|---|
@@ -26,6 +28,7 @@ Families: side-scroller, brawler, versus fighter, top-down pixel, 3d, mystery-ac
 | `cheesemageddon` | first-person shooter | Post-apocalyptic 3D FPS in Rust + Bevy; README says "not yet fully photoreal". Closest style: `raycaster-fps` by camera only. |
 | `duum` | first-person shooter | KÄSEKRIEG: Claws of Marmalade, Wolfenstein-style maze shooter with a WebGL2 ray tracer. Closest style: `raycaster-fps` (reference game). |
 | `microblocks` | voxel block | Third-person, 0.125 m voxels; mine, craft, build. Characters Super Colby, Dumb Bunny, Perring Parkway Pete. Closest style: `hires-voxel-open-world` (reference game). In progress; contract in its `ARCHITECTURE.md`. |
+| `arthurian` | stud brick | Construction-toy action and stud-grid building in an open world. The hero is a golden knight modeled on a local reference photo. Lib: `stud-grid`. Theme `medieval` (D dorian bed, sword clash) in `examples/medieval-audio` and in `arthurian-assets`. Not a voxel game. |
 | `adventures-of-dumb-bunny` | photoreal | Open-world 3D browser game: "Cartoon shapes, photoreal rendering" (PBR fur, soft shadows, IBL, ACES, bloom). Closest style: -. |
 | `omega-ratrace-3d` | photoreal | "A photoreal 3D take" on Omega Race, vendored three.js, ACES, bloom, GTAO, SMAA. Closest style: -. |
 | `character-library` | asset-library | Reusable Colby/Pete character art: turnaround sheets, bibles, prompts, billboards. CC0. |
@@ -57,10 +60,11 @@ Families: side-scroller, brawler, versus fighter, top-down pixel, 3d, mystery-ac
 | mystery-action | 1 |
 | first-person shooter | 2 |
 | voxel block | 1 |
+| stud brick | 1 |
 | photoreal | 2 |
 | asset-library | 6 |
 | demo | 1 |
 | other | 9 |
-| **Total** | **30** |
+| **Total** | **31** |
 
 `game-factory`, `node_modules` and hidden directories are skipped.

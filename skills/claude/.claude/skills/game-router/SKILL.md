@@ -31,6 +31,8 @@ of `ARCHITECTURE.md` as the pitch plus an "original content" note.
 ### 2. Survey (parallel, haiku/Explore)
 - Genre: `factory guide route "<goal>"` and `docs/GENRES.md`. If no family fits, this is a **new genre**: plan step 8.
   Versus fighting games: `make-versus-fighter` (fighter2d engine, `fighter.validate` / `fighter.simulate`, style `fighter-2.5d`).
+  Construction-toy studs (a brick has a footprint and quarter-turn yaw): `stud-open-world` and `--libs stud-grid`. Do not send that pitch to `hires-voxel-open-world`. There is no `--genre stud-open-world` flag.
+  A construction-toy person from a picture or a sentence: `minifig-character`. A medieval loop and a sword clash with no paid API: `medieval-bed-and-clash`.
   Families with a genre starter (`--genre brawler-2.5d|fighter-2.5d`, table in `docs/GENRES.md`) scaffold playable from step 3.
 - Models: `find <games root> -iname '*.glb'`, then `factory anim.inspect --input <glb>` for rig, joints and clips; group files
   that share a rig (`anim.merge` later). Note missing characters: they get new models (step 4).

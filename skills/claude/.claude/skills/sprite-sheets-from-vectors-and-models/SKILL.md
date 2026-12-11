@@ -19,6 +19,7 @@ description: Render vector (Canvas2D) CHARS modules or GLB models to sprite shee
 - Frame size derives from `height`/`width` (width x1.8 or height x1.15, height x1.4), feet on a fixed ground line; set `--frame WxH` if a weapon or tail is clipped. Keep `height` honest.
 - `model-to-sheet` needs three.js vendored at `<game>/vendor/three` (or `--vendor` / `THREE_VENDOR`); never a CDN. Scale is fixed over the whole sheet (union bounding box), so poses do not pulse in size. Root motion is ignored.
 - Default GPU is `--gpu swiftshader`, which is fine for Canvas2D and small WebGL renders; `--timeout` raises the 120 s cap for large GLBs.
+- A grid of images that already exist, with captions that must be exact words, is `node tools/labeled-sheet.mjs` (skill `labeled-cast-sheet`), not this renderer.
 
 ## Verification
 `node --test test/sprite-sheets.test.mjs` (factory). Per game: PNG width = frames x frameW and height = poses x frameH; the JSON parses and every pose row is inside the image; look at `contact.png` once.

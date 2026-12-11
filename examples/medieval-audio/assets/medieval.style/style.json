@@ -1,0 +1,15 @@
+{
+  "id": "medieval",
+  "scale": "D dorian",
+  "bpm": 92,
+  "soundtrack": {
+    "menu": "medieval.bed",
+    "play": "medieval.bed",
+    "hit": "medieval.sword-clash"
+  },
+  "recipes": {
+    "menu": "medieval-bed",
+    "play": "medieval-bed",
+    "hit": "sword-clash"
+  }
+}

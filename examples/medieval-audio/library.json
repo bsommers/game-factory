@@ -1,0 +1,19 @@
+{
+  "formatVersion": 2,
+  "name": "medieval-audio",
+  "version": "0.1.0",
+  "license": "UNLICENSED",
+  "description": "Medieval theme for stud-open-world: a D dorian bed and a sword clash. Tag theme:medieval.",
+  "tags": [
+    "stud-open-world",
+    "theme:medieval"
+  ],
+  "assetTypes": [
+    "music",
+    "sfx",
+    "doc"
+  ],
+  "authors": [
+    "Non"
+  ]
+}

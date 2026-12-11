@@ -22,6 +22,7 @@ kits: [audio-kit]
 - Keep recipes pure data; apply pitch scaling after the recipe so live and offline paths agree.
 - Loops are seamless when the renderer renders pass k=-1 and wraps.
 - Dynamic imports of optional modules need try/catch so Node tests pass.
+- A medieval loop and a sword clash are `node tools/render-medieval-audio.mjs` (skill `medieval-bed-and-clash`), not a new synth.
 - WAV duration comes from file size, not a header read.
 
 ## Verification

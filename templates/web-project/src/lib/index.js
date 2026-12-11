@@ -26,3 +26,4 @@ export * as view25d from './view25d.js';
 export * as vecToon from './vec-toon.js';
 export * as bipedRig from './biped-rig.js';
 export * as voxelCraft from './voxel-craft.js';
+export * as studGrid from './stud-grid.js';

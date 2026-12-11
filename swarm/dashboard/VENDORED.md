@@ -1,7 +1,7 @@
 # Vendored: gantt-swarm-tracker
 
 These files are a vendored copy of [gantt-swarm-tracker](https://github.com/bsommers/gantt-swarm-tracker)
-at commit `f1d488f6e59a4e2e3eb4ac35179130ca496256f4` (2026-12-04), MIT licensed (see `swarm/dashboard/LICENSE`).
+at commit `e2402abc3d6c64086240b8ce9887c561c0fdffb3` (2026-12-10), MIT licensed (see `swarm/dashboard/LICENSE`).
 It replaces the stock swarm-tracker dashboard with the Gantt timeline, Sound Studio and progress recorder.
 
 | file | origin |

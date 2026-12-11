@@ -50,7 +50,7 @@ test('every preset has a theming guide and a tag usable by asset libraries', () 
 });
 test('seed themes validate and are compatible with their listed styles', () => {
   const themes = loadThemes();
-  assert.deepEqual(themes.map((t) => t.id).sort(), ['cheese-ratops', 'jungle', 'space']);
+  assert.deepEqual(themes.map((t) => t.id).sort(), ['cheese-ratops', 'jungle', 'medieval', 'space']);
   for (const t of themes) {
     assert.deepEqual(validateTheme(t), [], t.id);
     for (const s of t.compatibleStyles) assert.deepEqual(validateTheme(t, { style: s }), [], `${t.id} on ${s}`);

@@ -1,0 +1,89 @@
+{
+  "assets": [
+    {
+      "author": "Non",
+      "bytes": 920392,
+      "description": "D dorian loop at 92 bpm. Theme medieval. Deterministic synth.",
+      "descriptor": "assets/medieval.bed/asset.json",
+      "duration": 10.435,
+      "format": "wav-pcm16-mono-44100",
+      "hash": "76f2d31aa912e330d6710176e9ea53036a8c85afcd50dd97734e40a821021a32",
+      "id": "medieval.bed",
+      "license": "UNLICENSED",
+      "licenseStatus": "needs-review",
+      "name": "Medieval bed",
+      "tags": [
+        "medieval",
+        "music",
+        "stud-open-world",
+        "synth",
+        "theme:medieval"
+      ],
+      "type": "music",
+      "version": "1.0.0"
+    },
+    {
+      "author": "Non",
+      "bytes": 273,
+      "description": "Theme id, scale, tempo, and the soundtrack map for the medieval bed and sword clash.",
+      "descriptor": "assets/medieval.style/asset.json",
+      "format": "json",
+      "hash": "ffae278db153c894e4c932ea02b3d217515e8fb76b246ac68f40fb11a3026350",
+      "id": "medieval.style",
+      "license": "UNLICENSED",
+      "licenseStatus": "needs-review",
+      "name": "Medieval style",
+      "tags": [
+        "doc",
+        "medieval",
+        "stud-open-world",
+        "synth",
+        "theme:medieval"
+      ],
+      "type": "doc",
+      "version": "1.0.0"
+    },
+    {
+      "author": "Non",
+      "bytes": 26506,
+      "description": "Short metal hit for the medieval theme. Deterministic synth.",
+      "descriptor": "assets/medieval.sword-clash/asset.json",
+      "duration": 0.3,
+      "format": "wav-pcm16-mono-44100",
+      "hash": "d0667087266e308d6da66022513aad12ac4210aa89a6a788b9e8fcc0fb670406",
+      "id": "medieval.sword-clash",
+      "license": "UNLICENSED",
+      "licenseStatus": "needs-review",
+      "name": "Sword clash",
+      "tags": [
+        "medieval",
+        "sfx",
+        "stud-open-world",
+        "synth",
+        "theme:medieval"
+      ],
+      "type": "sfx",
+      "version": "1.0.0"
+    }
+  ],
+  "counts": {
+    "byType": {
+      "doc": 1,
+      "music": 1,
+      "sfx": 1
+    },
+    "total": 3
+  },
+  "formatVersion": 1,
+  "library": {
+    "description": "Medieval theme for stud-open-world: a D dorian bed and a sword clash. Tag theme:medieval.",
+    "hash": "d6b011fffbcb42d85b6bdb76d58b6da402cbc404a3a0cf11a2b571c75145df7d",
+    "license": "UNLICENSED",
+    "name": "medieval-audio",
+    "tags": [
+      "stud-open-world",
+      "theme:medieval"
+    ],
+    "version": "0.1.0"
+  }
+}

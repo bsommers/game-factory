@@ -41,6 +41,9 @@ Extracted from a shipped 13-level brawler (Mams Club). Opt in with `libs=brawler
 - `vec-toon`: Canvas2D toon helpers (`shape`, `ellipse`, `circle`, `poly`, `rrect`, `limb`, `chain` two-bone IK-free chain, `shade`, `softShadow`, `osc/ease/lerp/clamp`) with one outline (`INK`, `LINE`).
 - `biped-rig`: `bipedPose(pose, phase, t)` joint angles for 16 shared poses (`POSES`: idle walk attack1-3 jump jumpAttack hurt down getup ko special throw taunt calm enter). Feed into `vec-toon.chain()`.
 
+## stud-grid.js (optional, opt in with `--libs stud-grid`)
+Construction-toy occupancy, not voxels. Stud pitch 0.20 m, brick height 6/5 of that, plate height 1/3 of a brick. `PARTS`, `footprint`, `occupiedCells`, `canPlace`, `place`. Yaw is 0, 90, 180, or 270. A world is a `Set` of `"x,y,z"` cell keys. Overlap throws `StudError` and leaves the previous set unchanged. Doc: `docs/GENRE-STUD-OPEN-WORLD.md`. Tests: `test/lib/stud-grid.test.mjs`.
+
 ## voxel-craft.js (optional, opt in with `--libs voxel-craft`)
 Pure ESM, no imports, no DOM. Seeded chunked voxel world (0.125 m voxels, 16x16x16 `Uint8Array` chunks generated on read): `BLOCKS`, `BLOCK_COLOR`, `createWorld`, `getBlock`/`setBlock`, `columnHeight`, `createInventory`, `tryMine`/`tryPlace` (`{ok, reason}`), `recipes`/`tryCraft`, `stampCost`/`tryStamp` (Microcenter and pizza-place buildings). Contract: `microblocks/ARCHITECTURE.md`, Voxel library. Preset: `hires-voxel-open-world`. Tests: `test/lib/voxel-craft.test.mjs`.
 

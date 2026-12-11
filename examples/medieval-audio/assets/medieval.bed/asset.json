@@ -1,0 +1,52 @@
+{
+  "id": "medieval.bed",
+  "type": "music",
+  "license": "UNLICENSED",
+  "author": "Non",
+  "tags": [
+    "medieval",
+    "music",
+    "stud-open-world",
+    "synth",
+    "theme:medieval"
+  ],
+  "name": "Medieval bed",
+  "description": "D dorian loop at 92 bpm. Theme medieval. Deterministic synth.",
+  "format": "wav-pcm16-mono-44100",
+  "provenance": {
+    "source": "templates/web-project/src/kits/audio-kit/medieval.js",
+    "generator": "audio-kit",
+    "game": "stud-open-world",
+    "tool": "tools/register-medieval-library.mjs",
+    "note": "Shared medieval theme. Credit cost 0. Not a recording.",
+    "plan": "free"
+  },
+  "licenseInfo": {
+    "spdx": "UNLICENSED",
+    "status": "needs-review",
+    "redistribute": false,
+    "commercialUse": false
+  },
+  "ipReview": {
+    "status": "unchecked",
+    "notes": "Original synth. Do not publish until the owner sets a license."
+  },
+  "duration": 10.435,
+  "audio": {
+    "codec": "pcm16",
+    "sampleRate": 44100,
+    "channels": 1,
+    "loopable": true,
+    "bpm": 92
+  },
+  "files": [
+    {
+      "path": "audio.wav",
+      "sha256": "8a8ed6cdccc7ea2749e881eb8ba246515b45ace81a78114b7ed57a85e05902a4",
+      "bytes": 920392
+    }
+  ],
+  "hash": "76f2d31aa912e330d6710176e9ea53036a8c85afcd50dd97734e40a821021a32",
+  "contentId": "76f2d31aa912e330d6710176e9ea53036a8c85afcd50dd97734e40a821021a32",
+  "version": "1.0.0"
+}
