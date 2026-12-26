@@ -138,6 +138,10 @@ bgf ./lantern
 
 The parent must exist and the destination must be new. Factory initializes local Git and generates the native layout (web src/ and test/ or Godot game/ and game/tests/), docs/GAME-PLAN.md, spec/README.md, assets/README.md and design/project.json. No remote is created. Use factory new directly for genre, language or kit options.
 
+### Shared characters and stories
+
+Clone [game-universe](https://github.com/bilGameForge/game-universe) beside Factory or set BGF_UNIVERSE to its trusted checkout. With Python 3.10+, use `bgf universe init --root WORKSPACE` once, then `bgf universe serve` to browse privately on port 8422. Start empty by omitting the root. Add packs with `bgf universe add --import FILE`. Run `bgf universe refresh` after source changes and `bgf universe check` before handoff. This reads game sources separately from private console drafts. Coordinate canon edits with the game owner.
+
 The bgf observer polls every two seconds while running. It exposes checkpoint status, game plan headings, sprite names and poses, and watched file timestamps to local viewers. Assets checks the first 250 indexed paths in assets/index.json. Only FLX events populate Pipeline. A polling timestamp confirms dashboard connectivity. A checkpoint is the author's last recorded status and can be stale. No agent session or terminal is monitored.
 
 ## Flow map and reporting

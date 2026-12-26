@@ -15,20 +15,28 @@ const help = `bgf PATH|OWNER/REPO|https://github.com/OWNER/REPO [--port 8421]
 bgf GAME --status | --plan | --dispatch task.validate
 bgf GAME --report TASK_ID --state queued|running|blocked|succeeded|failed|cancelled
 bgf GAME --worker ABSOLUTE_PATH --allow-job TASK_ID [--allow-job TASK_ID ...]
+bgf universe init|add|refresh|check|serve [--root PATH] [--import FILE]
 bgf new DIRECTORY "Game title" [--godot]
 Existing sources stay separate from private planning data. Open Assets for source changes.
 Requires Node 22+, sibling game-factory-handbook or BGF_HANDBOOK, and gh for GitHub.`;
 
 function bootstrap() {
+  const universe = process.argv[2] === 'universe';
   const opts = {report:'string',state:'string',port:'string',worker:'string',dispatch:'string',status:'boolean',plan:'boolean',godot:'boolean',help:'boolean'};
   const options = Object.fromEntries(Object.entries(opts).map(([name,type])=>[name,{type}]));
   options['allow-job'] = {type:'string',multiple:true};
-  const {values:v,positionals:args} = parseArgs({options,allowPositionals:true});
+  const {values:v,positionals:args} = parseArgs({options,allowPositionals:true,args:universe ? ['universe'] : process.argv.slice(2)});
   if (v.help || !args.length) return console.log(help);
   const handbook = resolve(process.env.BGF_HANDBOOK || join(import.meta.dirname,'../../game-factory-handbook'));
   const catalog = JSON.parse(readFileSync(join(handbook,'catalog/repos.json'),'utf8'));
   if (!catalog.repos.some(r=>r.id==='game-factory')) throw Error('Factory missing from handbook catalog');
   console.error('Start here:',join(handbook,'README.md'), 'and AGENTS.md');
+  if (universe) {
+    const tool = join(process.env.BGF_UNIVERSE || resolve(import.meta.dirname,'../../game-universe'),'universe');
+    if (!existsSync(tool)) throw Error('Clone bilGameForge/game-universe beside Factory or set BGF_UNIVERSE');
+    execFileSync('python3',[resolve(tool),...process.argv.slice(3)],{stdio:'inherit'});
+    return;
+  }
   if (!!v.report!==!!v.state || (v.report && (args[0]==='new'||v.worker))) throw Error('Use --report TASK_ID --state STATE');
   if (args[0]==='new') {
     if (args.length!==3 || !args[2].trim()) throw Error('Expected new DIRECTORY "Game title"');
