@@ -23,7 +23,7 @@ async function operate(req,res,control) {
 }
 
 export function server(get,control) {
-  const resources = new Map([['/', ['text/html','index.html']], ['/console.js',['text/javascript','console.js']],
+  const resources = new Map([['/', ['text/html','index.html']], ['/flows.mjs',['text/javascript','flows.mjs']],['/console.js',['text/javascript','console.js']],
     ['/style.css',['text/css','style.css']]]);
   return createServer((req,res) => {
     res.setHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");

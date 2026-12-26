@@ -49,3 +49,36 @@ test('bgf new includes briefs and native test layout',t=>{
     assert.equal(JSON.parse(run(dir,'--plan').stdout).game,'Example');
   }
 });
+
+test('source overview keeps checkpoint, headings, sprites and indexed paths separate from worker events',t=>{
+  const {base,run}=fixture(t);
+  const game=join(base,'observer');
+  mkdirSync(join(game,'docs'),{recursive:true});
+  mkdirSync(join(game,'assets/game/sprites'),{recursive:true});
+  writeFileSync(join(game,'docs/CHECKPOINT.md'),'---\nstatus: Awaiting review\n---\nPrivate body');
+  writeFileSync(join(game,'docs/GAME-PLAN.md'),'## Goals\nPrivate body');
+  writeFileSync(join(game,'assets/game/sprites/sprites.json'),JSON.stringify({characters:{bird:{name:'Bird',poses:{fly:{}}}}}));
+  writeFileSync(join(game,'assets/index.json'),JSON.stringify({assets:[{path:'missing.png'},{path:'../outside'}]}));
+  const result=run(game,'--status');
+  const data=JSON.parse(result.stdout);
+  assert.equal(data.overview[0].name,'Awaiting review');
+  assert.ok(data.overview.some(row=>row.summary==='Goals'));
+  assert.ok(data.overview.some(row=>row.name==='Bird' && row.summary==='fly'));
+  assert.ok(!result.stdout.includes('Private body'));
+  assert.equal(data.assets.filter(a=>!a.present).length,1);
+  assert.equal(data.jobs.length,0);
+  assert.equal(data.entities.length,1);
+  assert.ok(data.warnings.includes('Skipped unsafe asset reference'));
+});
+
+test('agent reporting persists in the sidecar and never writes game events',t=>{
+  const {base,run}=fixture(t);
+  const game=join(base,'reports');mkdirSync(game);
+  assert.notEqual(run(game,'--report','bad/path','--state','running').status,0);
+  const event=JSON.parse(run(game,'--report','task.validate','--state','blocked').stdout);
+  assert.match(event.id,/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
+  const data=JSON.parse(run(game,'--status').stdout);
+  assert.equal(data.jobs[0].origin,'Agent report');
+  assert.equal(data.tasks[0].state,'blocked');
+  assert.deepEqual(readdirSync(game),[]);
+});

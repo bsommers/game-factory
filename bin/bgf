@@ -8,10 +8,12 @@ import { execFileSync } from 'node:child_process';
 import { inside, load, snapshot, read } from '../factory-core/console/project.mjs';
 import { save } from '../factory-core/console/commands.mjs';
 import { Coordinator, operatorToken } from '../factory-core/console/live.mjs';
+import { journal, extraFiles, sourceFlows } from '../factory-core/console/observer.mjs';
 import { server } from '../factory-core/console/surfaces.mjs';
 
 const help = `bgf PATH|OWNER/REPO|https://github.com/OWNER/REPO [--port 8421]
 bgf GAME --status | --plan | --dispatch task.validate
+bgf GAME --report TASK_ID --state queued|running|blocked|succeeded|failed|cancelled
 bgf GAME --worker ABSOLUTE_PATH --allow-job TASK_ID [--allow-job TASK_ID ...]
 bgf universe init|add|refresh|check|serve [--root PATH] [--import FILE]
 bgf new DIRECTORY "Game title" [--godot]
@@ -20,7 +22,7 @@ Requires Node 22+, sibling game-factory-handbook or BGF_HANDBOOK, and gh for Git
 
 function bootstrap() {
   const universe = process.argv[2] === 'universe';
-  const opts = {port:'string',worker:'string',dispatch:'string',status:'boolean',plan:'boolean',godot:'boolean',help:'boolean'};
+  const opts = {report:'string',state:'string',port:'string',worker:'string',dispatch:'string',status:'boolean',plan:'boolean',godot:'boolean',help:'boolean'};
   const options = Object.fromEntries(Object.entries(opts).map(([name,type])=>[name,{type}]));
   options['allow-job'] = {type:'string',multiple:true};
   const {values:v,positionals:args} = parseArgs({options,allowPositionals:true,args:universe ? ['universe'] : process.argv.slice(2)});
@@ -35,6 +37,7 @@ function bootstrap() {
     execFileSync('python3',[resolve(tool),...process.argv.slice(3)],{stdio:'inherit'});
     return;
   }
+  if (!!v.report!==!!v.state || (v.report && (args[0]==='new'||v.worker))) throw Error('Use --report TASK_ID --state STATE');
   if (args[0]==='new') {
     if (args.length!==3 || !args[2].trim()) throw Error('Expected new DIRECTORY "Game title"');
     const dir = resolve(args[1]);
@@ -52,7 +55,7 @@ function bootstrap() {
     save(dir,starter(args[2]),true);
     return console.log('Open the console with bgf',JSON.stringify(dir));
   }
-  if (args.length!==1 || v.godot || [v.status,v.plan,v.dispatch].filter(Boolean).length>1) throw Error(help);
+  if (args.length!==1 || v.godot || [v.status,v.plan,v.dispatch,v.report].filter(Boolean).length>1) throw Error(help);
   if (!!v.worker !== !!v['allow-job']) throw Error('Supply both --worker and --allow-job');
   const port = Number(v.port ?? 8421);
   if (!Number.isInteger(port) || port<1 || port>65535) throw Error('Invalid port');
@@ -85,20 +88,32 @@ function bootstrap() {
       starter(basename(source).replaceAll('_',' '),repo);
     save(root,plan,true);
   }
-  const get = () => observe(root,source);
+  const log = journal(root);
+  if (v.report) return console.log(JSON.stringify(log.report(v.report,v.state)));
+  const get = () => log.merge(observe(root,source));
   if (v.status) return console.log(JSON.stringify({source,planPath:file,...get()},null,2));
   if (v.plan) return console.log(JSON.stringify(load(root).plan,null,2));
   const controlFile = join(home,'operator.key');
-  const control = new Coordinator(root,{token:operatorToken(root,controlFile),
+  const control = new Coordinator(root,{onJob:log.job, token:operatorToken(root,controlFile),
     worker:v.worker || join(import.meta.dirname,'../factory-core/console/validate-plan.mjs'),
     allowed:v['allow-job'] || ['task.validate']});
   if (v.dispatch) return dispatch(control,v.dispatch);
   get();
-  const app = server(get,control);
+  let failure, timer;
+  const watch = () => {
+    try { log.watch(observe(root,source)); failure = null; }
+    catch { failure = 'Observer unavailable. Check source and private event log.'; }
+  };
+  const app = server(()=>{
+    const data = get();
+    if (failure) data.warnings.push(failure);
+    return data;
+  },control);
+  app.once('listening',()=>{ watch(); timer=setInterval(watch,2000); });
   app.on('error',fail);
   app.listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+port+'\nWatching',source,'\nPrivate plan',file,'\nUnlock key file',controlFile));
   for (const signal of ['SIGINT','SIGTERM']) process.once(signal,async()=>{
-    app.close(); app.closeAllConnections(); await control.close();
+    clearInterval(timer); app.close(); app.closeAllConnections(); await control.close();
   });
 }
 
@@ -110,20 +125,55 @@ function starter(game,repo) {
 
 function observe(root,source) {
   const data = snapshot(root,source);
-  for (const file of ['README.md','docs/GAME-PLAN.md','spec/README.md','assets/index.json','assets/INDEX.md','assets/game/sprites/sprites.json','index.html','game/project.godot','design/project.json']) {
+  data.overview = [];
+  const indexed = [];
+  for (const file of ['docs/CHECKPOINT.md','docs/GAME-PLAN.md','docs/LEVEL-GENERATION.md','README.md','spec/README.md','assets/index.json','assets/INDEX.md','assets/game/sprites/sprites.json','index.html','game/project.godot','design/project.json',...extraFiles(source)]) {
     try {
       const stat = statSync(inside(source,file),{throwIfNoEntry:false});
       if (!stat?.isFile() || data.assets.some(a=>a.file===file)) continue;
       const row = {id:'Source · '+file,file,present:true,modified:stat.mtimeMs,bytes:stat.size};
       data.assets.push(row);
+      if (file==='docs/CHECKPOINT.md' && stat.size<=131072) {
+        const status = read(source,file,131072).match(/^---\r?\nstatus:[ \t]*([^\r\n]{1,180})\r?\n/);
+        if (status) data.overview.push({kind:'Checkpoint',name:status[1],file,modified:row.modified});
+      }
+      if (file==='docs/GAME-PLAN.md' && stat.size<=131072) {
+        const sections = [...read(source,file,131072).matchAll(/^##[ \t]+(.{1,150})$/gm)].slice(0,30);
+        if (sections.length) data.overview.push({kind:'Game plan',name:sections.length+' sections',
+          summary:sections.map(m=>m[1]).join(' · '),file,modified:row.modified});
+      }
+      if (file==='assets/game/sprites/sprites.json' && stat.size<=1048576) {
+        const cast = Object.entries(JSON.parse(read(source,file,1048576)).characters ?? {}).slice(0,100);
+        for (const [key,entry] of cast) {
+          const poses = Object.keys(entry?.poses ?? {}).slice(0,20);
+          data.overview.push({kind:'Sprite',name:String(entry?.name ?? key).slice(0,120),
+            summary:poses.join(' · ').slice(0,400),file,modified:row.modified});
+        }
+      }
       if (file==='assets/index.json' && stat.size<=1048576) {
         try {
           const index = JSON.parse(read(source,file,1048576));
-          if (Array.isArray(index.assets)) row.id += ' · '+index.assets.length+' indexed';
+          if (Array.isArray(index.assets)) {
+            row.id += ' · '+index.assets.length+' indexed';
+            data.overview.push({kind:'Asset index',name:index.assets.length+' entries',file,modified:row.modified});
+            for (const item of index.assets.slice(0,250)) {
+              if (typeof item?.path!=='string' || item.path.length>512) continue;
+              try {
+                const s = statSync(inside(source,item.path),{throwIfNoEntry:false});
+                indexed.push({id:String(item.id ?? item.path).slice(0,180),file:item.path,
+                  present:!!s?.isFile(),modified:s?.mtimeMs,bytes:s?.size});
+              } catch { data.warnings.push('Skipped unsafe asset reference'); }
+            }
+            if (index.assets.length>250) data.warnings.push('Showing first 250 indexed entries');
+          }
         } catch { data.warnings.push('Asset index unavailable during refresh'); }
       }
     } catch { data.warnings.push('Skipped '+file); }
   }
+  data.sourceFlows = sourceFlows(source,data);
+  const recent = data.assets.filter(a=>a.modified && a.id.startsWith('Source · ')).sort((a,b)=>b.modified-a.modified);
+  for (const row of recent) data.overview.push({kind:'Watched file',name:row.file,modified:row.modified});
+  data.assets.push(...indexed);
   return {...data,inventory:[{id:basename(source),sync:'observing',role:'Read-only source',local:source}]};
 }
 

@@ -42,9 +42,26 @@
     <p id="editError" role="alert"></p>
     <div class="bar"><small>Validated before saving to design/project.json</small><button id="save" class="primary">Save changes</button></div>
   </dialog>
-  <div id="metrics"></div><nav id="tabs" aria-label="Workspace"></nav>
+  <div id="metrics"></div><button id="latest" hidden></button><nav id="tabs" aria-label="Workspace"></nav>
   <div class="bar"><h2 id="title"></h2><input type="search" id="search" placeholder="Filter this view…" aria-label="Filter this view"></div>
   <div id="alerts"></div><div id="view"></div>
+  <section id="flows" hidden>
+    <div class="mapTools">
+      <select id="layer" aria-label="Flow type"><option value="levels">Level flow</option><option value="story">Story flow</option><option value="tasks">Task flow</option></select>
+      <small id="mapCount"></small>
+      <button id="playFlow">▶ Play</button>
+      <button id="closer" aria-label="Zoom in">＋</button><button id="further" aria-label="Zoom out">−</button>
+      <button id="fitFlow">Fit</button><button id="resetFlow">Reset layout</button>
+    </div>
+    <p id="emptyMap">No connected data in this layer yet. Add places, beats or tasks in the private plan.</p>
+    <svg id="map" aria-label="Interactive flow diagram">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path fill="#7cdecf" d="M0 0L10 5L0 10Z"/></marker></defs>
+    </svg>
+    <div id="inspector">
+      <small id="nodeId"></small><h3 id="nodeName"></h3><p id="nodeInfo"></p><div id="branches"></div>
+    </div>
+    <p>Drag nodes or use arrow keys. Drag the background to pan. Play follows the first unvisited outgoing link. Layout saves in this browser. Playback previews the graph only.</p>
+  </section>
   <footer>FLX / 1 &nbsp; · &nbsp; <span id="access">Read-only workspace</span> &nbsp; · &nbsp; Refreshes every 2 seconds</footer>
 </main>
 <script src="/console.js" type="module"></script>

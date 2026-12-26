@@ -226,6 +226,30 @@ class Capabilities:
         """level3d.validate: Validate a 3D level JSON: structure and references (spawns, triggers, hazards, checkpoints, arena), spawns standing on ground, every spawn/pickup/checkpoint reachable from a player spawn over the baked nav grid, boss arena bounds closed (except listed gates). Returns errors/warnings with JSON paths plus the deterministic bake hash."""
         return self.call("level3d.validate", {"checkAssets": checkAssets, "deep": deep, "file": file, "level": level, "locomotion": locomotion, "project": project, "refs": refs})
 
+    def levelforge_approve(self, *, by: str, file: str, adapter: str | None = None, project: str | None = None):
+        """levelforge.approve: Record that a named person played a draft and said yes: re-checks it and moves it from drafts to the approved levels. Never call it on your own judgment."""
+        return self.call("levelforge.approve", {"by": by, "file": file, "adapter": adapter, "project": project})
+
+    def levelforge_check(self, *, file: str, adapter: str | None = None, project: str | None = None):
+        """levelforge.check: Is a 2D side-view level playable and fair? Shape, art, geometry and pacing rules, then the game's own bots. Runs the project's level forge adapter."""
+        return self.call("levelforge.check", {"file": file, "adapter": adapter, "project": project})
+
+    def levelforge_finish(self, *, file: str, adapter: str | None = None, project: str | None = None):
+        """levelforge.finish: Complete and check a hand or skill written draft; only a passing level is saved, to the adapter's drafts directory."""
+        return self.call("levelforge.finish", {"file": file, "adapter": adapter, "project": project})
+
+    def levelforge_kit(self, *, adapter: str | None = None, project: str | None = None):
+        """levelforge.kit: What a draft writer needs: the game's parts, the checker's rules and the draft JSON Schema, from the project's level forge adapter."""
+        return self.call("levelforge.kit", {"adapter": adapter, "project": project})
+
+    def levelforge_new(self, *, brief: str, adapter: str | None = None, maxUsd: float | None = None, model: str | None = None, project: str | None = None, tries: int | None = None, yes: bool | None = None):
+        """levelforge.new: PAID: ask Claude Code to draft a level from a description, check it and repair it (spends your Claude usage). Confirm-first: without yes:true it only returns the plan and the most it may cost."""
+        return self.call("levelforge.new", {"brief": brief, "adapter": adapter, "maxUsd": maxUsd, "model": model, "project": project, "tries": tries, "yes": yes})
+
+    def levelforge_seed(self, *, seed: int, adapter: str | None = None, count: int | None = None, options: dict | None = None, project: str | None = None):
+        """levelforge.seed: Seeded levels with no model: the same seed and options give the same level. Passing ones are saved as drafts."""
+        return self.call("levelforge.seed", {"seed": seed, "adapter": adapter, "count": count, "options": options, "project": project})
+
     def library_add(self, *, library: str, allowDuplicate: bool | None = None, author: str | None = None, files: list | None = None, from_: dict | None = None, license: str | None = None, tags: list[str] | None = None, types: list[str] | None = None, update: bool | None = None):
         """library.add: Import assets into a library from a game project (adapter pixbuf-web: sprites, characters, tilesets, fx, sfx, songs, tagged style:<id>) and/or plain files; writes descriptors and previews, regenerates the index. Existing assets with different content need update:true (patch version bump)."""
         return self.call("library.add", {"library": library, "allowDuplicate": allowDuplicate, "author": author, "files": files, "from": from_, "license": license, "tags": tags, "types": types, "update": update})

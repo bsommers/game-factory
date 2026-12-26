@@ -29,3 +29,31 @@ dialog::backdrop{background:#000a}
 dialog input,textarea{display:block;max-width:none;width:100%;background:#08151e;border:1px solid #315160;padding:12px;color:var(--text);border-radius:6px;margin:8px 0 18px}
 dialog .bar{margin:0}textarea{min-height:110px;resize:vertical;font:14px/1.5 monospace}
 #plan{height:52vh}#unlock{width:min(440px,95vw)}
+.mapTools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}
+.mapTools select,.mapTools button,#branches button{padding:7px 12px;border:1px solid #32526a;background:#102738;border-radius:7px;color:var(--text);font:inherit}
+.mapTools small{margin-right:auto}
+.mapTools button:hover,#branches button:hover{border-color:var(--mint)}
+#playFlow{color:var(--mint)}
+#map{display:block;width:100%;height:clamp(310px,47vh,600px);background:radial-gradient(#244050 1px,transparent 1px) 0 0/17px 17px,#07121b;border:1px solid var(--line);border-radius:12px;touch-action:none;user-select:none;cursor:grab}
+#map:active{cursor:grabbing}
+.vertex rect{fill:#10283a;stroke:#396079;stroke-width:1.5}
+.vertex text{fill:var(--text);font:600 13px system-ui;pointer-events:none}
+.vertex .phase{font:11px monospace;fill:#84cbe4;letter-spacing:1px}
+.vertex.chosen rect,.vertex:focus rect,.vertex:hover rect{fill:#13423e;stroke:var(--mint);stroke-width:2.5}
+.vertex.chosen .phase{fill:var(--mint)}
+.edge{stroke:#557e94;stroke-width:2;fill:none}
+.edge.lit{stroke:var(--mint);stroke-dasharray:6 4;stroke-width:3}
+@media(prefers-reduced-motion:no-preference){.edge.lit{animation:stream 1s linear infinite}@keyframes stream{to{stroke-dashoffset:-30}}}
+#inspector{border-left:3px solid var(--mint);padding:14px 18px;background:var(--card);margin:12px 0}
+#inspector small{color:var(--mint);overflow-wrap:anywhere}
+#branches button{margin:8px 8px 0 0;white-space:normal;overflow-wrap:anywhere}
+#flows>p{font-size:13px}
+#latest{color:var(--mint);white-space:normal;overflow-wrap:anywhere;text-align:left}#latest:not([hidden])+nav{margin-top:2px}
+main:has(#flows:not([hidden])) .hero{padding:10px 0}
+main:has(#flows:not([hidden])) .hero svg{max-height:85px}
+main:has(#flows:not([hidden])) .hero h1{font-size:30px;margin:0}
+main:has(#flows:not([hidden])) .metric{padding:6px 12px}
+main:has(#flows:not([hidden])) .bar:has(#title){display:none}
+main:has(#flows:not([hidden])) nav{margin:4px 0}
+main:has(#flows:not([hidden])) #operator{padding:3px 12px;margin:0 0 8px}
+main:has(#flows:not([hidden])) #operator .bar{margin:0}

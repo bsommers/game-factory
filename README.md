@@ -41,6 +41,7 @@ Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https:/
 | `factory-core/fighter/`, `spec/v4/fighter2d.md` | `fighter.validate` (schema + semantic checks over fighter JSON) and `fighter.simulate` (scripted duel or CPU-vs-CPU win matrix + frame-data table); engine contract and schema `spec/v4/schemas/fighter2d.schema.json` |
 | `examples/ratops/` | Real specimens: SWARM.md manifest, procedural Blender character/prop builders, audio synth, level converter |
 | `factory-core/dialog/`, `docs/DIALOG.md` | `dialog/v1` branching conversations: `dialog.validate` (against a mystery/v1 case), `dialog.simulate` (paths, reveals, dead ends), `dialog.graph` (Mermaid), `dialog.export` / `dialog.import` (CSV/PO voice and localisation keys) |
+| `factory-core/level-forge/`, `docs/LEVEL-FORGE.md` | Levels for any 2D side-view game through one adapter: `levelforge.check` / `.kit` / `.finish` / `.seed` / `.new` (spends Claude usage) / `.approve` |
 | `factory-core/ontology/`, `spec/ontology/`, `docs/ONTOLOGY.md` | Game-agnostic action catalog (implemented / partial / gap per verb) and ontology vocabulary: `ontology.actions`, `ontology.validate` (entities, relations, catalog action ids) |
 | `docs/MODELS.md` | Generate/export 3D models (obj, stl, ply, glb/gltf, 3mf) for printing, Blender, engines: `models.*` capabilities, mesh library |
 | `docs/PROPS.md` | Prop catalogues (`props/v1`): `props.validate/plan/ingest/sheet`, Meshy MCP batches with credit caps, seed list `examples/baby-lewis/props.catalog.json` |

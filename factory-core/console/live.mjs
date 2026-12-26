@@ -57,7 +57,7 @@ async function stop(proc) {
 }
 
 export class Coordinator {
-  constructor(root, {builder,worker,emulator = [], allowed, token} = {}) {
+  constructor(root, {builder,worker,emulator = [], allowed, token, onJob} = {}) {
     this.root = resolve(root);
     this.builder = builder && program(builder);
     this.worker = worker && program(worker);
@@ -70,6 +70,7 @@ export class Coordinator {
     this.token = token;
     this.history = [];
     this.allowed = allowed;
+    this.onJob = onJob;
   }
 
   authorized(header) {
@@ -130,6 +131,7 @@ export class Coordinator {
     if (kind === 'build') inside(this.root,item.artifact);
     const proc = start(this.root,executable,[item.id,inside(this.root,file)]);
     this.history.unshift(row);
+    this.onJob?.(row);
     this.history.length = Math.min(30,this.history.length);
     const job = this.job = {proc,row};
     job.done = proc.result.then(async ({code}) => {
@@ -142,6 +144,7 @@ export class Coordinator {
         } catch (e) { row.state = 'failed'; row.reason = e.status ? e.message : 'Artifact check failed'; }
       }
       row.finished = new Date().toISOString();
+      this.onJob?.(row);
       this.job = null;
     });
     return row;

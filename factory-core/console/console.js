@@ -1,5 +1,7 @@
+import { flowPanel } from './flows.mjs';
+const drawFlow=flowPanel();
 const $ = id => document.getElementById(id);
-const views = { tasks:'Work queue', jobs:'Pipeline', entities:'Design board', assets:'Assets', targets:'Platform matrix', inventory:'Repositories' };
+const views = { overview:'Source overview', flows:'Flow map', tasks:'Work queue', jobs:'Pipeline', entities:'Design board', assets:'Assets', targets:'Platform matrix', inventory:'Repositories' };
 let selected = 'entities', data, last;
 function add(parent, tag, text, style) {
   const node = document.createElement(tag);
@@ -10,6 +12,7 @@ function add(parent, tag, text, style) {
 }
 for (const [key,name] of Object.entries(views)) {
   const button = add($('tabs'),'button',name);
+  button.hidden = key === 'overview';
   button.onclick = () => { selected = key; $('search').value = ''; render(); };
 }
 const color = state => ['over','failed','missing'].includes(state) ? 'bad' :
@@ -123,6 +126,11 @@ function card(row) {
   const info = text => add(el,'p',text);
   const note = text => add(el,'small',text);
   switch (selected) {
+    case 'overview':
+      pill(row.kind); title(row.name);
+      if (row.summary) info(row.summary);
+      note([row.file,new Date(row.modified).toLocaleString()].filter(Boolean).join(' · '));
+      break;
     case 'entities':
       pill(row.kind); title(row.name); if (row.summary) info(row.summary);
       for (const [key,value] of Object.entries(row.detail ?? {}))
@@ -163,7 +171,7 @@ function card(row) {
       if (token && allowed && data.control.worker) button(el,'Dispatch',() => dispatch('task',row.id));
       break;
     case 'jobs':
-      pill(row.state ?? 'event'); title(row.station ?? row.factory); info(row.type);
+      pill(row.origin ?? 'Source FLX'); title(row.message ?? row.station ?? row.factory); info([row.type,row.state].filter(Boolean).join(' · '));
       note([row.factory,row.run,row.t].filter(Boolean).join(' · ')); break;
   }
 }
@@ -171,17 +179,33 @@ function render() {
   if (!data) return;
   controls();
   $('game').textContent = data.game;
+  $('latest').onclick=()=>{selected='jobs';$('search').value='';render();};
   $('tags').textContent = [...data.genres,...data.styles].join('  /  ');
+  $('tabs').firstElementChild.hidden = !data.overview;
+  if (data.overview) $('tags').textContent = 'Read-only source · Design edits stay private';
   $('metrics').replaceChildren();
-  for (const [label,n] of [['Design entries',data.entities.length],['Missing files',data.assets.filter(a => !a.present).length],
-    ['Build targets',data.targets.length],['Recent events',data.jobs.length]]) {
+  for (const [label,n] of (data.overview ? [
+    ['Watched files',data.overview.filter(r=>r.kind==='Watched file').length],
+    ['Sprites',data.overview.filter(r=>r.kind==='Sprite').length],
+    ['Missing files',data.assets.filter(a=>!a.present).length],['Recent events',data.jobs.length]
+  ] : [['Design entries',data.entities.length],['Missing files',data.assets.filter(a => !a.present).length],
+    ['Build targets',data.targets.length],['Recent events',data.jobs.length]])) {
     const metric = add($('metrics'),'div',label,'metric');
     add(metric,'strong',n);
   }
   [...$('tabs').children].forEach((button,i) => button.setAttribute('aria-pressed',String(Object.keys(views)[i] === selected)));
   $('alerts').textContent = data.warnings.join(' · ');
+  if (selected==='jobs' && data.overview) {
+    $('alerts').textContent += ' Observer tracks file changes. Dispatch tracks bgf jobs. Source FLX comes from the game.';
+  }
+  $('search').hidden = selected==='flows';
+  drawFlow(selected==='flows'?data:null);
   $('title').textContent = views[selected];
+  const latest=data.jobs[0];
+  $('latest').hidden=!latest;
+  if(latest) $('latest').textContent='↗ Pipeline · '+(latest.origin??'Source FLX')+' · '+(latest.message??latest.station??latest.factory)+' · '+(latest.state??latest.type)+' · '+new Date(latest.t).toLocaleString();
   $('view').replaceChildren();
+  if (selected==='flows') return;
   const query = $('search').value.toLowerCase();
   const results = data[selected].filter(row => JSON.stringify(row).toLowerCase().includes(query));
   results.forEach(card);
@@ -194,8 +218,11 @@ async function refreshNow() {
     const response = await fetch('/api/status');
     if (!response.ok) throw new Error();
     const body = await response.text();
-    if (last !== body) { data = JSON.parse(body); render(); last = body; }
-    $('health').textContent = '● LOCAL · LIVE';
+    if (last !== body) { data = JSON.parse(body);
+      if (last === undefined && data.overview) selected = data.sourceFlows?.levels?.length ? 'flows' : 'overview';
+      if (!data.overview && selected === 'overview') selected = 'entities';
+      render(); last = body; }
+    $('health').textContent = data.overview ? '● POLLED ' + new Date().toLocaleTimeString() : '● LOCAL · LIVE';
   } catch { $('health').textContent = '● STALE · CHECK PLAN'; }
 }
 async function refresh() {

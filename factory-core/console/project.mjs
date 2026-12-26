@@ -32,7 +32,7 @@ export function load(root) {
   return { plan, report };
 }
 
-export function events(root) {
+export function events(root, local=false) {
   const folder = '.flx/events', path = inside(root, folder);
   const seen = new Map(), warnings = [];
   if (existsSync(path)) {
@@ -50,7 +50,9 @@ export function events(root) {
             skipped++; continue;
           }
           const { id,t,factory,station,run,type,state } = e;
-          seen.set(id, { id,t,factory,station,run,type,state });
+          const labels = local && factory==='bgf' && typeof e.msg==='string'
+              ? {message:e.msg.slice(0,400),origin:e.actor?.kind==='agent'?'Agent report':type==='flx:station.state'?'Dispatch':'Observer'} : {};
+            seen.set(id, { id,t,factory,station,run,type,state,...labels });
         } catch { skipped++; }
       }
       if (skipped) warnings.push(file + ': skipped ' + skipped + ' malformed event(s)');

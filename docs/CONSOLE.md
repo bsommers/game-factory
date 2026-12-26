@@ -141,3 +141,20 @@ The parent must exist and the destination must be new. Factory initializes local
 ### Shared characters and stories
 
 Clone [game-universe](https://github.com/bilGameForge/game-universe) beside Factory or set BGF_UNIVERSE to its trusted checkout. With Python 3.10+, use `bgf universe init --root WORKSPACE` once, then `bgf universe serve` to browse privately on port 8422. Start empty by omitting the root. Add packs with `bgf universe add --import FILE`. Run `bgf universe refresh` after source changes and `bgf universe check` before handoff. This reads game sources separately from private console drafts. Coordinate canon edits with the game owner.
+
+The bgf observer polls every two seconds while running. It exposes checkpoint status, game plan headings, sprite names and poses, and watched file timestamps to local viewers. Assets checks the first 250 indexed paths in assets/index.json. Only FLX events populate Pipeline. A polling timestamp confirms dashboard connectivity. A checkpoint is the author's last recorded status and can be stale. No agent session or terminal is monitored.
+
+## Flow map and reporting
+
+Choose Flow map, then Level, Story or Task. Select nodes to inspect them and follow their links. Drag nodes, nudge with arrow keys, pan the canvas, zoom, Fit or Reset layout. Layout coordinates stay in the browser. Play previews the first unvisited branch and stops at a dead end. Playback never launches jobs or changes game data.
+
+For private plans, connect places with leadsTo, beats with nextBeat and tasks with requires (dependency first). The source observer also recognizes literal id/name/bg scene rows in the SCENES array in src/levels/scenes.js, numbered four-column chapter rows and numbered bold milestones under Milestones in docs/GAME-PLAN.md. These use document order. Proposals convey no execution state. No project code is evaluated. The local listener exposes those excerpts and watched filenames to local users.
+
+The bgf process polls even when the browser closes. It checks selected src, test, levels and levels/drafts directories (up to 200 JS, TS or JSON files), plus the overview inputs. File events are sampled metadata changes. The observer records a baseline on startup and batches large changes. Dispatch events report actual worker starts and outcomes. To report your own task explicitly from a separate terminal, use the same source path and BGF_HOME.
+
+```sh
+bgf ./game --report task.art --state running
+bgf ./game --report task.art --state succeeded
+```
+
+Report only observed states. Use queued, running, blocked, succeeded, failed or cancelled. Use a matching task ID to update an unbound or unknown private task. These self-reports have no execution authority. Pipeline merges recent source FLX with private FLX under the private plan directory in .flx/events/bgf.jsonl. It shows up to 100 events. Keep logs private. The reader is bounded, but the append-only log grows over time. Archive it with the observer stopped.
