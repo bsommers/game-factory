@@ -54,6 +54,7 @@ Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https:/
 | `docs/LEARNINGS-SUPER-MAMSCLUB-FIGHTER.md` | 2.5D versus fighter: multi-key `--with`, Meshy clip merges and texture shrink, rig-neutral poses across rigs, contract-first 5-agent swarm |
 | `docs/LEARNINGS-DUMB-BUNNY.md` | three.js open-world web game: import map + dynamic render imports, part-pivot GLB animation, IBL, camera occlusion, GLB export for libraries |
 | `docs/LEARNINGS-SANTAS-HOLLOW-STANDALONE.md` | Canvas-2D TypeScript fixed shooter (standalone build): style in the painter, one shared bot for attract mode, tests and balance, safe gaps by reachable position, hold-fire for touch |
+| `docs/LEARNINGS-EMMAUS-TRAIL.md` | Zero-dependency TypeScript trail-survival sim (built outside the factory by a parallel swarm): one contract file, closed id lists, headless engine with a declarative view, bot-driven balance, checks that must not report OK on nothing, browser smoke run at three sizes |
 | `docs/NEXT-GAME.md` | Plan for an outdoor/open-world follow-up |
 
 ## Web-game extras (`factory new <dir> "<Title>" --web`)

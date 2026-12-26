@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Docs: `docs/LEARNINGS-EMMAUS-TRAIL.md`, learnings from a zero-dependency TypeScript trail-survival sim built by a parallel swarm (single contract file, closed id lists, headless engine with a declarative view, bot-driven balance, checks that must not report OK on nothing, three-size browser smoke run).
 - Route bgf universe to the sibling Game Universe reading room.
 - Add interactive level, story and task flow maps plus private FLX observer and dispatch events.
 - Add the [level forge](docs/LEVEL-FORGE.md) for any 2D side-view game: `levelforge.check/.kit/.finish/.seed/.new/.approve`, a per-game adapter, static and bot checks, a bounded model repair loop (`new` spends Claude usage and needs `yes:true`), seeded generation and person-only approval; `tools/level-forge.mjs`, skill `level-forge`, test `test/level-forge.test.mjs`.
