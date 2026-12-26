@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Route bgf universe to the sibling Game Universe reading room.
 - Add interactive level, story and task flow maps plus private FLX observer and dispatch events.
 - Add the [level forge](docs/LEVEL-FORGE.md) for any 2D side-view game: `levelforge.check/.kit/.finish/.seed/.new/.approve`, a per-game adapter, static and bot checks, a bounded model repair loop (`new` spends Claude usage and needs `yes:true`), seeded generation and person-only approval; `tools/level-forge.mjs`, skill `level-forge`, test `test/level-forge.test.mjs`.
 - Add [bgf](docs/CONSOLE.md#bootstrap-with-bgf) for isolated planning, source observation and fresh game scaffolds.
